@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+.wrangler/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Environment & local secrets
+.env
+.env.*
+
+# Impeccable temporary review/mock/question artifacts (keep config.json, surfaces/, design.json)
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/config.local.json
+.impeccable/build/

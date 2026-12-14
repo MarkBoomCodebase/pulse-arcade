@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T16:59:06Z",
+  "title": "Design System: PULSE ARCADE & AETHERLAND: MAIN STAGE",
+  "extensions": {
+    "colorMeta": {
+      "gold": {
+        "role": "primary",
+        "displayName": "Pyrotechnic Gold",
+        "canonical": "oklch(82.8% 0.16 78.1)",
+        "tonalRamp": [
+          "oklch(18% 0.04 78.1)",
+          "oklch(30% 0.07 78.1)",
+          "oklch(44% 0.10 78.1)",
+          "oklch(58% 0.13 78.1)",
+          "oklch(72% 0.15 78.1)",
+          "oklch(82.8% 0.16 78.1)",
+          "oklch(90% 0.11 78.1)",
+          "oklch(96% 0.04 78.1)"
+        ]
+      },
+      "gold-bright": {
+        "role": "primary",
+        "displayName": "Molten Gold Hover",
+        "canonical": "oklch(88.3% 0.129 85.4)",
+        "tonalRamp": [
+          "oklch(18% 0.035 85.4)",
+          "oklch(30% 0.06 85.4)",
+          "oklch(44% 0.085 85.4)",
+          "oklch(58% 0.11 85.4)",
+          "oklch(72% 0.125 85.4)",
+          "oklch(83% 0.13 85.4)",
+          "oklch(88.3% 0.129 85.4)",
+          "oklch(96% 0.04 85.4)"
+        ]
+      },
+      "gold-tint": {
+        "role": "primary",
+        "displayName": "Pyrotechnic Gold Wash",
+        "canonical": "oklch(82.8% 0.16 78.1 / 0.14)",
+        "tonalRamp": [
+          "oklch(18% 0.03 78.1 / 0.14)",
+          "oklch(30% 0.06 78.1 / 0.14)",
+          "oklch(44% 0.09 78.1 / 0.14)",
+          "oklch(58% 0.12 78.1 / 0.14)",
+          "oklch(72% 0.14 78.1 / 0.14)",
+          "oklch(82.8% 0.16 78.1 / 0.14)",
+          "oklch(90% 0.10 78.1 / 0.14)",
+          "oklch(96% 0.04 78.1 / 0.14)"
+        ]
+      },
+      "cyan": {
+        "role": "secondary",
+        "displayName": "Laser Cyan",
+        "canonical": "oklch(87% 0.148 202.9)",
+        "tonalRamp": [
+          "oklch(18% 0.035 202.9)",
+          "oklch(30% 0.06 202.9)",
+          "oklch(44% 0.09 202.9)",
+          "oklch(58% 0.115 202.9)",
+          "oklch(72% 0.135 202.9)",
+          "oklch(87% 0.148 202.9)",
+          "oklch(92% 0.09 202.9)",
+          "oklch(96% 0.035 202.9)"
+        ]
+      },
+      "cyan-tint": {
+        "role": "secondary",
+        "displayName": "Laser Cyan Wash",
+        "canonical": "oklch(87% 0.148 202.9 / 0.12)",
+        "tonalRamp": [
+          "oklch(18% 0.03 202.9 / 0.12)",
+          "oklch(30% 0.055 202.9 / 0.12)",
+          "oklch(44% 0.085 202.9 / 0.12)",
+          "oklch(58% 0.11 202.9 / 0.12)",
+          "oklch(72% 0.13 202.9 / 0.12)",
+          "oklch(87% 0.148 202.9 / 0.12)",
+          "oklch(92% 0.085 202.9 / 0.12)",
+          "oklch(96% 0.03 202.9 / 0.12)"
+        ]
+      },
+      "magenta": {
+        "role": "tertiary",
+        "displayName": "Drop Magenta",
+        "canonical": "oklch(65.6% 0.244 6)",
+        "tonalRamp": [
+          "oklch(18% 0.06 6)",
+          "oklch(30% 0.11 6)",
+          "oklch(44% 0.17 6)",
+          "oklch(56% 0.22 6)",
+          "oklch(65.6% 0.244 6)",
+          "oklch(76% 0.18 6)",
+          "oklch(86% 0.10 6)",
+          "oklch(95% 0.035 6)"
+        ]
+      },
+      "magenta-text": {
+        "role": "tertiary",
+        "displayName": "Contrast-Lifted Drop Rose",
+        "canonical": "oklch(72.7% 0.186 359)",
+        "tonalRamp": [
+          "oklch(18% 0.05 359)",
+          "oklch(30% 0.09 359)",
+          "oklch(44% 0.13 359)",
+          "oklch(58% 0.17 359)",
+          "oklch(72.7% 0.186 359)",
+          "oklch(82% 0.13 359)",
+          "oklch(90% 0.07 359)",
+          "oklch(96% 0.03 359)"
+        ]
+      },
+      "magenta-tint": {
+        "role": "tertiary",
+        "displayName": "Drop Magenta Wash",
+        "canonical": "oklch(65.6% 0.244 6 / 0.15)",
+        "tonalRamp": [
+          "oklch(18% 0.06 6 / 0.15)",
+          "oklch(30% 0.11 6 / 0.15)",
+          "oklch(44% 0.17 6 / 0.15)",
+          "oklch(56% 0.22 6 / 0.15)",
+          "oklch(65.6% 0.244 6 / 0.15)",
+          "oklch(76% 0.18 6 / 0.15)",
+          "oklch(86% 0.10 6 / 0.15)",
+          "oklch(95% 0.035 6 / 0.15)"
+        ]
+      },
+      "stage-ground": {
+        "role": "neutral",
+        "displayName": "Blackened Stage Slate",
+        "canonical": "oklch(14.2% 0.018 271.7)",
+        "tonalRamp": [
+          "oklch(14.2% 0.018 271.7)",
+          "oklch(22% 0.028 271.7)",
+          "oklch(32% 0.036 271.7)",
+          "oklch(46% 0.042 271.7)",
+          "oklch(60% 0.042 271.7)",
+          "oklch(74% 0.036 271.7)",
+          "oklch(86% 0.022 271.7)",
+          "oklch(96% 0.010 271.7)"
+        ]
+      },
+      "reel-well": {
+        "role": "neutral",
+        "displayName": "Deep Reel Well",
+        "canonical": "oklch(14.1% 0.021 267.2)",
+        "tonalRamp": [
+          "oklch(14.1% 0.021 267.2)",
+          "oklch(22% 0.032 267.2)",
+          "oklch(32% 0.042 267.2)",
+          "oklch(46% 0.050 267.2)",
+          "oklch(60% 0.050 267.2)",
+          "oklch(74% 0.042 267.2)",
+          "oklch(86% 0.024 267.2)",
+          "oklch(96% 0.012 267.2)"
+        ]
+      },
+      "cabinet-shell": {
+        "role": "neutral",
+        "displayName": "Cabinet Shell Slate",
+        "canonical": "oklch(17.1% 0.03 268.2)",
+        "tonalRamp": [
+          "oklch(15% 0.024 268.2)",
+          "oklch(17.1% 0.030 268.2)",
+          "oklch(28% 0.044 268.2)",
+          "oklch(42% 0.054 268.2)",
+          "oklch(58% 0.054 268.2)",
+          "oklch(73% 0.044 268.2)",
+          "oklch(86% 0.026 268.2)",
+          "oklch(96% 0.012 268.2)"
+        ]
+      },
+      "stage-bay": {
+        "role": "neutral",
+        "displayName": "Recessed Stage Bay",
+        "canonical": "oklch(19% 0.034 267.5)",
+        "tonalRamp": [
+          "oklch(14% 0.020 267.5)",
+          "oklch(19% 0.034 267.5)",
+          "oklch(28% 0.046 267.5)",
+          "oklch(42% 0.056 267.5)",
+          "oklch(58% 0.056 267.5)",
+          "oklch(73% 0.046 267.5)",
+          "oklch(86% 0.026 267.5)",
+          "oklch(96% 0.012 267.5)"
+        ]
+      },
+      "deck-surface": {
+        "role": "neutral",
+        "displayName": "Stage Deck Surface",
+        "canonical": "oklch(22.7% 0.045 267.7)",
+        "tonalRamp": [
+          "oklch(14% 0.022 267.7)",
+          "oklch(22.7% 0.045 267.7)",
+          "oklch(32% 0.055 267.7)",
+          "oklch(46% 0.062 267.7)",
+          "oklch(60% 0.060 267.7)",
+          "oklch(74% 0.048 267.7)",
+          "oklch(86% 0.028 267.7)",
+          "oklch(96% 0.012 267.7)"
+        ]
+      },
+      "rig-elevated": {
+        "role": "neutral",
+        "displayName": "Elevated Rig Surface",
+        "canonical": "oklch(26.8% 0.058 268.4)",
+        "tonalRamp": [
+          "oklch(15% 0.025 268.4)",
+          "oklch(26.8% 0.058 268.4)",
+          "oklch(36% 0.068 268.4)",
+          "oklch(48% 0.072 268.4)",
+          "oklch(62% 0.068 268.4)",
+          "oklch(75% 0.052 268.4)",
+          "oklch(86% 0.030 268.4)",
+          "oklch(96% 0.012 268.4)"
+        ]
+      },
+      "truss-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Truss Hairline",
+        "canonical": "oklch(26% 0.045 267)",
+        "tonalRamp": [
+          "oklch(15% 0.022 267)",
+          "oklch(26% 0.045 267)",
+          "oklch(36% 0.054 267)",
+          "oklch(48% 0.060 267)",
+          "oklch(62% 0.058 267)",
+          "oklch(75% 0.046 267)",
+          "oklch(86% 0.026 267)",
+          "oklch(96% 0.012 267)"
+        ]
+      },
+      "truss-hairline": {
+        "role": "neutral",
+        "displayName": "Structural Truss Aluminum",
+        "canonical": "oklch(31.3% 0.049 267.5)",
+        "tonalRamp": [
+          "oklch(15% 0.022 267.5)",
+          "oklch(23% 0.038 267.5)",
+          "oklch(31.3% 0.049 267.5)",
+          "oklch(45% 0.060 267.5)",
+          "oklch(60% 0.058 267.5)",
+          "oklch(74% 0.046 267.5)",
+          "oklch(86% 0.026 267.5)",
+          "oklch(96% 0.012 267.5)"
+        ]
+      },
+      "truss-strong": {
+        "role": "neutral",
+        "displayName": "Reinforced Truss Frame",
+        "canonical": "oklch(41.5% 0.074 266.5)",
+        "tonalRamp": [
+          "oklch(15% 0.028 266.5)",
+          "oklch(25% 0.050 266.5)",
+          "oklch(41.5% 0.074 266.5)",
+          "oklch(54% 0.078 266.5)",
+          "oklch(66% 0.072 266.5)",
+          "oklch(77% 0.055 266.5)",
+          "oklch(87% 0.032 266.5)",
+          "oklch(96% 0.014 266.5)"
+        ]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Cool Stage White",
+        "canonical": "oklch(97.3% 0.013 266.7)",
+        "tonalRamp": [
+          "oklch(15% 0.014 266.7)",
+          "oklch(28% 0.022 266.7)",
+          "oklch(42% 0.028 266.7)",
+          "oklch(56% 0.030 266.7)",
+          "oklch(70% 0.028 266.7)",
+          "oklch(82% 0.024 266.7)",
+          "oklch(91% 0.018 266.7)",
+          "oklch(97.3% 0.013 266.7)"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Cool Slate Secondary",
+        "canonical": "oklch(78.1% 0.057 264.7)",
+        "tonalRamp": [
+          "oklch(15% 0.022 264.7)",
+          "oklch(27% 0.038 264.7)",
+          "oklch(40% 0.052 264.7)",
+          "oklch(54% 0.060 264.7)",
+          "oklch(67% 0.060 264.7)",
+          "oklch(78.1% 0.057 264.7)",
+          "oklch(88% 0.034 264.7)",
+          "oklch(96% 0.014 264.7)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Tinted Telemetry Muted",
+        "canonical": "oklch(70.2% 0.058 265.6)",
+        "tonalRamp": [
+          "oklch(15% 0.022 265.6)",
+          "oklch(26% 0.038 265.6)",
+          "oklch(39% 0.050 265.6)",
+          "oklch(53% 0.058 265.6)",
+          "oklch(70.2% 0.058 265.6)",
+          "oklch(80% 0.048 265.6)",
+          "oklch(89% 0.028 265.6)",
+          "oklch(96% 0.012 265.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Flagship mainstage hero title and full-stage win amount slams."
+      },
+      "multiplier": {
+        "displayName": "Parametric Multiplier",
+        "purpose": "Oversized active Drop Multiplier badge (x1 to x20) with tabular numerals."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Catalog section headings, native dialog headers, and 4-column telemetry values."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Upcoming game module card titles, primary gold CTA labels, and platform cue-bar wordmark."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Readable UI descriptions and modal leads capped at 62ch to 65ch line length."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Telemetry keys, cabinet deck captions, sub-buttons, and status badges with a 0.72rem legibility floor."
+      },
+      "telemetry": {
+        "displayName": "Telemetry / Mono",
+        "purpose": "Tabular monospace BPM clock, demo wallet balance, bet stepper, multiplier ladder, paytable payouts, and RGS TypeScript contracts."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-spin",
+        "value": "0 10px 24px -6px rgba(0, 0, 0, 0.72)",
+        "purpose": "Tactile lift beneath borderless primary gold CTAs and the circular spin trigger."
+      },
+      {
+        "name": "shadow-popover",
+        "value": "0 18px 42px -10px rgba(0, 0, 0, 0.82)",
+        "purpose": "Floating separation for borderless Audio Mix and Auto Spin popovers."
+      },
+      {
+        "name": "shadow-modal",
+        "value": "0 32px 80px -12px rgba(0, 0, 0, 0.9)",
+        "purpose": "Deep canopy lift for native <dialog> modals, drawers, and the Sales Director console."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Dialog entrances, reel settle/tumble/shatter, Drop Multiplier pop, Hype Meter width fills, and win tier slams."
+      },
+      {
+        "name": "ease-snap",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Tactile button hover/press response, spin trigger scale, module card lift, and three-tier cabinet screen shake."
+      },
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Primary/secondary button transitions, truss border highlights, and beat-synced BPM pulse dot (90ms to 150ms)."
+      },
+      {
+        "name": "duration-enter",
+        "value": "220ms",
+        "purpose": "Native dialog reveal (220ms) and right-edge drawer reveal (240ms), disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "duration-gauge",
+        "value": "360ms",
+        "purpose": "Hype Meter progress fills (360ms) and Drop Multiplier pop (340ms), paced against the 128/138 BPM Beat Clock."
+      },
+      {
+        "name": "shake-tiers",
+        "value": "260ms / 380ms / 520ms",
+        "purpose": "Escalating cabinet screen-shake durations for Combo (sm), Big/Mega (md), and Euphoria Jackpot (lg) impacts."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-mobile",
+        "value": "560px"
+      },
+      {
+        "name": "portrait-stage",
+        "value": "680px"
+      },
+      {
+        "name": "stacked-hub",
+        "value": "1023px"
+      },
+      {
+        "name": "wide-console",
+        "value": "1340px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Gold Action Button",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "Borderless pyrotechnic gold CTA used to launch AETHERLAND: MAIN STAGE and confirm VIP Stage Pass.",
+      "html": "<button type=\"button\" class=\"ds-btn-gold\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"7 4.8 19.5 12 7 19.2 7 4.8\" fill=\"currentColor\" stroke-linejoin=\"round\"/></svg><span>LAUNCH MAIN STAGE</span></button>",
+      "css": ".ds-btn-gold { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 26px; border: none; border-radius: var(--radius-sm, 8px); background: var(--gold, #FFB830); color: var(--text-on-gold, #070911); font-family: var(--font-display, 'Unbounded', 'Noto Sans Thai', system-ui, sans-serif); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.02em; box-shadow: var(--shadow-spin, 0 10px 24px -6px rgba(0, 0, 0, 0.72)); cursor: pointer; transition: transform 150ms var(--ease-snap, cubic-bezier(0.22, 1, 0.36, 1)), background-color 150ms ease; } .ds-btn-gold:hover { background: var(--gold-bright, #FFD26E); transform: translateY(-1px); } .ds-btn-gold:active { transform: translateY(1px) scale(0.985); } .ds-btn-gold:focus-visible { outline: 2px solid var(--cyan, #00F0FF); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Cyan Action Button",
+      "kind": "button",
+      "refersTo": "button-cyan",
+      "description": "Laser-cyan outlined technical button for Operator RGS Specs and spin-history wallet top-up actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-cyan\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"8.5 7 3.5 12 8.5 17\"/><polyline points=\"15.5 7 20.5 12 15.5 17\"/><line x1=\"13.5\" y1=\"5\" x2=\"10.5\" y2=\"19\"/></svg><span>OPERATOR RGS SPECS</span></button>",
+      "css": ".ds-btn-cyan { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 20px; border-radius: var(--radius-sm, 8px); border: 1px solid var(--cyan, #00F0FF); background: var(--cyan-tint, rgba(0, 240, 255, 0.12)); color: var(--cyan, #00F0FF); font-family: var(--font-body, 'Sora', 'Noto Sans Thai', system-ui, sans-serif); font-size: 0.84rem; font-weight: 700; letter-spacing: 0.02em; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; } .ds-btn-cyan:hover { background: rgba(0, 240, 255, 0.22); color: var(--text-primary, #F2F6FF); } .ds-btn-cyan:focus-visible { outline: 2px solid var(--cyan, #00F0FF); outline-offset: 2px; }"
+    },
+    {
+      "name": "Truss Utility Toggle",
+      "kind": "button",
+      "refersTo": "button-truss",
+      "description": "Compact hairline utility controls used across the cue bar, standalone chrome rails, and dialog footers.",
+      "html": "<div class=\"ds-truss-row\"><button type=\"button\" class=\"ds-btn-truss ds-is-active\" aria-pressed=\"true\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"11 5.5 6.2 9.2 3 9.2 3 14.8 6.2 14.8 11 18.5 11 5.5\"/><path d=\"M15.2 8.8a4.6 4.6 0 0 1 0 6.4\"/><path d=\"M18.2 6a8.6 8.6 0 0 1 0 12\"/></svg><span>AUDIO MIX</span></button><button type=\"button\" class=\"ds-btn-truss\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3.5 9h17\"/><path d=\"M3.5 15h17\"/><path d=\"M12 3a13.5 13.5 0 0 1 0 18\"/><path d=\"M12 3a13.5 13.5 0 0 0 0 18\"/></svg><span>EN / TH</span></button></div>",
+      "css": ".ds-truss-row { display: inline-flex; align-items: center; gap: 8px; } .ds-btn-truss { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border-radius: var(--radius-xs, 4px); border: 1px solid var(--truss-hairline, #26304A); background: var(--bg-bay, #0D1323); color: var(--text-primary, #F2F6FF); font-family: var(--font-body, 'Sora', 'Noto Sans Thai', system-ui, sans-serif); font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; } .ds-btn-truss:hover { border-color: var(--cyan, #00F0FF); background: var(--bg-surface, #131B31); } .ds-btn-truss.ds-is-active { border-color: var(--gold, #FFB830); background: var(--gold-tint, rgba(255, 184, 48, 0.14)); color: var(--gold, #FFB830); } .ds-btn-truss:focus-visible { outline: 2px solid var(--cyan, #00F0FF); outline-offset: 2px; }"
+    },
+    {
+      "name": "Stage Mix Range Slider",
+      "kind": "input",
+      "refersTo": "stage-slider",
+      "description": "Custom WebKit/Firefox range input inside the Audio Mix popover for independent BGM and SFX levels.",
+      "html": "<div class=\"ds-slider-wrap\"><div class=\"ds-slider-label\"><span>EDM BGM</span><span class=\"ds-slider-val\">75%</span></div><input type=\"range\" min=\"0\" max=\"100\" value=\"75\" class=\"ds-stage-slider\" aria-label=\"EDM BGM Volume\"/></div>",
+      "css": ".ds-slider-wrap { width: 224px; padding: 14px 16px; border-radius: var(--radius-md, 12px); background: var(--bg-surface, #131B31); box-shadow: var(--shadow-popover, 0 18px 42px -10px rgba(0, 0, 0, 0.82)); display: flex; flex-direction: column; gap: 6px; } .ds-slider-label { display: flex; justify-content: space-between; font-family: var(--font-body, 'Sora', 'Noto Sans Thai', system-ui, sans-serif); font-size: 0.74rem; font-weight: 600; color: var(--text-secondary, #A6B8DD); } .ds-slider-val { font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-variant-numeric: tabular-nums; color: var(--text-primary, #F2F6FF); } .ds-stage-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; background: transparent; cursor: pointer; } .ds-stage-slider::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-pill, 999px); background: var(--bg-elevated, #1A2442); } .ds-stage-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: var(--cyan, #00F0FF); border: 2px solid var(--bg-ground, #070911); transition: transform 140ms ease; } .ds-stage-slider:hover::-webkit-slider-thumb { transform: scale(1.12); } .ds-stage-slider::-moz-range-track { height: 6px; border-radius: var(--radius-pill, 999px); background: var(--bg-elevated, #1A2442); } .ds-stage-slider::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--cyan, #00F0FF); border: 2px solid var(--bg-ground, #070911); } .ds-stage-slider:focus-visible { outline: 2px solid var(--cyan, #00F0FF); outline-offset: 2px; border-radius: 4px; }"
+    },
+    {
+      "name": "Top SMPTE / BPM Cue Bar",
+      "kind": "nav",
+      "refersTo": "cue-bar",
+      "description": "Sticky 52px show-control console bar housing brand mark, live BPM clock, demo wallet chip, and quick utilities.",
+      "html": "<header class=\"ds-cue-bar\"><div class=\"ds-cue-brand\"><button type=\"button\" class=\"ds-cue-brand-btn\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"2.5 12 6.5 12 9 6 12.2 18 15 9.5 17.5 12 21.5 12\"/></svg><span>PULSE ARCADE</span></button><span class=\"ds-cue-bpm\"><span class=\"ds-cue-bpm-dot\" aria-hidden=\"true\"></span><span>128.0 BPM</span></span></div><div class=\"ds-cue-actions\"><div class=\"ds-cue-wallet\"><span class=\"ds-cue-wallet-label\">DEMO</span><span class=\"ds-cue-wallet-val\">10,000.00</span><button type=\"button\" class=\"ds-cue-topup\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/></svg><span>5K</span></button></div><button type=\"button\" class=\"ds-cue-icon\" aria-label=\"Spin history\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 12a8.5 8.5 0 1 0 2.5-6.05L3.5 8.4\"/><polyline points=\"3.5 4.2 3.5 8.4 7.7 8.4\"/><polyline points=\"12 7.5 12 12 15.2 13.8\"/></svg></button></div></header>",
+      "css": ".ds-cue-bar { height: 52px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(7, 9, 17, 0.94); border-bottom: 1px solid var(--truss-hairline, #26304A); color: var(--text-primary, #F2F6FF); } .ds-cue-brand, .ds-cue-actions { display: flex; align-items: center; gap: 10px; } .ds-cue-brand-btn { display: inline-flex; align-items: center; gap: 10px; background: none; border: none; color: var(--gold, #FFB830); font-family: var(--font-display, 'Unbounded', sans-serif); font-size: 0.96rem; font-weight: 800; letter-spacing: 0.05em; cursor: pointer; } .ds-cue-bpm { display: inline-flex; align-items: center; gap: 7px; padding: 3px 9px; border: 1px solid var(--truss-strong, #394A74); border-radius: var(--radius-xs, 4px); background: var(--bg-bay, #0D1323); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.72rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--cyan, #00F0FF); } .ds-cue-bpm-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan, #00F0FF); } .ds-cue-wallet { display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px 4px 11px; border: 1px solid var(--truss-hairline, #26304A); border-radius: var(--radius-xs, 4px); background: var(--bg-bay, #0D1323); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.76rem; } .ds-cue-wallet-label { font-family: var(--font-body, 'Sora', sans-serif); font-size: 0.72rem; font-weight: 600; color: var(--text-muted, #8E9FC4); } .ds-cue-wallet-val { color: var(--gold, #FFB830); font-weight: 700; font-variant-numeric: tabular-nums; } .ds-cue-topup { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: none; border-radius: var(--radius-xs, 4px); background: var(--gold-tint, rgba(255, 184, 48, 0.14)); color: var(--gold, #FFB830); font-family: var(--font-body, 'Sora', sans-serif); font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-cue-topup:hover { background: var(--gold, #FFB830); color: var(--text-on-gold, #070911); } .ds-cue-icon { display: inline-flex; align-items: center; justify-content: center; padding: 8px 10px; border-radius: var(--radius-xs, 4px); border: 1px solid var(--truss-hairline, #26304A); background: var(--bg-bay, #0D1323); color: var(--text-primary, #F2F6FF); cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; } .ds-cue-icon:hover { border-color: var(--cyan, #00F0FF); background: var(--bg-surface, #131B31); } .ds-cue-brand-btn:focus-visible, .ds-cue-topup:focus-visible, .ds-cue-icon:focus-visible { outline: 2px solid var(--cyan, #00F0FF); outline-offset: 2px; }"
+    },
+    {
+      "name": "Upcoming Game Module Card",
+      "kind": "card",
+      "refersTo": "module-card",
+      "description": "Shadow-free hairline catalog bay presenting upcoming GameModule metadata and locked Coming Soon status.",
+      "html": "<button type=\"button\" class=\"ds-module-card\"><div class=\"ds-module-top\"><h3 class=\"ds-module-title\">NEON DRIFT TURBO</h3><p class=\"ds-module-desc\">Midnight Synthwave Street-Circuit Module</p></div><div class=\"ds-module-specs\"><span class=\"ds-module-code\">PLS-002</span><span class=\"ds-module-telemetry\">5x4 / 40 LINES / 134 BPM</span></div><div class=\"ds-module-foot\"><span class=\"ds-module-rtp\">96.5% sample</span><span class=\"ds-module-status\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"10.5\" width=\"14\" height=\"9.5\" rx=\"2\"/><path d=\"M8.2 10.5V7.5a3.8 3.8 0 0 1 7.6 0v3\"/><circle cx=\"12\" cy=\"15.2\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/></svg><span>Coming Soon</span></span></div></button>",
+      "css": ".ds-module-card { width: 280px; min-height: 168px; text-align: left; padding: 14px; border-radius: var(--radius-md, 12px); border: 1px solid var(--truss-hairline, #26304A); background: var(--bg-bay, #0D1323); display: flex; flex-direction: column; justify-content: space-between; gap: 10px; cursor: pointer; transition: border-color 180ms ease, background-color 180ms ease, transform 180ms var(--ease-snap, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-module-card:hover { border-color: var(--cyan, #00F0FF); background: var(--bg-surface, #131B31); transform: translateY(-2px); } .ds-module-card:focus-visible { outline: 2px solid var(--cyan, #00F0FF); outline-offset: 2px; } .ds-module-top { display: flex; flex-direction: column; gap: 6px; } .ds-module-title { margin: 0; font-family: var(--font-display, 'Unbounded', sans-serif); font-size: 0.92rem; font-weight: 700; line-height: 1.24; color: var(--text-primary, #F2F6FF); } .ds-module-desc { margin: 0; font-family: var(--font-body, 'Sora', sans-serif); font-size: 0.78rem; line-height: 1.44; color: var(--text-secondary, #A6B8DD); } .ds-module-specs { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.72rem; font-variant-numeric: tabular-nums; } .ds-module-code { color: var(--cyan, #00F0FF); font-weight: 700; } .ds-module-telemetry { color: var(--text-muted, #8E9FC4); } .ds-module-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 9px; border-top: 1px solid var(--truss-subtle, #1A233A); } .ds-module-rtp { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.72rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary, #F2F6FF); } .ds-module-status { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-body, 'Sora', sans-serif); font-size: 0.72rem; font-weight: 700; color: var(--gold, #FFB830); }"
+    },
+    {
+      "name": "Circular Tactile Spin Trigger",
+      "kind": "custom",
+      "refersTo": "spin-trigger",
+      "description": "Centered 72px single-thumb circular spin button with metallic radial gold fill and floating Auto/Free Spins pill counter.",
+      "html": "<button type=\"button\" class=\"ds-spin-trigger\" aria-label=\"Spin reels\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 12a8 8 0 0 1-13.66 5.66\"/><path d=\"M4 12a8 8 0 0 1 13.66-5.66\"/><polyline points=\"17.5 3.5 18 7 14.5 7.5\"/><polyline points=\"6.5 20.5 6 17 9.5 16.5\"/></svg><span>SPIN</span><span class=\"ds-spin-badge\">30</span></button>",
+      "css": ".ds-spin-trigger { position: relative; width: 72px; height: 72px; border: none; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE082 0%, var(--gold, #FFB830) 52%, #C97200 100%); color: var(--text-on-gold, #070911); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: var(--font-display, 'Unbounded', sans-serif); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; box-shadow: var(--shadow-spin, 0 10px 24px -6px rgba(0, 0, 0, 0.72)); cursor: pointer; transition: transform 140ms var(--ease-snap, cubic-bezier(0.22, 1, 0.36, 1)), filter 140ms ease; } .ds-spin-trigger:hover { transform: scale(1.04); filter: brightness(1.06); } .ds-spin-trigger:active { transform: scale(0.94); } .ds-spin-trigger:focus-visible { outline: 2px solid var(--cyan, #00F0FF); outline-offset: 3px; } .ds-spin-badge { position: absolute; top: -4px; right: -4px; min-width: 24px; height: 24px; padding: 0 5px; border-radius: var(--radius-pill, 999px); background: var(--bg-ground, #070911); border: 1px solid var(--cyan, #00F0FF); color: var(--cyan, #00F0FF); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; }"
+    },
+    {
+      "name": "Drop Multiplier & Hype Meter Strip",
+      "kind": "custom",
+      "refersTo": "stage-telemetry-bar",
+      "description": "Signature cabinet telemetry instrument pairing the oversized Drop Multiplier badge with the 5-step cascade ladder and tri-lamp Hype Meter.",
+      "html": "<div class=\"ds-telemetry-bar\"><span class=\"ds-drop-mult\">x3</span><div class=\"ds-telemetry-right\"><div class=\"ds-mult-ladder\"><span class=\"ds-ladder-step ds-is-passed\">x1</span><span class=\"ds-ladder-step ds-is-passed\">x2</span><span class=\"ds-ladder-step ds-is-current\">x3</span><span class=\"ds-ladder-step\">x5</span><span class=\"ds-ladder-step\">x10</span></div><div class=\"ds-hype\" role=\"progressbar\" aria-valuenow=\"72\" aria-valuemin=\"0\" aria-valuemax=\"100\"><div class=\"ds-hype-head\"><span class=\"ds-hype-title\">HYPE METER</span><span class=\"ds-hype-pct\">72%</span></div><div class=\"ds-hype-track\"><div class=\"ds-hype-fill\" style=\"width:72%\"></div></div></div></div></div>",
+      "css": ".ds-telemetry-bar { width: 348px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg-bay, #0D1323); border: 1px solid var(--truss-hairline, #26304A); border-radius: var(--radius-sm, 8px); } .ds-drop-mult { display: inline-flex; align-items: center; justify-content: center; min-width: 72px; padding: 4px 10px; border-radius: var(--radius-xs, 4px); border: 1px solid var(--gold, #FFB830); background: var(--gold-tint, rgba(255, 184, 48, 0.14)); font-family: var(--font-display, 'Unbounded', sans-serif); font-size: 1.85rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--gold, #FFB830); } .ds-telemetry-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; } .ds-mult-ladder { display: flex; align-items: center; gap: 4px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-ladder-step { flex: 1; text-align: center; padding: 2px 3px; border-radius: var(--radius-xs, 4px); background: var(--bg-ground, #070911); color: var(--text-muted, #8E9FC4); } .ds-ladder-step.ds-is-passed { color: var(--text-secondary, #A6B8DD); background: var(--bg-surface, #131B31); } .ds-ladder-step.ds-is-current { background: var(--gold, #FFB830); color: var(--text-on-gold, #070911); } .ds-hype { display: flex; flex-direction: column; gap: 3px; } .ds-hype-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; font-weight: 700; } .ds-hype-title { font-family: var(--font-body, 'Sora', sans-serif); color: var(--text-secondary, #A6B8DD); } .ds-hype-pct { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; color: var(--cyan, #00F0FF); } .ds-hype-track { height: 9px; border-radius: var(--radius-pill, 999px); background: var(--bg-ground, #070911); border: 1px solid var(--truss-hairline, #26304A); overflow: hidden; } .ds-hype-fill { height: 100%; border-radius: var(--radius-pill, 999px); background: linear-gradient(90deg, var(--cyan, #00F0FF) 0%, var(--gold, #FFB830) 65%, var(--magenta, #FF2A7A) 100%); transition: width 360ms var(--ease-expo, cubic-bezier(0.16, 1, 0.3, 1)); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Nocturnal Concert Rig",
+    "overview": "PULSE ARCADE & AETHERLAND: MAIN STAGE treats a multi-game web arcade and its live 3D festival slot as a precision concert lighting rig and show elevation. Rather than floating glowing tiles across generic purple gradients, every surface locks into an architectural grid of blackened stage-slate bays separated by crisp 1px aluminum truss hairlines. The visual restraint of the dark structural shell makes the three calibrated stage lamps—pyrotechnic gold, laser cyan, and drop magenta—hit with genuine theatrical force when reels tumble, Energy Beams fire, or Midnight Free Spins take over the mainstage.\n\nDensity is calibrated for dual duty across commercial evaluation and one-thumb play. On desktop, a continuous two-bay elevation pairs a live 9:16 Three.js cabinet framed inside a curved cross-braced truss arch with immediate hero controls, four tabular spec readouts, and an expandable three-bay module shelf. Inside the cabinet and on mobile portrait viewports, every millimeter serves tactile single-thumb ergonomics: a compact 3D stage arena above, an oversized parametric Drop Multiplier and Hype Meter strip in the middle, a recessed 5x3 reel well, and a centered circular spin trigger anchored within natural thumb reach.",
+    "keyCharacteristics": [
+      "Monochromatic cool stage-slate hierarchy (265°–272° hue family) rising cleanly from recessed reel wells to elevated rig panels without purple haze.",
+      "Strict three-lamp lighting discipline separating primary gold actions, cyan telemetry and focus cues, and magenta overdrive/bonus states.",
+      "Bilingual display, UI, and monospace typography (Unbounded, Sora, JetBrains Mono, with Noto Sans Thai fallback) engineered for zero-jitter live numeric counters.",
+      "Single-mechanism elevation where recessed bays rely solely on structural hairlines and floating surfaces rely solely on deep neutral drop shadows.",
+      "Authored 24px vector stroke iconography (Icons.tsx) and inline architectural SVG rigging with zero glyph icons, eyebrow labels, or gradient text."
+    ],
+    "rules": [
+      {
+        "name": "The Three-Lamp Lighting Rule",
+        "body": "Every accent color maps to one concert lighting job: Pyrotechnic Gold (#FFB830) drives primary triggers and credit/win value; Laser Cyan (#00F0FF) drives telemetry, focus outlines, secondary actions, and Energy Beams; Drop Magenta (#FF2A7A) is withheld for Free Spins, Scatters, VIP Stage Pass, and Hype Overdrive so mode shifts feel unmistakable.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast-Lifted Rose Rule",
+        "body": "Saturated Drop Magenta (#FF2A7A) is restricted to borders, fills, and light beams; whenever magenta text sits on dark stage bays, switch to Contrast-Lifted Drop Rose (#FF6CA4) to hold WCAG AA legibility (>= 4.5:1).",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "All live numeric readouts—BPM tempo, credit balance, bet levels, win count-ups, Drop Multiplier ladders, RTP specs, and spin history—run with font-variant-numeric: tabular-nums and JetBrains Mono (or Unbounded for monumental Drop Multipliers and Win Tier count-ups) so rapid tick updates never cause horizontal jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Direct-Headline Rule",
+        "body": "Display headings (Unbounded) open directly without decorative uppercase eyebrows, kickers, or gradient text fills; hierarchy comes from scale contrast, weight (700–800), and solid ink against blackened stage slate.",
+        "section": "typography"
+      },
+      {
+        "name": "The Elevation-Declared-Once Rule",
+        "body": "Recessed architectural surfaces (cards, bay dividers, reel matrix, and the 9:16 cabinet bezel) establish separation through crisp borders (1px truss hairlines or 2px cabinet bezel) with zero box-shadow; floating surfaces (native <dialog> modals, Audio Mix and Auto Spin popovers, Sales Director console, and primary gold/spin triggers) drop their outer border and lift exclusively via neutral dark ambient drop shadows (--shadow-modal, --shadow-popover, --shadow-spin).",
+        "section": "elevation"
+      },
+      {
+        "name": "The Progressive Radius Ladder Rule",
+        "body": "Corner radii scale strictly with architectural containment: 4px (--radius-xs) for tight telemetry badges and truss buttons, 8px (--radius-sm) for CTAs, deck buttons, reel cells, and spec tiles, 12px (--radius-md) for catalog bays, dialogs, popovers, and the reel frame, 16px (--radius-lg) for the 9:16 cabinet chassis, and 999px (--radius-pill) reserved for circular thumb triggers, gauges, and floating toast pills.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do declare elevation once per surface: use crisp 1px truss hairlines (#26304A / #394A74) for recessed cards and bays, or borderless neutral drop shadows (--shadow-spin, --shadow-popover, --shadow-modal) for floating overlays and tactile gold buttons.",
+      "Do reserve Drop Magenta (#FF2A7A) strictly for Free Spins, Scatters, VIP Stage Pass, and Hype Overdrive, and pair it with Contrast-Lifted Drop Rose (#FF6CA4) whenever magenta text renders on dark bays.",
+      "Do apply font-variant-numeric: tabular-nums with JetBrains Mono (or Unbounded for monumental multipliers and win amounts) on every live counter, BPM display, balance, paytable, and history cell.",
+      "Do render all UI iconography through authored 24×24 SVG stroke icons (src/games/aetherland/vfx/Icons.tsx) and maintain 2px solid #00F0FF :focus-visible outlines across every interactive control.",
+      "Do keep native <dialog> elements free of unconditional display rules (applying flex layout only under dialog[open]) and suppress kinetic reel, shake, and entrance animations inside @media (prefers-reduced-motion: reduce).",
+      "Do load and pair Noto Sans Thai behind Unbounded and Sora so bilingual EN / TH switches retain consistent visual weight and baseline alignment without layout overflow."
+    ],
+    "donts": [
+      "Don't combine outer card borders with box-shadow drop shadows on the same container, and don't introduce hard offset shadows or colored neon glow shadows outside Three.js/SVG light beams.",
+      "Don't add decorative uppercase eyebrows, kickers, or gradient text fills (background-clip: text) above Unbounded headlines.",
+      "Don't substitute dark-purple crypto-casino backgrounds or rainbow gradients for the monochromatic cool stage-slate ramp (#060912–#1A2442) except when shifting the cabinet shell into dedicated Midnight Free Spins overdrive.",
+      "Don't drop interactive labels or telemetry readouts below 0.72rem or let buttons shrink below comfortable single-thumb touch ergonomics inside the portrait cabinet deck.",
+      "Don't use raw Unicode emoji, system display fonts, or third-party icon fonts in place of the authored SVG icon set and loaded display/body/mono fonts."
+    ]
+  }
+}

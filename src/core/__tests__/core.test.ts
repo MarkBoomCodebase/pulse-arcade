@@ -1,0 +1,196 @@
+import { describe, expect, it } from 'vitest';
+import {
+  FLAGSHIP_GAME,
+  GAME_CATALOG,
+  HUB_SHELF_GAMES,
+  LIVE_GAMES,
+  NEON_DRIFT_GAME,
+  SANTA_COUNTDOWN_GAME,
+  SANTA_COUNTDOWN_URL,
+  UPCOMING_GAMES,
+  getCatalogEntry,
+} from '../catalog';
+import { I18N, formatCredits, getDictionary } from '../i18n';
+import { getRouteHref, isLiveGameId, parseRoute } from '../router';
+import {
+  DEFAULT_DEMO_BALANCE,
+  DEFAULT_TOP_UP_AMOUNT,
+  InsufficientFundsError,
+  LocalDemoWalletProvider,
+  MAX_SPIN_HISTORY,
+} from '../wallet';
+
+describe('LocalDemoWalletProvider', () => {
+  it('initializes with 10,000.00 demo credits and supports debit, credit, topUp, and reset', async () => {
+    const wallet = new LocalDemoWalletProvider({ storageKey: 'test_wallet_1' });
+    expect(await wallet.getBalance()).toBe(DEFAULT_DEMO_BALANCE);
+
+    const debitTx = await wallet.debit(25.5, { gameId: 'aetherland', roundId: 'r1' });
+    expect(debitTx.type).toBe('debit');
+    expect(debitTx.balanceAfter).toBe(9974.5);
+
+    const creditTx = await wallet.credit(112.75, { gameId: 'aetherland', roundId: 'r1' });
+    expect(creditTx.type).toBe('credit');
+    expect(creditTx.balanceAfter).toBe(10087.25);
+
+    const topUpTx = await wallet.topUpDemo();
+    expect(topUpTx.amount).toBe(DEFAULT_TOP_UP_AMOUNT);
+    expect(topUpTx.balanceAfter).toBe(15087.25);
+
+    const resetTx = await wallet.resetDemo();
+    expect(resetTx.balanceAfter).toBe(DEFAULT_DEMO_BALANCE);
+  });
+
+  it('rejects debit when balance is insufficient and notifies subscribers on updates', async () => {
+    const wallet = new LocalDemoWalletProvider({ initialBalance: 50, storageKey: 'test_wallet_2' });
+    const seenBalances: number[] = [];
+    const unsubscribe = wallet.subscribe((snap) => seenBalances.push(snap.balance));
+
+    await expect(wallet.debit(100)).rejects.toBeInstanceOf(InsufficientFundsError);
+    expect(seenBalances).toEqual([]);
+
+    await wallet.debit(20);
+    await wallet.credit(5);
+    unsubscribe();
+    await wallet.topUpDemo(100);
+
+    expect(seenBalances).toEqual([30, 35]);
+    expect(await wallet.getBalance()).toBe(135);
+  });
+
+  it('caps persisted spin history at 50 entries and deduplicates by round id', async () => {
+    const wallet = new LocalDemoWalletProvider({ storageKey: 'test_wallet_3' });
+
+    for (let i = 0; i < MAX_SPIN_HISTORY + 10; i += 1) {
+      await wallet.recordSpin({
+        id: `round_${i}`,
+        gameId: 'aetherland',
+        timestamp: 1000 + i,
+        bet: 10,
+        totalWin: i * 2,
+        maxMultiplier: 3,
+        winTier: 'COMBO',
+        triggeredFreeSpins: false,
+      });
+    }
+
+    const history = await wallet.getHistory();
+    expect(history).toHaveLength(MAX_SPIN_HISTORY);
+    expect(history[0]?.id).toBe(`round_${MAX_SPIN_HISTORY + 9}`);
+
+    await wallet.recordSpin({
+      id: `round_${MAX_SPIN_HISTORY + 9}`,
+      gameId: 'aetherland',
+      timestamp: 9999,
+      bet: 10,
+      totalWin: 500,
+      maxMultiplier: 10,
+      winTier: 'EUPHORIA',
+      triggeredFreeSpins: true,
+    });
+
+    const deduped = await wallet.getHistory();
+    expect(deduped).toHaveLength(MAX_SPIN_HISTORY);
+    expect(deduped[0]?.totalWin).toBe(500);
+  });
+});
+
+describe('GAME_CATALOG', () => {
+  it('lists 3 live playable games (Aetherland, Santa Countdown 2027, Neon Drift Turbo) and 1 coming soon module', () => {
+    expect(GAME_CATALOG).toHaveLength(4);
+    expect(GAME_CATALOG.map((g) => g.code)).toEqual(['PLS-001', 'PLS-002', 'PLS-003', 'PLS-004']);
+    expect(FLAGSHIP_GAME.id).toBe('aetherland');
+    expect(FLAGSHIP_GAME.status).toBe('live');
+
+    expect(SANTA_COUNTDOWN_GAME.id).toBe('santa-countdown');
+    expect(SANTA_COUNTDOWN_GAME.code).toBe('PLS-002');
+    expect(SANTA_COUNTDOWN_GAME.status).toBe('live');
+    expect(SANTA_COUNTDOWN_GAME.externalUrl).toBe(SANTA_COUNTDOWN_URL);
+
+    expect(NEON_DRIFT_GAME.id).toBe('neon-drift');
+    expect(NEON_DRIFT_GAME.code).toBe('PLS-003');
+    expect(NEON_DRIFT_GAME.status).toBe('live');
+    expect(NEON_DRIFT_GAME.routePath).toBe('/play/neon-drift');
+
+    expect(LIVE_GAMES.map((g) => g.id)).toEqual(['aetherland', 'santa-countdown', 'neon-drift']);
+    expect(HUB_SHELF_GAMES.map((g) => g.id)).toEqual([
+      'santa-countdown',
+      'neon-drift',
+      'solaris-relic',
+    ]);
+    expect(UPCOMING_GAMES).toHaveLength(1);
+    expect(UPCOMING_GAMES.every((g) => g.status === 'coming_soon')).toBe(true);
+    expect(getCatalogEntry('aetherland')?.title).toBe('AETHERLAND: MAIN STAGE');
+    expect(getCatalogEntry('santa-countdown')?.title).toBe('SANTA COUNTDOWN 2027');
+    expect(getCatalogEntry('neon-drift')?.title).toBe('NEON DRIFT TURBO');
+    expect(GAME_CATALOG.map((g) => g.thumbnail)).toEqual([
+      '/assets/thumbnails/aetherland.jpg',
+      '/assets/thumbnails/santa-countdown.jpg',
+      '/assets/thumbnails/neon-drift.jpg',
+      '/assets/thumbnails/solaris-relic.jpg',
+    ]);
+    expect(GAME_CATALOG.every((g) => /^\/assets\/thumbnails\/[a-z0-9-]+\.jpg$/.test(g.thumbnail))).toBe(
+      true,
+    );
+  });
+});
+
+describe('i18n', () => {
+  it('provides complete English and Thai dictionaries including Santa Countdown 2027 and Neon Drift Turbo strings', () => {
+    const en = getDictionary('en');
+    const th = getDictionary('th');
+    expect(Object.keys(I18N.en)).toEqual(Object.keys(I18N.th));
+    expect(en.brand.flagship).toBe('AETHERLAND: MAIN STAGE');
+    expect(th.brand.platform).toBe('PULSE ARCADE');
+    expect(en.santa.title).toBe('SANTA COUNTDOWN 2027');
+    expect(th.santa.openNewTab.length).toBeGreaterThan(0);
+    expect(en.hub.playNow).toBe('PLAY NOW');
+    expect(th.hub.playNow.length).toBeGreaterThan(0);
+    expect(en.hub.shelfCountLabel).toBe('03 LIVE / 01 UPCOMING');
+    expect(en.drift.title).toBe('NEON DRIFT TURBO');
+    expect(en.drift.gearLabels).toEqual(['1ST', '2ND', '3RD', '4TH', '5TH', '6TH', 'NITRO']);
+    expect(Object.keys(en.drift.paytable.symbols)).toEqual(Object.keys(th.drift.paytable.symbols));
+    expect(Object.keys(en.drift.director.triggers)).toEqual(
+      Object.keys(th.drift.director.triggers),
+    );
+    expect(Object.keys(en.paytable.symbols)).toEqual(Object.keys(th.paytable.symbols));
+    expect(Object.keys(en.director.triggers)).toEqual(Object.keys(th.director.triggers));
+    expect(formatCredits(10000, 'en')).toBe('10,000.00');
+  });
+});
+
+describe('router', () => {
+  it('parses root hub and live standalone play routes via pathname and hash fallback', () => {
+    expect(parseRoute('/')).toEqual({ name: 'hub' });
+    expect(parseRoute('/play/aetherland')).toEqual({ name: 'play', gameId: 'aetherland' });
+    expect(parseRoute('/play/AETHERLAND/')).toEqual({ name: 'play', gameId: 'aetherland' });
+    expect(parseRoute('/play/santa-countdown')).toEqual({
+      name: 'play',
+      gameId: 'santa-countdown',
+    });
+    expect(parseRoute('/play/neon-drift')).toEqual({
+      name: 'play',
+      gameId: 'neon-drift',
+    });
+    expect(parseRoute('/', '#/play/neon-drift')).toEqual({
+      name: 'play',
+      gameId: 'neon-drift',
+    });
+    expect(parseRoute('/', '#/play/santa-countdown')).toEqual({
+      name: 'play',
+      gameId: 'santa-countdown',
+    });
+    expect(parseRoute('/index.html', '#/play/aetherland')).toEqual({
+      name: 'play',
+      gameId: 'aetherland',
+    });
+    expect(isLiveGameId('aetherland')).toBe(true);
+    expect(isLiveGameId('santa-countdown')).toBe(true);
+    expect(isLiveGameId('neon-drift')).toBe(true);
+    expect(isLiveGameId('solaris-relic')).toBe(false);
+    expect(getRouteHref({ name: 'hub' })).toBe('/');
+    expect(getRouteHref({ name: 'play', gameId: 'aetherland' })).toBe('/play/aetherland');
+    expect(getRouteHref({ name: 'play', gameId: 'santa-countdown' })).toBe('/play/santa-countdown');
+    expect(getRouteHref({ name: 'play', gameId: 'neon-drift' })).toBe('/play/neon-drift');
+  });
+});

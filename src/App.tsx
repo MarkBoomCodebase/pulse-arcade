@@ -1,0 +1,163 @@
+import './styles/tokens.css';
+import './styles/global.css';
+import './styles/hub.css';
+import './styles/cabinet.css';
+import './styles/drift.css';
+
+import { lazy, Suspense, useEffect, useState } from 'react';
+import type { Locale, WalletSnapshot } from './core/contracts';
+import {
+  getCurrentRoute,
+  navigateToGame,
+  navigateToHub,
+  subscribeRoute,
+  type AppRoute,
+} from './core/router';
+import { demoWallet } from './core/wallet';
+import { aetherlandModule } from './games/aetherland';
+import { ArcadeHub } from './hub/ArcadeHub';
+import { SpinHistoryDrawer } from './hub/SpinHistoryDrawer';
+
+const NeonDriftGame = lazy(() =>
+  import('./games/neon-drift/ui/NeonDriftGame').then((m) => ({
+    default: m.NeonDriftGame,
+  })),
+);
+
+const SantaCountdownGame = lazy(() =>
+  import('./games/santa-countdown/SantaCountdownGame').then((m) => ({
+    default: m.SantaCountdownGame,
+  })),
+);
+
+const LOCALE_STORAGE_KEY = 'pulse_arcade_locale_v1';
+
+function readInitialLocale(): Locale {
+  try {
+    const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (saved === 'en' || saved === 'th') return saved;
+  } catch {
+    // Ignore storage access errors in restricted environments.
+  }
+  return 'en';
+}
+
+function StageLoadingFallback() {
+  return (
+    <div
+      style={{
+        minHeight: '100dvh',
+        background: '#070911',
+        color: '#A6B8DD',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontFamily: 'var(--font-mono)',
+        fontSize: '0.82rem',
+      }}
+    >
+      LOADING STAGE...
+    </div>
+  );
+}
+
+export default function App() {
+  const [route, setRoute] = useState<AppRoute>(() => getCurrentRoute());
+  const [locale, setLocale] = useState<Locale>(() => readInitialLocale());
+  const [walletSnap, setWalletSnap] = useState<WalletSnapshot>(() =>
+    demoWallet.getSnapshot(),
+  );
+  const [standaloneHistoryOpen, setStandaloneHistoryOpen] = useState(false);
+
+  useEffect(() => subscribeRoute(setRoute), []);
+  useEffect(() => demoWallet.subscribe(setWalletSnap), []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    } catch {
+      // Ignore storage persistence errors.
+    }
+  }, [locale]);
+
+  const handleTopUp = () => {
+    void demoWallet.topUpDemo(5000);
+  };
+
+  if (route.name === 'play' && route.gameId === 'santa-countdown') {
+    return (
+      <Suspense fallback={<StageLoadingFallback />}>
+        <SantaCountdownGame
+          locale={locale}
+          wallet={demoWallet}
+          mode="standalone"
+          onExitToHub={() => navigateToHub()}
+          onLocaleChange={setLocale}
+          onToggleLocale={() => setLocale((prev) => (prev === 'en' ? 'th' : 'en'))}
+        />
+      </Suspense>
+    );
+  }
+
+  if (route.name === 'play' && route.gameId === 'neon-drift') {
+    return (
+      <>
+        <Suspense fallback={<StageLoadingFallback />}>
+          <NeonDriftGame
+            wallet={demoWallet}
+            locale={locale}
+            mode="standalone"
+            onExitToHub={() => navigateToHub()}
+            onLocaleChange={setLocale}
+            onOpenHistory={() => setStandaloneHistoryOpen(true)}
+          />
+        </Suspense>
+        <SpinHistoryDrawer
+          open={standaloneHistoryOpen}
+          balance={walletSnap.balance}
+          history={walletSnap.history}
+          locale={locale}
+          onClose={() => setStandaloneHistoryOpen(false)}
+          onTopUp={handleTopUp}
+        />
+      </>
+    );
+  }
+
+  if (route.name === 'play') {
+    const GameComponent = aetherlandModule.Component;
+    return (
+      <>
+        <GameComponent
+          wallet={demoWallet}
+          locale={locale}
+          mode="standalone"
+          onExitToHub={() => navigateToHub()}
+          onLocaleChange={setLocale}
+          onOpenHistory={() => setStandaloneHistoryOpen(true)}
+        />
+        <SpinHistoryDrawer
+          open={standaloneHistoryOpen}
+          balance={walletSnap.balance}
+          history={walletSnap.history}
+          locale={locale}
+          onClose={() => setStandaloneHistoryOpen(false)}
+          onTopUp={handleTopUp}
+        />
+      </>
+    );
+  }
+
+  return (
+    <ArcadeHub
+      wallet={demoWallet}
+      balance={walletSnap.balance}
+      history={walletSnap.history}
+      locale={locale}
+      onLocaleChange={setLocale}
+      onLaunchGame={(gameId) => navigateToGame(gameId)}
+      onTopUp={handleTopUp}
+    />
+  );
+}

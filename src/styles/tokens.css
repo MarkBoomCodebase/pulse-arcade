@@ -1,0 +1,63 @@
+/* PULSE ARCADE — Design Tokens */
+:root {
+  /* Core Stage Palette */
+  --bg-ground: #070911;
+  --bg-bay: #0D1323;
+  --bg-surface: #131B31;
+  --bg-elevated: #1A2442;
+  --bg-cabinet: #0A0F1D;
+  --bg-reel: #060912;
+
+  /* Architectural Truss Hairlines */
+  --truss-hairline: #26304A;
+  --truss-strong: #394A74;
+  --truss-subtle: #1A233A;
+
+  /* Stage Lighting Accents */
+  --gold: #FFB830;
+  --gold-bright: #FFD26E;
+  --gold-deep: #C97600;
+  --gold-tint: rgba(255, 184, 48, 0.14);
+
+  --cyan: #00F0FF;
+  --cyan-deep: #00B4C6;
+  --cyan-tint: rgba(0, 240, 255, 0.12);
+
+  --magenta: #FF2A7A;
+  --magenta-text: #FF6CA4;
+  --magenta-tint: rgba(255, 42, 122, 0.15);
+
+  --violet: #7C5CFF;
+
+  /* Ink & Contrast-Safe Tinted Secondaries (>= 4.5:1 on dark bays) */
+  --text-primary: #F2F6FF;
+  --text-secondary: #A6B8DD;
+  --text-muted: #8E9FC4;
+  --text-on-gold: #070911;
+  --text-on-cyan: #070911;
+
+  /* Typography */
+  --font-display: 'Unbounded', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-body: 'Sora', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Depth (neutral offset shadows, never paired with thin card borders) */
+  --shadow-cabinet: 0 24px 60px -16px rgba(0, 0, 0, 0.88);
+  --shadow-modal: 0 32px 80px -12px rgba(0, 0, 0, 0.9);
+  --shadow-popover: 0 18px 42px -10px rgba(0, 0, 0, 0.82);
+  --shadow-spin: 0 10px 24px -6px rgba(0, 0, 0, 0.72);
+
+  /* Motion */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout */
+  --cue-bar-h: 52px;
+}

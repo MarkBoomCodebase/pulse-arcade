@@ -1,0 +1,1210 @@
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { GameModuleProps } from '../../../core/contracts';
+import { formatCredits, getDictionary } from '../../../core/i18n';
+import { InsufficientFundsError } from '../../../core/wallet';
+import { useModalDialog } from '../../../hub/useModalDialog';
+import type { WinTier } from '../../aetherland/types';
+import {
+  ArrowLeftIcon,
+  CloseIcon,
+  FireworksCanvas,
+  FlameIcon,
+  GlobeIcon,
+  HistoryIcon,
+  MuteIcon,
+  PlusIcon,
+  SlidersIcon,
+  VolumeIcon,
+  triggerHaptic,
+  type FireworksCanvasHandle,
+  type FireworksTier,
+} from '../../aetherland/vfx';
+import { driftAudio, type DriftAudioState } from '../audio';
+import {
+  DRIFT_BET_LEVELS,
+  DRIFT_DEFAULT_BET,
+  DriftDemoOutcomeProvider,
+  GEAR_LABELS,
+  getGearMultiplier,
+  getNitroPassCost,
+  NITRO_PASS_MULTIPLIER,
+} from '../math';
+import { DriftStage3DController } from '../three';
+import type {
+  DriftGridMatrix,
+  DriftOutcomeProvider,
+  DriftPaylineWin,
+  DriftSalesTrigger,
+  DriftWinTier,
+} from '../types';
+import type { DriftVfxHandle } from '../vfx';
+import { DriftControlDeck } from './DriftControlDeck';
+import { DriftDirectorPanel } from './DriftDirectorPanel';
+import { DriftPaytableModal } from './DriftPaytableModal';
+import { DriftReelMatrix } from './DriftReelMatrix';
+import { DriftWinOverlay, type MajorDriftWinTier } from './DriftWinOverlay';
+import { TachometerBar } from './TachometerBar';
+
+const INITIAL_DRIFT_GRID: DriftGridMatrix = [
+  ['RIM', 'TURBO', 'GT', 'V8'],
+  ['ENGINE', 'NOS', 'HELMET', 'RS'],
+  ['APEX', 'TURBO', 'RIM', 'S1'],
+  ['HELMET', 'ENGINE', 'GT', 'V8'],
+  ['RS', 'RIM', 'S1', 'TURBO'],
+];
+
+const EMPTY_STRING_SET = new Set<string>();
+const EMPTY_NUM_SET = new Set<number>();
+const IDLE_COLS: readonly boolean[] = [false, false, false, false, false];
+const ALL_SPINNING: readonly boolean[] = [true, true, true, true, true];
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+function mapDriftTierToWalletTier(tier: DriftWinTier): WinTier {
+  switch (tier) {
+    case 'DRIFT_COMBO':
+      return 'COMBO';
+    case 'TURBO_WIN':
+      return 'BIG';
+    case 'SUPER_DRIFT':
+      return 'MEGA';
+    case 'APEX_OVERDRIVE':
+      return 'EUPHORIA';
+    default:
+      return 'NONE';
+  }
+}
+
+export interface NeonDriftGameProps extends GameModuleProps {
+  outcomeProvider?: DriftOutcomeProvider;
+}
+
+export function NeonDriftGame({
+  wallet,
+  locale,
+  onExitToHub,
+  onLocaleChange,
+  onOpenHistory,
+  outcomeProvider: injectedProvider,
+}: NeonDriftGameProps) {
+  const dict = getDictionary(locale);
+  const provider = useMemo(
+    () => injectedProvider ?? new DriftDemoOutcomeProvider({ simulatedLatencyMs: 0 }),
+    [injectedProvider],
+  );
+
+  const [balance, setBalance] = useState<number>(() => wallet.getSnapshot?.().balance ?? 10000);
+  const [betIndex, setBetIndex] = useState<number>(() =>
+    Math.max(0, DRIFT_BET_LEVELS.indexOf(DRIFT_DEFAULT_BET)),
+  );
+  const bet = DRIFT_BET_LEVELS[betIndex] ?? DRIFT_DEFAULT_BET;
+
+  const [grid, setGrid] = useState<DriftGridMatrix>(INITIAL_DRIFT_GRID);
+  const [spinningCols, setSpinningCols] = useState<readonly boolean[]>(IDLE_COLS);
+  const [landingCols, setLandingCols] = useState<readonly boolean[]>(IDLE_COLS);
+  const [anticipationCol, setAnticipationCol] = useState<number | null>(null);
+  const [syncedCols, setSyncedCols] = useState<[number, number] | null>(null);
+  const [expandedWildCols, setExpandedWildCols] = useState<ReadonlySet<number>>(EMPTY_NUM_SET);
+  const [activeWins, setActiveWins] = useState<DriftPaylineWin[]>([]);
+  const [winningPositions, setWinningPositions] = useState<ReadonlySet<string>>(EMPTY_STRING_SET);
+  const [clearingPositions, setClearingPositions] = useState<ReadonlySet<string>>(EMPTY_STRING_SET);
+  const [droppingPositions, setDroppingPositions] = useState<ReadonlySet<string>>(EMPTY_STRING_SET);
+  const [stepToast, setStepToast] = useState<{
+    text: string;
+    variant: 'win' | 'encore' | 'freespins';
+  } | null>(null);
+
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [winDisplay, setWinDisplay] = useState(0);
+  const [gearIndex, setGearIndex] = useState(0);
+  const [multiplier, setMultiplier] = useState(1);
+  const [gearPopKey, setGearPopKey] = useState(0);
+  const [nitro, setNitro] = useState(25);
+  const [nitroBoostActive, setNitroBoostActive] = useState(false);
+  const [nitroFlashKey, setNitroFlashKey] = useState(0);
+  const [speedKmh, setSpeedKmh] = useState(142);
+  const [rpm, setRpm] = useState(3400);
+
+  const [freeSpinsRemaining, setFreeSpinsRemaining] = useState(0);
+  const [freeSpinsBonusWin, setFreeSpinsBonusWin] = useState(0);
+  const isFreeSpins = freeSpinsRemaining > 0;
+
+  const [turbo, setTurbo] = useState(false);
+  const [autoRemaining, setAutoRemaining] = useState(0);
+  const [shakeClass, setShakeClass] = useState<
+    '' | 'cabinet-shake-sm' | 'cabinet-shake-md' | 'cabinet-shake-lg'
+  >('');
+
+  const [celebration, setCelebration] = useState<{
+    tier: MajorDriftWinTier;
+    amount: number;
+    maxMultiplier: number;
+    gearLabel: string;
+  } | null>(null);
+
+  const [paytableOpen, setPaytableOpen] = useState(false);
+  const [directorOpen, setDirectorOpen] = useState(false);
+  const [nitroPassOpen, setNitroPassOpen] = useState(false);
+  const [queuedTrigger, setQueuedTrigger] = useState<DriftSalesTrigger | null>(null);
+  const [alertMessage, setAlertMessage] = useState<string | null>(null);
+  const [audioState, setAudioState] = useState<DriftAudioState>(() => driftAudio.getState());
+
+  const cabinetArenaRef = useRef<HTMLDivElement | null>(null);
+  const backdropArenaRef = useRef<HTMLDivElement | null>(null);
+  const cabinetStageRef = useRef<DriftStage3DController | null>(null);
+  const backdropStageRef = useRef<DriftStage3DController | null>(null);
+  const arenaFwRef = useRef<FireworksCanvasHandle | null>(null);
+  const backdropFwRef = useRef<FireworksCanvasHandle | null>(null);
+  const driftVfxRef = useRef<DriftVfxHandle | null>(null);
+
+  const mountedRef = useRef(true);
+  const spinningRef = useRef(false);
+  const fastStopRef = useRef(false);
+  const turboRef = useRef(turbo);
+  turboRef.current = turbo;
+  const celebrationResolveRef = useRef<(() => void) | null>(null);
+  const shakeTimerRef = useRef<number | null>(null);
+  const showResetTimerRef = useRef<number | null>(null);
+
+  const nitroPassTitleId = useId();
+  const nitroPassDialogRef = useModalDialog(nitroPassOpen, () => setNitroPassOpen(false));
+
+  // Sync wallet balance
+  useEffect(() => {
+    let active = true;
+    void wallet.getBalance().then((b) => {
+      if (active) setBalance(b);
+    });
+    const unsub = wallet.subscribe((snap) => {
+      if (active) setBalance(snap.balance);
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [wallet]);
+
+  // Sync drift audio state
+  useEffect(() => driftAudio.subscribeState(setAudioState), []);
+
+  // Mount Three.js 3D Fantasy Sky-Expressway (cabinet + desktop backdrop)
+  useEffect(() => {
+    mountedRef.current = true;
+    const cabinetEl = cabinetArenaRef.current;
+    let cabinetStage: DriftStage3DController | null = null;
+    let backdropStage: DriftStage3DController | null = null;
+
+    if (cabinetEl) {
+      cabinetStage = new DriftStage3DController(cabinetEl, {
+        variant: 'cabinet',
+        initialMode: 'midnight',
+        initialDriveState: 'cruise',
+        maxPixelRatio: 2,
+      });
+      cabinetStageRef.current = cabinetStage;
+    }
+
+    const isWideDesktop = typeof window !== 'undefined' && window.innerWidth > 680;
+    if (isWideDesktop && backdropArenaRef.current) {
+      backdropStage = new DriftStage3DController(backdropArenaRef.current, {
+        variant: 'backdrop',
+        initialMode: 'midnight',
+        initialDriveState: 'cruise',
+        maxPixelRatio: 1.75,
+      });
+      backdropStageRef.current = backdropStage;
+    }
+
+    const unsubBeat = driftAudio.onBeat((tick) => {
+      cabinetStage?.onBeat(tick);
+      backdropStage?.onBeat(tick);
+    });
+
+    return () => {
+      mountedRef.current = false;
+      unsubBeat();
+      driftAudio.stopMusic();
+      driftAudio.setHyperTunnelMode(false);
+      cabinetStage?.dispose();
+      backdropStage?.dispose();
+      cabinetStageRef.current = null;
+      backdropStageRef.current = null;
+      if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
+      if (showResetTimerRef.current !== null) window.clearTimeout(showResetTimerRef.current);
+    };
+  }, []);
+
+  const triggerCabinetShake = useCallback((size: 'sm' | 'md' | 'lg') => {
+    setShakeClass('');
+    window.requestAnimationFrame(() => {
+      if (!mountedRef.current) return;
+      setShakeClass(`cabinet-shake-${size}`);
+      if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
+      shakeTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setShakeClass('');
+      }, 520);
+    });
+  }, []);
+
+  const broadcast3D = useCallback((fn: (stage: DriftStage3DController) => void) => {
+    if (cabinetStageRef.current) fn(cabinetStageRef.current);
+    if (backdropStageRef.current) fn(backdropStageRef.current);
+  }, []);
+
+  const broadcastFireworks = useCallback((tier: FireworksTier) => {
+    arenaFwRef.current?.launchSalvo(tier);
+    backdropFwRef.current?.launchSalvo(tier);
+  }, []);
+
+  const executeSpin = useCallback(
+    async (options?: { buyFeature?: boolean }) => {
+      if (spinningRef.current || !mountedRef.current) return;
+      const buyFeature = Boolean(options?.buyFeature);
+      const activeFreeSpin = !buyFeature && freeSpinsRemaining > 0;
+      const wagerCost = activeFreeSpin
+        ? 0
+        : buyFeature
+          ? getNitroPassCost(bet)
+          : bet;
+
+      void driftAudio.unlock().then((ok) => {
+        if (ok && !driftAudio.getState().isPlaying) {
+          driftAudio.startMusic();
+        }
+      });
+
+      setAlertMessage(null);
+
+      if (wagerCost > 0) {
+        try {
+          await wallet.debit(wagerCost, {
+            gameId: 'neon-drift',
+            bet: wagerCost,
+            reason: buyFeature ? 'nitro-pass' : 'spin',
+          });
+        } catch (err) {
+          setAutoRemaining(0);
+          if (err instanceof InsufficientFundsError) {
+            setAlertMessage(dict.cabinet.insufficientFunds);
+          } else {
+            setAlertMessage(dict.cabinet.insufficientFunds);
+          }
+          return;
+        }
+      }
+
+      spinningRef.current = true;
+      fastStopRef.current = false;
+      setIsSpinning(true);
+      setWinDisplay(0);
+      setActiveWins([]);
+      setWinningPositions(EMPTY_STRING_SET);
+      setClearingPositions(EMPTY_STRING_SET);
+      setDroppingPositions(EMPTY_STRING_SET);
+      setExpandedWildCols(EMPTY_NUM_SET);
+      setSyncedCols(null);
+      setNitroBoostActive(false);
+      setStepToast(null);
+      setAnticipationCol(null);
+
+      const startGear = activeFreeSpin ? gearIndex : 0;
+      const startMult = getGearMultiplier(startGear, activeFreeSpin);
+      setGearIndex(startGear);
+      setMultiplier(startMult);
+
+      const forceTrigger = !buyFeature ? queuedTrigger ?? undefined : undefined;
+      if (forceTrigger) {
+        setQueuedTrigger(null);
+      }
+
+      const nextFsCount = activeFreeSpin ? Math.max(0, freeSpinsRemaining - 1) : freeSpinsRemaining;
+      if (activeFreeSpin) {
+        setFreeSpinsRemaining(nextFsCount);
+      }
+
+      driftAudio.playEngineLaunch();
+      driftAudio.setEngineRpm(activeFreeSpin ? 8200 : 7200, 0.88);
+      triggerHaptic('tap');
+      driftVfxRef.current?.clear();
+      driftVfxRef.current?.setAnticipationCols([]);
+      driftVfxRef.current?.setTandemSyncCols(null);
+
+      setSpeedKmh(activeFreeSpin ? 336 : 238);
+      setRpm(activeFreeSpin ? 8400 : 7400);
+      broadcast3D((s) => {
+        s.setDriveState(activeFreeSpin ? 'hyperTunnel' : 'launch');
+        s.setSpeedKmh(activeFreeSpin ? 336 : 238);
+        s.triggerExhaustPop();
+      });
+
+      setSpinningCols(ALL_SPINNING);
+      setLandingCols(IDLE_COLS);
+
+      let outcome;
+      try {
+        outcome = await provider.resolveSpin({
+          bet,
+          isFreeSpin: activeFreeSpin,
+          currentNitro: nitro,
+          currentGearIndex: startGear,
+          buyFeature,
+          forceTrigger,
+        });
+      } catch {
+        spinningRef.current = false;
+        setIsSpinning(false);
+        setSpinningCols(IDLE_COLS);
+        return;
+      }
+
+      if (!mountedRef.current) return;
+
+      // Tandem Reel Sync highlight before columns brake to a stop
+      if (outcome.syncedCols) {
+        setSyncedCols(outcome.syncedCols);
+        driftVfxRef.current?.setTandemSyncCols(outcome.syncedCols);
+        driftAudio.playTandemSyncLock();
+        broadcast3D((s) => {
+          s.setDriveState('tandemTease');
+          s.setSpeedKmh(276);
+        });
+        setSpeedKmh(276);
+        setRpm(8000);
+        setStepToast({ text: dict.drift.tandemSyncActive, variant: 'encore' });
+      }
+
+      const baseWait = turboRef.current ? 140 : 270;
+      await sleep(fastStopRef.current ? 65 : baseWait);
+      if (!mountedRef.current) return;
+
+      const workingGrid: DriftGridMatrix = grid.map((col) => [...col]);
+      let landedScatters = 0;
+
+      for (let col = 0; col < 5; col++) {
+        if (!mountedRef.current) return;
+
+        const isTeasing = landedScatters >= 2 && col >= 2 && !fastStopRef.current;
+        if (isTeasing) {
+          setAnticipationCol(col);
+          const rem: number[] = [];
+          for (let c = col; c < 5; c++) rem.push(c);
+          driftVfxRef.current?.setAnticipationCols(rem);
+          driftAudio.setEngineRpm(8900, 0.96);
+          setRpm(8900);
+          await sleep(turboRef.current ? 220 : 440);
+        } else if (col > 0) {
+          await sleep(fastStopRef.current ? 30 : turboRef.current ? 66 : 118);
+        }
+
+        if (!mountedRef.current) return;
+
+        workingGrid[col] = [...outcome.initialGrid[col]];
+        setGrid(workingGrid.map((c) => [...c]));
+
+        const colHasScatter = outcome.initialGrid[col].includes('APEX');
+        if (colHasScatter) landedScatters += 1;
+
+        setSpinningCols((prev) => prev.map((v, idx) => (idx <= col ? false : v)));
+        setLandingCols([0, 1, 2, 3, 4].map((idx) => idx === col));
+
+        driftVfxRef.current?.triggerReelStopSparks(col, colHasScatter);
+        driftAudio.playReelStopTurbo(col, colHasScatter);
+        triggerHaptic('reelStop');
+      }
+
+      setAnticipationCol(null);
+      driftVfxRef.current?.setAnticipationCols([]);
+      await sleep(turboRef.current ? 85 : 140);
+      if (!mountedRef.current) return;
+      setLandingCols(IDLE_COLS);
+
+      // Gear-Shift Cascades & Slipstream Expanding NOS Wild Pillars
+      let runningWin = 0;
+      let runningNitro = outcome.nitroBefore;
+
+      for (let idx = 0; idx < outcome.cascades.length; idx++) {
+        if (!mountedRef.current) return;
+        const step = outcome.cascades[idx];
+
+        // Slipstream Full-Lane Vertical NOS Pillar Expansion
+        if (step.expandedWildCols.length > 0) {
+          setNitroBoostActive(true);
+          setNitroFlashKey((k) => k + 1);
+          setExpandedWildCols(new Set(step.expandedWildCols));
+          setStepToast({ text: dict.drift.slipstreamBanner, variant: 'encore' });
+          driftVfxRef.current?.triggerSlipstreamExpansion(step.expandedWildCols);
+          driftAudio.playSlipstreamNitroBurst();
+          triggerHaptic('big');
+          triggerCabinetShake('md');
+
+          setSpeedKmh(352);
+          setRpm(9150);
+          broadcast3D((s) => {
+            s.setNitroLevel(1);
+            s.setSpeedKmh(352);
+            s.setDriveState('driftCombo');
+            s.triggerNitroBlast();
+            s.triggerShake(0.68);
+          });
+          broadcastFireworks('combo');
+
+          // Show expanded wild grid if wins didn't already occur on this step
+          if (step.wins.length === 0) {
+            setGrid(step.gridAfter.map((c) => [...c]));
+            runningNitro = 0;
+            setNitro(0);
+            await sleep(turboRef.current ? 380 : 660);
+            if (!mountedRef.current) return;
+            setNitroBoostActive(false);
+            setStepToast(null);
+            continue;
+          } else {
+            await sleep(turboRef.current ? 260 : 440);
+            if (!mountedRef.current) return;
+          }
+        }
+
+        // Winning Drift Beams Cascade Step
+        if (step.wins.length > 0) {
+          const winPosSet = new Set<string>(
+            step.clearedPositions.map((p) => `${p.col}:${p.row}`),
+          );
+
+          setGearIndex(step.gearIndex);
+          setMultiplier(step.multiplier);
+          setGearPopKey((k) => k + 1);
+          setWinningPositions(winPosSet);
+          setActiveWins(step.wins);
+
+          runningWin = Math.round((runningWin + step.stepWin) * 100) / 100;
+          setWinDisplay(runningWin);
+          setStepToast({
+            text: `+${formatCredits(step.stepWin, locale)} (${step.gearLabel} x${step.multiplier})`,
+            variant: 'win',
+          });
+
+          const stepSpeed = Math.min(368, 212 + step.gearIndex * 26);
+          const stepRpm = Math.min(9300, 5600 + step.gearIndex * 600);
+          setSpeedKmh(stepSpeed);
+          setRpm(stepRpm);
+
+          driftAudio.playGearShiftBov(step.gearIndex);
+          driftAudio.playTireDriftScreech(turboRef.current ? 0.42 : 0.72);
+          triggerHaptic('combo');
+          triggerCabinetShake(step.gearIndex >= 2 ? 'md' : 'sm');
+
+          runningNitro = Math.min(100, runningNitro + 25);
+          setNitro(runningNitro);
+
+          driftVfxRef.current?.triggerDriftWinShatter(step.clearedPositions, step.gearIndex);
+          broadcast3D((s) => {
+            s.setDriveState('driftCombo');
+            s.setSpeedKmh(stepSpeed);
+            s.setNitroLevel(runningNitro / 100);
+            s.triggerDriftSparks(Math.min(1, 0.65 + step.gearIndex * 0.1));
+            s.triggerExhaustPop();
+            s.triggerShake(Math.min(0.65, 0.25 + step.gearIndex * 0.1));
+          });
+          broadcastFireworks('combo');
+
+          await sleep(turboRef.current ? 460 : 860);
+          if (!mountedRef.current) return;
+
+          // Shatter & Cascade Tumble
+          setActiveWins([]);
+          setWinningPositions(EMPTY_STRING_SET);
+          setExpandedWildCols(EMPTY_NUM_SET);
+          setNitroBoostActive(false);
+          setClearingPositions(winPosSet);
+          await sleep(turboRef.current ? 150 : 240);
+          if (!mountedRef.current) return;
+
+          setClearingPositions(EMPTY_STRING_SET);
+          setGrid(step.gridAfter.map((c) => [...c]));
+          setDroppingPositions(winPosSet);
+          await sleep(turboRef.current ? 170 : 260);
+          if (!mountedRef.current) return;
+          setDroppingPositions(EMPTY_STRING_SET);
+        }
+      }
+
+      if (!mountedRef.current) return;
+
+      setGrid(outcome.finalGrid.map((c) => [...c]));
+      setNitro(outcome.nitroAfter);
+      setSyncedCols(null);
+      setExpandedWildCols(EMPTY_NUM_SET);
+      setNitroBoostActive(false);
+      setStepToast(null);
+      driftVfxRef.current?.setTandemSyncCols(null);
+      broadcast3D((s) => s.setNitroLevel(outcome.nitroAfter / 100));
+
+      // Persistent gear in Free Spins
+      if (activeFreeSpin) {
+        setGearIndex(outcome.endGearIndex);
+        setMultiplier(getGearMultiplier(outcome.endGearIndex, true));
+      }
+
+      // Settle winnings & record spin in Virtual Wallet
+      if (outcome.totalWin > 0) {
+        setWinDisplay(outcome.totalWin);
+        await wallet.credit(outcome.totalWin, {
+          gameId: 'neon-drift',
+          roundId: outcome.roundId,
+          totalWin: outcome.totalWin,
+          maxMultiplier: outcome.maxMultiplier,
+          winTier: mapDriftTierToWalletTier(outcome.winTier),
+          triggeredFreeSpins: outcome.freeSpinsAwarded > 0,
+        });
+        if (activeFreeSpin) {
+          setFreeSpinsBonusWin((prev) => Math.round((prev + outcome.totalWin) * 100) / 100);
+        }
+      }
+
+      if (wallet.recordSpin) {
+        await wallet.recordSpin({
+          id: outcome.roundId,
+          gameId: 'neon-drift',
+          timestamp: Date.now(),
+          bet: wagerCost,
+          totalWin: outcome.totalWin,
+          maxMultiplier: outcome.maxMultiplier,
+          winTier: mapDriftTierToWalletTier(outcome.winTier),
+          triggeredFreeSpins: outcome.freeSpinsAwarded > 0,
+        });
+      }
+
+      if (!mountedRef.current) return;
+
+      // 4-Tier Major Celebration (TURBO_WIN / SUPER_DRIFT / APEX_OVERDRIVE)
+      if (
+        outcome.winTier === 'TURBO_WIN' ||
+        outcome.winTier === 'SUPER_DRIFT' ||
+        outcome.winTier === 'APEX_OVERDRIVE'
+      ) {
+        const tier = outcome.winTier;
+        driftAudio.playDriftWinFanfare(tier);
+        triggerHaptic(
+          tier === 'APEX_OVERDRIVE' ? 'euphoria' : tier === 'SUPER_DRIFT' ? 'mega' : 'big',
+        );
+        triggerCabinetShake('lg');
+        broadcast3D((s) => s.triggerWinCelebration(tier));
+        broadcastFireworks(
+          tier === 'APEX_OVERDRIVE' ? 'euphoria' : tier === 'SUPER_DRIFT' ? 'mega' : 'big',
+        );
+
+        await new Promise<void>((resolve) => {
+          celebrationResolveRef.current = resolve;
+          setCelebration({
+            tier,
+            amount: outcome.totalWin,
+            maxMultiplier: outcome.maxMultiplier,
+            gearLabel: GEAR_LABELS[outcome.endGearIndex] ?? 'NITRO',
+          });
+        });
+        if (!mountedRef.current) return;
+      }
+
+      // Apex Checkpoint Free Spins Trigger / Retrigger
+      const updatedFsRemaining = nextFsCount + outcome.freeSpinsAwarded;
+      if (outcome.freeSpinsAwarded > 0) {
+        driftAudio.playSlipstreamNitroBurst();
+        driftAudio.setHyperTunnelMode(true);
+        triggerHaptic('mega');
+        triggerCabinetShake('lg');
+        broadcast3D((s) => {
+          s.setHighwayMode('hypertunnel');
+          s.setDriveState('hyperTunnel');
+          s.setSpeedKmh(360);
+          s.triggerNitroBlast();
+        });
+        broadcastFireworks('freeSpins');
+        setSpeedKmh(360);
+        setRpm(8800);
+        setFreeSpinsRemaining(updatedFsRemaining);
+        if (!activeFreeSpin) {
+          setFreeSpinsBonusWin(0);
+          setGearIndex(0);
+          setMultiplier(1);
+        }
+        setStepToast({
+          text: activeFreeSpin
+            ? dict.drift.retriggerToast
+            : dict.drift.freeSpinsTriggerToast,
+          variant: 'freespins',
+        });
+        await sleep(turboRef.current ? 820 : 1400);
+        if (!mountedRef.current) return;
+        setStepToast(null);
+      } else if (activeFreeSpin && updatedFsRemaining === 0) {
+        // Exit Hyper-Tunnel back to Midnight Highway
+        driftAudio.setHyperTunnelMode(false);
+        driftAudio.setEngineRpm(2800, 0.2);
+        setSpeedKmh(148);
+        setRpm(3400);
+        setGearIndex(0);
+        setMultiplier(1);
+        broadcast3D((s) => {
+          s.setHighwayMode('midnight');
+          s.setDriveState('cruise');
+          s.setSpeedKmh(148);
+        });
+      } else {
+        const settleSpeed = updatedFsRemaining > 0 ? 310 : 148;
+        const settleRpm = updatedFsRemaining > 0 ? 7400 : 3200;
+        driftAudio.setEngineRpm(settleRpm, updatedFsRemaining > 0 ? 0.65 : 0.2);
+        setSpeedKmh(settleSpeed);
+        setRpm(settleRpm);
+        broadcast3D((s) => {
+          s.setDriveState(updatedFsRemaining > 0 ? 'hyperTunnel' : 'cruise');
+          s.setSpeedKmh(settleSpeed);
+        });
+      }
+
+      spinningRef.current = false;
+      setIsSpinning(false);
+    },
+    [
+      bet,
+      broadcast3D,
+      broadcastFireworks,
+      dict.cabinet.insufficientFunds,
+      dict.drift,
+      freeSpinsRemaining,
+      gearIndex,
+      grid,
+      locale,
+      nitro,
+      provider,
+      queuedTrigger,
+      triggerCabinetShake,
+      wallet,
+    ],
+  );
+
+  // Auto-advance Free Spins & Auto Spin rounds
+  useEffect(() => {
+    if (isSpinning || celebration || nitroPassOpen || paytableOpen) return;
+
+    if (freeSpinsRemaining > 0) {
+      const timer = window.setTimeout(() => {
+        void executeSpin();
+      }, turbo ? 500 : 860);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (autoRemaining > 0) {
+      const timer = window.setTimeout(() => {
+        setAutoRemaining((prev) => Math.max(0, prev - 1));
+        void executeSpin();
+      }, turbo ? 440 : 740);
+      return () => window.clearTimeout(timer);
+    }
+
+    return undefined;
+  }, [
+    autoRemaining,
+    celebration,
+    executeSpin,
+    freeSpinsRemaining,
+    isSpinning,
+    nitroPassOpen,
+    paytableOpen,
+    turbo,
+  ]);
+
+  // Keyboard shortcuts: Shift+D toggles Race Control Director; Space spins
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+        e.preventDefault();
+        setDirectorOpen((prev) => !prev);
+        return;
+      }
+      if (
+        e.key === ' ' &&
+        !paytableOpen &&
+        !nitroPassOpen &&
+        !celebration &&
+        document.activeElement?.tagName !== 'BUTTON' &&
+        document.activeElement?.tagName !== 'INPUT'
+      ) {
+        e.preventDefault();
+        if (spinningRef.current) {
+          fastStopRef.current = true;
+        } else {
+          void executeSpin();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [celebration, executeSpin, nitroPassOpen, paytableOpen]);
+
+  const handleSpinOrStop = () => {
+    if (autoRemaining > 0) {
+      setAutoRemaining(0);
+      fastStopRef.current = true;
+      driftAudio.playUiClick();
+      return;
+    }
+    if (spinningRef.current) {
+      fastStopRef.current = true;
+      driftAudio.playUiClick();
+      return;
+    }
+    void executeSpin();
+  };
+
+  const handleCelebrationDone = useCallback(() => {
+    setCelebration(null);
+    const resolve = celebrationResolveRef.current;
+    celebrationResolveRef.current = null;
+    resolve?.();
+  }, []);
+
+  const handleLaunchDriftShow = useCallback(() => {
+    void driftAudio.unlock().then((ok) => {
+      if (ok && !driftAudio.getState().isPlaying) {
+        driftAudio.startMusic();
+      }
+    });
+    setDirectorOpen(false);
+    driftAudio.playDriftWinFanfare('APEX_OVERDRIVE');
+    driftAudio.playTireDriftScreech(1.1);
+    driftAudio.playSlipstreamNitroBurst();
+    triggerHaptic('euphoria');
+    triggerCabinetShake('lg');
+
+    setSpeedKmh(368);
+    setRpm(9250);
+    setNitroBoostActive(true);
+    setGearIndex(6);
+    setMultiplier(isFreeSpins ? 50 : 25);
+    setGearPopKey((k) => k + 1);
+
+    broadcast3D((s) => s.triggerGrandDriftShow());
+    broadcastFireworks('euphoria');
+
+    window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      arenaFwRef.current?.burstAt(0.5, 0.26, ['#FF4D1A', '#FFB830', '#00F0FF'], 'crown');
+      backdropFwRef.current?.burstAt(0.2, 0.26, ['#00F0FF', '#E02BFF', '#FFB830'], 'willow');
+      backdropFwRef.current?.burstAt(0.8, 0.26, ['#FF4D1A', '#FFB830', '#00F0FF'], 'chrysanthemum');
+      broadcastFireworks('euphoria');
+    }, 680);
+
+    if (showResetTimerRef.current !== null) window.clearTimeout(showResetTimerRef.current);
+    showResetTimerRef.current = window.setTimeout(() => {
+      if (!mountedRef.current || spinningRef.current) return;
+      setNitroBoostActive(false);
+      setSpeedKmh(isFreeSpins ? 310 : 148);
+      setRpm(isFreeSpins ? 7400 : 3200);
+      broadcast3D((s) => s.setDriveState(isFreeSpins ? 'hyperTunnel' : 'cruise'));
+    }, 4600);
+  }, [broadcast3D, broadcastFireworks, isFreeSpins, triggerCabinetShake]);
+
+  const handleToggleMute = () => {
+    void driftAudio.unlock().then((ok) => {
+      if (ok && !audioState.isPlaying && audioState.isMuted) {
+        driftAudio.startMusic();
+      }
+    });
+    driftAudio.setMuted(!audioState.isMuted);
+  };
+
+  const handleResetWallet = () => {
+    driftAudio.playUiClick();
+    if (wallet.resetDemo) void wallet.resetDemo(10000);
+  };
+
+  const handleTopUpWallet = () => {
+    driftAudio.playUiClick();
+    void wallet.topUpDemo(5000);
+    setAlertMessage(null);
+  };
+
+  const nitroPassCost = getNitroPassCost(bet);
+  const canAffordNitroPass = balance >= nitroPassCost;
+
+  return (
+    <div className="drift-stage">
+      {/* Desktop Unobstructed Theatrical 3D Midnight Sky-Expressway Backdrop + Fireworks */}
+      <div ref={backdropArenaRef} className="drift-backdrop" aria-hidden="true" />
+      <div className="drift-backdrop-scrim" aria-hidden="true" />
+      <div className="drift-fireworks-layer" aria-hidden="true">
+        <FireworksCanvas
+          ref={backdropFwRef}
+          ambientMode
+          ambientSkyBand={[0.06, 0.44]}
+          intensity={1.1}
+        />
+      </div>
+
+      {/* Desktop Floating Cockpit Corner Chrome */}
+      <div className="standalone-chrome-left">
+        <button
+          type="button"
+          className="btn-truss"
+          onClick={() => {
+            driftAudio.playUiClick();
+            onExitToHub();
+          }}
+        >
+          <ArrowLeftIcon size={15} />
+          <span>{dict.cueBar.backToHub}</span>
+        </button>
+      </div>
+
+      <div className="standalone-chrome-right">
+        <button
+          type="button"
+          className="btn-truss"
+          onClick={handleToggleMute}
+          aria-label={audioState.isMuted ? dict.audio.unmuteAll : dict.audio.muteAll}
+        >
+          {audioState.isMuted ? <MuteIcon size={15} /> : <VolumeIcon size={15} />}
+          <span className="tnum">{audioState.bpm.toFixed(0)} BPM</span>
+        </button>
+
+        {onLocaleChange && (
+          <button
+            type="button"
+            className="btn-truss"
+            onClick={() => {
+              driftAudio.playUiClick();
+              onLocaleChange(locale === 'en' ? 'th' : 'en');
+            }}
+          >
+            <GlobeIcon size={14} />
+            <span>{locale === 'en' ? 'EN / TH' : 'TH / EN'}</span>
+          </button>
+        )}
+
+        {onOpenHistory && (
+          <button
+            type="button"
+            className="btn-truss"
+            onClick={() => {
+              driftAudio.playUiClick();
+              onOpenHistory();
+            }}
+          >
+            <HistoryIcon size={15} />
+            <span>{dict.cueBar.history}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          className={`btn-truss${directorOpen || queuedTrigger ? ' is-active' : ''}`}
+          onClick={() => {
+            driftAudio.playUiClick();
+            setDirectorOpen((prev) => !prev);
+          }}
+        >
+          <SlidersIcon size={14} />
+          <span>{dict.cueBar.director}</span>
+        </button>
+      </div>
+
+      <main className="drift-cabinet-slot">
+        <div
+          className={`drift-shell${isFreeSpins ? ' is-hypertunnel' : ''}${
+            shakeClass ? ` ${shakeClass}` : ''
+          }`}
+        >
+          <div className="drift-topbar">
+            <div className="drift-brand">
+              <button
+                type="button"
+                className="cab-icon-btn mobile-only-ctrl"
+                onClick={() => {
+                  driftAudio.playUiClick();
+                  onExitToHub();
+                }}
+                aria-label={dict.cueBar.backToHub}
+              >
+                <ArrowLeftIcon size={13} />
+              </button>
+              <span className="drift-title-full">NEON DRIFT TURBO</span>
+              <span className="drift-title-short">NEON DRIFT</span>
+            </div>
+
+            <div className="drift-topbar-actions">
+              <button
+                type="button"
+                className="cab-icon-btn mobile-only-ctrl"
+                onClick={handleToggleMute}
+                aria-label={audioState.isMuted ? dict.audio.unmuteAll : dict.audio.muteAll}
+              >
+                {audioState.isMuted ? <MuteIcon size={13} /> : <VolumeIcon size={13} />}
+              </button>
+              {onLocaleChange && (
+                <button
+                  type="button"
+                  className="cab-icon-btn mobile-only-ctrl"
+                  onClick={() => {
+                    driftAudio.playUiClick();
+                    onLocaleChange(locale === 'en' ? 'th' : 'en');
+                  }}
+                >
+                  {locale.toUpperCase()}
+                </button>
+              )}
+              {onOpenHistory && (
+                <button
+                  type="button"
+                  className="cab-icon-btn mobile-only-ctrl"
+                  onClick={() => {
+                    driftAudio.playUiClick();
+                    onOpenHistory();
+                  }}
+                  aria-label={dict.cueBar.history}
+                >
+                  <HistoryIcon size={13} />
+                </button>
+              )}
+              <button
+                type="button"
+                className={`cab-icon-btn mobile-only-ctrl${
+                  queuedTrigger ? ' is-queued' : directorOpen ? ' is-gold' : ''
+                }`}
+                onClick={() => {
+                  driftAudio.playUiClick();
+                  setDirectorOpen((prev) => !prev);
+                }}
+                aria-expanded={directorOpen}
+              >
+                <SlidersIcon size={12} />
+                <span>{dict.cueBar.director}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Live 3D Fantasy Sky-Expressway Arena + Sky Fireworks */}
+          <div className="drift-arena">
+            <div ref={cabinetArenaRef} className="drift-arena-canvas" />
+            <div className="drift-arena-fw">
+              <FireworksCanvas
+                ref={arenaFwRef}
+                ambientMode
+                ambientSkyBand={[0.08, 0.4]}
+                intensity={1}
+              />
+            </div>
+
+            {isFreeSpins ? (
+              <div className="drift-fs-banner" role="status">
+                <span className="drift-fs-title">{dict.drift.apexFreeSpins}</span>
+                <div className="drift-fs-stats">
+                  <span>
+                    {dict.cabinet.spinsLeft}: <strong>{freeSpinsRemaining}</strong>
+                  </span>
+                  <span>
+                    {dict.cabinet.bonusTotalWin}:{' '}
+                    <strong>{formatCredits(freeSpinsBonusWin, locale)}</strong>
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="arena-hud-top">
+                <span className="arena-mode-badge">
+                  {audioState.bpm.toFixed(0)} BPM / 40 BEAMS
+                </span>
+                <span className="arena-mode-badge">96.5% sample</span>
+              </div>
+            )}
+          </div>
+
+          {/* Live Cockpit Redline Tachometer, KM/H, Gear Ladder & Nitro Gauge */}
+          <TachometerBar
+            gearIndex={gearIndex}
+            multiplier={multiplier}
+            nitro={nitro}
+            speedKmh={speedKmh}
+            rpm={rpm}
+            isFreeSpins={isFreeSpins}
+            nitroBoostActive={nitroBoostActive}
+            popKey={gearPopKey}
+            locale={locale}
+          />
+
+          {/* 5x4 Motorsport Highway-Lane Chamfered Pod Reel Matrix */}
+          <DriftReelMatrix
+            grid={grid}
+            spinningCols={spinningCols}
+            landingCols={landingCols}
+            anticipationCol={anticipationCol}
+            syncedCols={syncedCols}
+            expandedWildCols={expandedWildCols}
+            winningPositions={winningPositions}
+            clearingPositions={clearingPositions}
+            droppingPositions={droppingPositions}
+            activeWins={activeWins}
+            isHyperTunnel={isFreeSpins}
+            stepToast={stepToast}
+            locale={locale}
+            driftVfxRef={driftVfxRef}
+          />
+
+          {/* Single-Thumb Street-Racing Control Deck */}
+          <DriftControlDeck
+            balance={balance}
+            bet={bet}
+            betIndex={betIndex}
+            winDisplay={winDisplay}
+            isSpinning={isSpinning}
+            isFreeSpins={isFreeSpins}
+            freeSpinsRemaining={freeSpinsRemaining}
+            turbo={turbo}
+            autoRemaining={autoRemaining}
+            locale={locale}
+            onBetDecrease={() => {
+              driftAudio.playUiClick();
+              setBetIndex((i) => Math.max(0, i - 1));
+            }}
+            onBetIncrease={() => {
+              driftAudio.playUiClick();
+              setBetIndex((i) => Math.min(DRIFT_BET_LEVELS.length - 1, i + 1));
+            }}
+            onSpinOrStop={handleSpinOrStop}
+            onToggleTurbo={() => {
+              driftAudio.playUiClick();
+              setTurbo((t) => !t);
+            }}
+            onSelectAuto={(rounds) => {
+              driftAudio.playUiClick();
+              setAutoRemaining(rounds);
+            }}
+            onCancelAuto={() => {
+              driftAudio.playUiClick();
+              setAutoRemaining(0);
+            }}
+            onRequestNitroPass={() => {
+              driftAudio.playUiClick();
+              setNitroPassOpen(true);
+            }}
+            onOpenPaytable={() => {
+              driftAudio.playUiClick();
+              setPaytableOpen(true);
+            }}
+          />
+
+          {nitroFlashKey > 0 && nitroBoostActive && (
+            <div key={nitroFlashKey} className="drift-nitro-flash" aria-hidden="true" />
+          )}
+
+          {alertMessage && (
+            <div className="cabinet-alert" role="alert">
+              <span>{alertMessage}</span>
+              <button type="button" className="cue-topup-btn" onClick={handleTopUpWallet}>
+                <PlusIcon size={11} />
+                <span>+5,000</span>
+              </button>
+            </div>
+          )}
+
+          {celebration && (
+            <DriftWinOverlay
+              tier={celebration.tier}
+              amount={celebration.amount}
+              maxMultiplier={celebration.maxMultiplier}
+              gearLabel={celebration.gearLabel}
+              locale={locale}
+              onComplete={handleCelebrationDone}
+            />
+          )}
+
+          <DriftDirectorPanel
+            open={directorOpen}
+            queuedTrigger={queuedTrigger}
+            locale={locale}
+            onQueueTrigger={(t) => {
+              driftAudio.playUiClick();
+              setQueuedTrigger(t);
+            }}
+            onLaunchDriftShow={handleLaunchDriftShow}
+            onResetWallet={handleResetWallet}
+            onTopUpWallet={handleTopUpWallet}
+            onClose={() => setDirectorOpen(false)}
+          />
+
+          <DriftPaytableModal
+            open={paytableOpen}
+            bet={bet}
+            locale={locale}
+            onClose={() => setPaytableOpen(false)}
+          />
+
+          {/* Native Nitro Pass (80x) Confirmation Modal */}
+          <dialog
+            ref={nitroPassDialogRef}
+            className="pulse-dialog"
+            style={{ width: 'min(92vw, 440px)' }}
+            aria-labelledby={nitroPassTitleId}
+            {...({ closedby: 'any' } as Record<string, string>)}
+          >
+            <div className="dialog-head">
+              <h1 id={nitroPassTitleId} className="dialog-title">
+                {dict.drift.nitroPassTitle}
+              </h1>
+              <button
+                type="button"
+                className="dialog-close"
+                onClick={() => setNitroPassOpen(false)}
+                aria-label={dict.cabinet.cancel}
+                autoFocus
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+            <div className="dialog-body">
+              <p className="spec-lead">{dict.drift.nitroPassDesc}</p>
+              <div className="spec-kv-grid">
+                <div className="spec-kv">
+                  <span>{dict.drift.nitroPassCost}</span>
+                  <strong style={{ color: 'var(--gold)' }}>
+                    {formatCredits(nitroPassCost, locale)}
+                  </strong>
+                </div>
+                <div className="spec-kv">
+                  <span>{dict.cabinet.balance}</span>
+                  <strong>{formatCredits(balance, locale)}</strong>
+                </div>
+              </div>
+              {!canAffordNitroPass && (
+                <p className="notice-box">{dict.cabinet.insufficientFunds}</p>
+              )}
+            </div>
+            <div className="dialog-foot">
+              <button
+                type="button"
+                className="btn-truss"
+                onClick={() => setNitroPassOpen(false)}
+              >
+                {dict.cabinet.cancel}
+              </button>
+              <button
+                type="button"
+                className="btn-gold"
+                disabled={!canAffordNitroPass}
+                onClick={() => {
+                  setNitroPassOpen(false);
+                  void executeSpin({ buyFeature: true });
+                }}
+              >
+                <FlameIcon size={16} />
+                <span>
+                  {dict.drift.nitroPassConfirm} ({NITRO_PASS_MULTIPLIER}x)
+                </span>
+              </button>
+            </div>
+          </dialog>
+        </div>
+      </main>
+    </div>
+  );
+}

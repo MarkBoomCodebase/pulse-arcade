@@ -1,0 +1,925 @@
+/* NEON DRIFT TURBO — 9:16 Street-Racing Hyper-Drift Cockpit Stylesheet */
+
+.drift-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #06080F;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drift-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.drift-backdrop-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(6, 8, 15, 0.34);
+  pointer-events: none;
+}
+
+.drift-fireworks-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Centered 9:16 Cockpit Cabinet on Desktop (single-elevation architectural proscenium bezel) */
+.drift-cabinet-slot {
+  position: relative;
+  z-index: 10;
+  width: min(452px, calc((100dvh - 24px) * 0.5625));
+  height: min(874px, calc(100dvh - 24px));
+  min-width: 344px;
+  border-radius: var(--radius-lg);
+  border: 2px solid #3A4D73;
+  overflow: hidden;
+  background: #090D18;
+}
+
+.drift-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #090D18;
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.drift-shell.is-hypertunnel {
+  background: #10091C;
+}
+
+/* Racing Cockpit Top Bar */
+.drift-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-bottom: 1px solid var(--truss-hairline);
+  background: rgba(6, 8, 15, 0.92);
+  flex-shrink: 0;
+  min-height: 38px;
+}
+
+.drift-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #FF7A52;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.drift-title-short {
+  display: none;
+}
+
+.drift-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* 3D Fantasy Sky-Expressway Arena Header */
+.drift-arena {
+  position: relative;
+  height: clamp(174px, 28%, 248px);
+  min-height: 170px;
+  flex-shrink: 0;
+  background-color: #06080F;
+  border-bottom: 1px solid var(--truss-hairline);
+  overflow: hidden;
+}
+
+.drift-arena-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.drift-arena-fw {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.drift-fs-banner {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  z-index: 5;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #E02BFF;
+  background: rgba(18, 8, 30, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.drift-fs-title {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #F08BFF;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.drift-fs-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.drift-fs-stats strong {
+  color: var(--gold);
+}
+
+/* Cockpit Tachometer, Gear-Shift Ladder & Nitro Gauge Bar */
+.tach-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #0C1222;
+  border-bottom: 1px solid var(--truss-hairline);
+  flex-shrink: 0;
+}
+
+.tach-dial-wrap {
+  position: relative;
+  width: 70px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.tach-svg {
+  position: absolute;
+  inset: 0;
+  width: 70px;
+  height: 44px;
+}
+
+.tach-kmh {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.tach-unit {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.1;
+  color: var(--text-muted);
+}
+
+.gear-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid #FF4D1A;
+  background: rgba(255, 77, 26, 0.14);
+  flex-shrink: 0;
+}
+
+.gear-readout.is-nitro {
+  border-color: var(--cyan);
+  background: rgba(0, 240, 255, 0.14);
+}
+
+.gear-readout.is-pop {
+  animation: gear-shift-pop 320ms var(--ease-expo);
+}
+
+.gear-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #FF8861;
+}
+
+.gear-readout.is-nitro .gear-tag {
+  color: var(--cyan);
+}
+
+.gear-mult {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+
+@keyframes gear-shift-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.tach-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.gear-ladder {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.gear-pip {
+  text-align: center;
+  padding: 2px 1px;
+  border-radius: 3px;
+  background: #070A13;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.gear-pip.is-passed {
+  background: #162039;
+  color: var(--text-secondary);
+}
+
+.gear-pip.is-current {
+  background: #FF4D1A;
+  color: #06080F;
+}
+
+.gear-pip.is-nitro-pip.is-current {
+  background: var(--cyan);
+  color: #06080F;
+}
+
+.nitro-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nitro-meter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.nitro-meter-label {
+  font-family: var(--font-body);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nitro-meter.is-boost .nitro-meter-label {
+  color: var(--cyan);
+}
+
+.nitro-meter-pct {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: #39FF88;
+}
+
+.nitro-track {
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: #06080F;
+  border: 1px solid var(--truss-hairline);
+  overflow: hidden;
+}
+
+.nitro-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #FF4D1A 0%, #FFB830 52%, #00F0FF 100%);
+  transition: width 320ms var(--ease-expo);
+}
+
+/* 5x4 Motorsport Highway-Lane Reel Matrix (5 distinct lanes, rumble curbs & chamfered speed-pods) */
+.drift-reel-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.drift-reel-frame {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  padding: 14px 12px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #35476E;
+  background: #050811;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  overflow: hidden;
+}
+
+.drift-reel-frame.is-hypertunnel {
+  border-color: #E02BFF;
+}
+
+/* Apex Rumble-Strip Side Curbs (SVG rendered cleanly on left & right bay edges) */
+.drift-curb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.drift-curb--left {
+  left: 0;
+}
+
+.drift-curb--right {
+  right: 0;
+}
+
+.drift-lane-headers {
+  position: absolute;
+  top: 2px;
+  left: 12px;
+  right: 12px;
+  height: 12px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.drift-lane-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.drift-lane-tag.is-nos-lane {
+  color: var(--cyan);
+}
+
+.drift-col {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  padding-right: 3px;
+  border-right: 1px dashed rgba(0, 240, 255, 0.24);
+  transition: background-color 160ms ease;
+}
+
+.drift-col:last-of-type {
+  border-right: none;
+  padding-right: 0;
+}
+
+.drift-col.is-nos-lane {
+  background: rgba(0, 240, 255, 0.03);
+}
+
+.drift-col.is-anticipation {
+  background: rgba(255, 77, 26, 0.16);
+  animation: drift-redline-pulse 360ms ease-in-out infinite alternate;
+}
+
+/* Fused Twin-Lane TANDEM SYNC Bridge */
+.tandem-sync-bridge {
+  position: absolute;
+  top: 10px;
+  bottom: 6px;
+  z-index: 7;
+  border: 2px solid #E02BFF;
+  border-radius: 6px;
+  background: rgba(224, 43, 255, 0.07);
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+
+.tandem-sync-badge {
+  position: absolute;
+  top: -8px;
+  padding: 1px 8px;
+  border-radius: 3px;
+  background: #E02BFF;
+  color: #06080F;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* Full-Lane Fused 4-Row SLIPSTREAM NOS Vertical Pillar */
+.slipstream-pillar {
+  position: absolute;
+  inset: 0 3px 0 0;
+  z-index: 6;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  background: #08233C;
+  border: 2px solid var(--cyan);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 3px;
+  overflow: hidden;
+  animation: slipstream-ignite 360ms var(--ease-expo);
+}
+
+.drift-col:last-of-type .slipstream-pillar {
+  inset: 0;
+}
+
+.slipstream-pillar-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.slipstream-pillar-label {
+  position: relative;
+  z-index: 2;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: var(--cyan);
+  color: #06080F;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+
+.slipstream-pillar-sub {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold);
+  background: rgba(6, 8, 15, 0.88);
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+@keyframes drift-redline-pulse {
+  from { background: rgba(255, 77, 26, 0.1); }
+  to { background: rgba(255, 184, 48, 0.22); }
+}
+
+.drift-col.is-spinning .drift-cell {
+  animation: drift-spin-streak 96ms linear infinite;
+}
+
+@keyframes drift-spin-streak {
+  0% { transform: translateY(-10%); opacity: 0.72; filter: blur(1.4px); }
+  50% { transform: translateY(10%); opacity: 0.92; filter: blur(1.8px); }
+  100% { transform: translateY(-10%); opacity: 0.72; filter: blur(1.4px); }
+}
+
+.drift-col.is-landing .drift-cell {
+  animation: drift-brake-settle 190ms var(--ease-expo);
+}
+
+@keyframes drift-brake-settle {
+  0% { transform: translateY(-11px); }
+  100% { transform: translateY(0); }
+}
+
+/* 45-degree Chamfered Motorsport Speed-Pod Cell (2-layer beveled border) */
+.drift-cell {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  padding: 1.5px;
+  background: var(--pod-border, #253454);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  display: flex;
+  transition: background-color 140ms ease, transform 180ms var(--ease-expo);
+}
+
+.drift-cell-core {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  background: #0B1122;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  overflow: hidden;
+}
+
+.drift-cell-core > svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  display: block;
+}
+
+.drift-cell.is-high-pod {
+  --pod-border: #4D6596;
+}
+
+.drift-cell.is-high-pod .drift-cell-core {
+  background: #101A32;
+}
+
+.drift-cell.is-nos-wild {
+  --pod-border: #00F0FF;
+  z-index: 3;
+}
+
+.drift-cell.is-nos-wild .drift-cell-core {
+  background: #0E233E;
+}
+
+.drift-cell.is-apex-scatter {
+  --pod-border: #FFB830;
+  z-index: 3;
+}
+
+.drift-cell.is-apex-scatter .drift-cell-core {
+  background: #1C1532;
+}
+
+.drift-cell.is-nos-wild .drift-cell-core::after,
+.drift-cell.is-apex-scatter .drift-cell-core::after {
+  content: '';
+  position: absolute;
+  inset: -40% -20%;
+  width: 42%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+  transform: translateX(-180%) skewX(-24deg);
+  pointer-events: none;
+  animation: symbol-sheen 3.2s var(--ease-expo) infinite;
+}
+
+.drift-cell.is-winning {
+  --pod-border: #FF4D1A;
+  animation: drift-win-pulse 440ms var(--ease-expo) infinite alternate;
+  z-index: 4;
+}
+
+.drift-cell.is-winning .drift-cell-core {
+  background: #201A34;
+}
+
+@keyframes drift-win-pulse {
+  from { transform: scale(1.02); --pod-border: #FF4D1A; }
+  to { transform: scale(1.06); --pod-border: #FFB830; }
+}
+
+.drift-cell.is-clearing {
+  animation: cell-shatter 240ms var(--ease-expo) forwards;
+}
+
+.drift-cell.is-dropping {
+  animation: cell-tumble-in 260ms var(--ease-expo);
+}
+
+.drift-cell.is-slipstream-pop {
+  --pod-border: #00F0FF;
+  animation: slipstream-ignite 380ms var(--ease-expo);
+  z-index: 5;
+}
+
+@keyframes slipstream-ignite {
+  0% { transform: scaleY(0.45); filter: brightness(2.1); }
+  100% { transform: scaleY(1); filter: brightness(1); }
+}
+
+.drift-beams-layer {
+  position: absolute;
+  inset: 14px 12px 10px;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.drift-nitro-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 38;
+  background: rgba(0, 240, 255, 0.3);
+  pointer-events: none;
+  animation: encore-screen-flash 380ms var(--ease-expo) forwards;
+}
+
+/* Single-Thumb Street-Racing Control Deck */
+.drift-deck {
+  flex-shrink: 0;
+  padding: 6px 11px max(9px, env(safe-area-inset-bottom));
+  background: #0B1120;
+  border-top: 1px solid var(--truss-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Beveled Chamfered Motorsport ENGINE START / DRIFT Ignition Button */
+.drift-spin-trigger {
+  position: relative;
+  width: 72px;
+  height: 68px;
+  clip-path: polygon(18% 0%, 82% 0%, 100% 18%, 100% 82%, 82% 100%, 18% 100%, 0% 82%, 0% 18%);
+  background: #FF4D1A;
+  padding: 2.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms var(--ease-snap), filter 140ms ease;
+}
+
+.drift-spin-core {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(18% 0%, 82% 0%, 100% 18%, 100% 82%, 82% 100%, 18% 100%, 0% 82%, 0% 18%);
+  background: linear-gradient(180deg, #FFB830 0%, #FF571F 55%, #A61F00 100%);
+  color: #06080F;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.drift-spin-trigger:hover:not(:disabled) {
+  transform: scale(1.04);
+  filter: brightness(1.08);
+}
+
+.drift-spin-trigger:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.drift-spin-trigger.is-spinning {
+  background: var(--cyan);
+}
+
+.drift-spin-trigger.is-spinning .drift-spin-core {
+  background: #00D2E6;
+  color: #06080F;
+}
+
+.drift-spin-trigger.is-hypertunnel {
+  background: #E02BFF;
+}
+
+.drift-spin-trigger.is-hypertunnel .drift-spin-core {
+  background: #A91CD6;
+  color: var(--text-primary);
+}
+
+.drift-spin-arc {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  pointer-events: none;
+}
+
+.drift-sub-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 46px;
+  padding: 3px 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--truss-hairline);
+  background: #0E1528;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.drift-sub-btn:hover:not(:disabled) {
+  border-color: var(--cyan);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.drift-sub-btn.is-active {
+  border-color: var(--cyan);
+  background: var(--cyan-tint);
+  color: var(--cyan);
+}
+
+.drift-sub-btn.is-nitro-pass {
+  border-color: #FF4D1A;
+  background: rgba(255, 77, 26, 0.14);
+  color: #FF8861;
+}
+
+.drift-sub-btn.is-nitro-pass:hover:not(:disabled) {
+  background: rgba(255, 77, 26, 0.28);
+  color: var(--text-primary);
+}
+
+/* Drift Win Overlay Variants */
+.drift-win-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(6, 9, 18, 0.84);
+  cursor: pointer;
+  overflow: hidden;
+  animation: overlay-fade 220ms var(--ease-expo);
+}
+
+.drift-win-overlay--SUPER_DRIFT {
+  background: rgba(8, 12, 24, 0.86);
+}
+
+.drift-win-overlay--APEX_OVERDRIVE {
+  background: rgba(16, 7, 24, 0.88);
+}
+
+.drift-win-tier-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 6vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #FF7A52;
+  animation: tier-slam 360ms var(--ease-expo);
+}
+
+.drift-win-overlay--SUPER_DRIFT .drift-win-tier-title {
+  color: var(--cyan);
+}
+
+.drift-win-overlay--APEX_OVERDRIVE .drift-win-tier-title {
+  color: var(--gold);
+}
+
+.drift-pyro-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  background: #FF4D1A;
+  color: #06080F;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: background-color 140ms ease, transform 140ms var(--ease-snap);
+}
+
+.drift-pyro-btn:hover {
+  background: #FF7247;
+  transform: translateY(-1px);
+}
+
+/* Mobile 390x844 Full-Screen Edge-to-Edge Portrait Cockpit */
+@media (max-width: 680px) {
+  .drift-backdrop,
+  .drift-backdrop-scrim,
+  .drift-fireworks-layer {
+    display: none;
+  }
+
+  .drift-title-full {
+    display: none;
+  }
+
+  .drift-title-short {
+    display: inline;
+  }
+
+  .drift-cabinet-slot {
+    width: 100vw;
+    height: 100dvh;
+    min-width: 0;
+    border: none;
+    border-radius: 0;
+  }
+
+  .drift-arena {
+    height: clamp(164px, 24.5dvh, 218px);
+    min-height: 162px;
+  }
+
+  .drift-spin-trigger {
+    width: 68px;
+    height: 64px;
+  }
+
+  .gear-ladder {
+    gap: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift-col.is-spinning .drift-cell,
+  .drift-col.is-landing .drift-cell,
+  .drift-cell.is-clearing,
+  .drift-cell.is-dropping,
+  .drift-cell.is-winning,
+  .drift-cell.is-nos-wild::after,
+  .drift-cell.is-apex-scatter::after,
+  .gear-readout.is-pop,
+  .drift-win-tier-title {
+    animation: none;
+  }
+}
