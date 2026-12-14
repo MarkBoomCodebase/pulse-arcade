@@ -1,6 +1,6 @@
 import { owl } from './owl.js';
 import { createEffects } from './effects.js';
-import { levels, ring, rotate } from './engine.js';
+import { spin, bets, multipliers, opening, paytable } from './engine.ts';
 const en = new URLSearchParams(location.search).get('lang') === 'en';
 const t = (th, english) => (en ? english : th);
 const $ = (s) => document.querySelector(s),
@@ -11,44 +11,57 @@ $('#exit').onclick = () => {
   else parent.postMessage('solaris:exit', location.origin);
 };
 if (parent === window && location.protocol === 'file:') $('#exit').style.visibility = 'hidden';
+
+const fmt = (n) =>
+  n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 if (en) {
   document.documentElement.lang = 'en';
   $('#exit').ariaLabel = 'Back to lobby';
   $('#audio').textContent = 'Sound';
-  $('.hud div').firstChild.textContent = 'Turn ';
-  $('.hud div:last-child').firstChild.textContent = 'Points ';
-  $('#board').ariaLabel = 'Six by five board. Rotate the four gems inside the golden frame.';
-  $('.foot').textContent = 'Collect 3 different seals for 220 bonus points';
+  $('#board').ariaLabel = 'Six reels of gems, five rows';
   $('nav').ariaLabel = 'Game controls';
+  $('.ladder').ariaLabel = 'Cascade multiplier';
+  $('#minus').ariaLabel = 'Decrease bet';
+  $('#plus').ariaLabel = 'Increase bet';
+  $('#credits label').firstChild.textContent = 'Credits ';
   for (const [id, label] of Object.entries({
+    stake: 'Bet',
+    winLabel: 'Win',
+    fundTitle: 'Demo credits',
     vip: 'VIP',
     turbo: 'Turbo',
     auto: 'Auto',
     help: 'Rules',
-    spinText: 'Spin',
     vipTitle: 'VIP Card',
     autoTitle: 'Auto spin',
-    ruleTitle: 'Awaken the Solar Owl',
+    ruleTitle: 'How to play',
   })) {
     $('#' + id).lastChild.textContent = label;
   }
-  const paragraphs = [
-    'Choose how many of the remaining turns to play. Each turn picks left or right at random.',
-    'Stop completes the current turn immediately and cancels the rest.',
-    'Rotate the gold dial 90° once per turn. Each button previews the seal and total points including combos. See upcoming seal pairs above the board.',
-    'Five or more matching gems connected horizontally or vertically clear for 10 points each. A second cascade doubles its points.',
-    'Only the first match grants a seal. Collect Sun, Moon and Star in three turns to trigger an Eclipse worth 220 bonus points.',
-    'Replay the same challenge using the arrow keys to find the highest score.',
-    'Spin picks a random direction. Auto plays the selected number of turns. Turbo doubles animation speed.',
-    'Your VIP card records your best score and awards a star for each Eclipse.',
-  ];
   document
-    .querySelectorAll('#autoplay p,#rules p')
-    .forEach((el, i) => (el.textContent = paragraphs[i]));
-  document
-    .querySelectorAll('form button')
+    .querySelectorAll('form button:not(#refill)')
     .forEach((el) => (el.textContent = el.closest('#autoplay') ? 'Cancel' : 'Back to game'));
 }
+$('#refill').textContent = t('เติมฟรี +5,000', 'Free +5,000');
+const payouts = paytable
+  .map((v, i) => 5 + i + (i === 5 ? '+' : '') + ' → ×' + (v / 100).toFixed(2))
+  .join('   ·   ');
+const rules = [
+  t(
+    'กด SPIN หรือ Space เพื่อหมุนทั้ง 6 รีล ใช้เครดิตทดลองตามเดิมพันหนึ่งครั้งต่อรอบ',
+    'Spin all six reels with SPIN or Space. One demo bet per spin.',
+  ),
+  t(
+    'อัญมณีชนิดเดียวกันติดกันแนวตั้งหรือแนวนอนตั้งแต่ 5 ชิ้นจ่ายตามขนาดกลุ่ม คูณด้วยเดิมพัน',
+    'Groups of 5 or more matching gems connected horizontally or vertically pay the following multiples of your bet.',
+  ),
+  payouts,
+  t(
+    'ทุกกลุ่มจ่ายแยกกันก่อนตกเติม ตัวคูณเพิ่มจาก ×1 ถึง ×5 ต่อเนื่องในรอบเดียว ชนะรวมตั้งแต่ 2, 5 และ 10 เท่าของเดิมพันเปิดฉาก BIG, MEGA และ ECLIPSE ตามลำดับ หยุดเพื่อข้ามภาพและยกเลิกออโต้',
+    'Groups pay separately, then refill. Each cascade raises the multiplier up to ×5. Total wins of 2×, 5× and 10× the bet trigger BIG, MEGA and ECLIPSE. Stop skips the animation and cancels auto.',
+  ),
+];
+document.querySelectorAll('#rules p').forEach((el, i) => (el.textContent = rules[i]));
 let pose = () => {};
 const bird = $('#bird');
 function fallbackBird() {
@@ -72,8 +85,7 @@ for (let i = 0; i < 300; i++) {
   star.fillRect(Math.random() * 500, Math.random() * 700, Math.random() * 2.6, 2);
 }
 const colors = ['#ffca4d', '#52ffe6', '#ff689c', '#8887ff'];
-const names = en ? ['Sun', 'Moon', 'Star', 'Crystal'] : ['อาทิตย์', 'จันทร์', 'ดาว', 'ผลึก'],
-  signs = ['☀', '☾', '✦', '♢'];
+
 const atlas = new Image();
 atlas.src = new URL('./gems.webp', import.meta.url).href;
 function sprite(n) {
@@ -98,7 +110,7 @@ let sprites;
 $('#spin').disabled = $('#auto').disabled = true;
 const cell = 150,
   loc = (i) => [105 + cell * (i % 6), 105 + cell * Math.floor(i / 6)];
-function draw(arr, { angle = 0, hit = [], zoom = 1, drop, phase = 0, light = 0 } = {}) {
+function draw(arr, { reels, hit = [], zoom = 1, drop, phase = 0, light = 0 } = {}) {
   const g = ctx;
   g.clearRect(0, 0, 960, 810);
   function rect(x, y, w, h, r, bg, border, lw = 2) {
@@ -140,7 +152,7 @@ function draw(arr, { angle = 0, hit = [], zoom = 1, drop, phase = 0, light = 0 }
     const [x, y] = loc(i),
       lit = hit.includes(i);
     const bg = g.createLinearGradient(0, y - 70, 0, y + 70);
-    bg.addColorStop(0, lit ? '#724e39' : ring.includes(i) ? '#563451' : '#2b2b57');
+    bg.addColorStop(0, lit ? '#724e39' : '#2b2b57');
     bg.addColorStop(0.53, lit ? '#be7448' : '#101334');
     bg.addColorStop(1, lit ? '#623657' : '#1d193c');
     rect(x - 73, y - 73, 146, 146, 13, bg, lit ? '#fff4ac' : '#514470', lit ? 6 : 2);
@@ -152,7 +164,7 @@ function draw(arr, { angle = 0, hit = [], zoom = 1, drop, phase = 0, light = 0 }
     }
   }
   for (let i = 0; i < 30; i++) {
-    if (ring.includes(i) && angle) continue;
+    if (reels) break;
     const [x, y] = loc(i),
       s = hit.includes(i) ? zoom : 1;
     const falling = drop?.[i] || 0;
@@ -165,28 +177,22 @@ function draw(arr, { angle = 0, hit = [], zoom = 1, drop, phase = 0, light = 0 }
     if (size > 0) g.drawImage(sprites[arr[i]], x - size / 2, y - size / 2 - lift, size, size);
     g.globalAlpha = 1;
   }
-  g.translate(480, 330);
-  g.rotate(angle);
-  if (angle) rect(-149, -149, 298, 298, 20, '#160f3f', trim, 5);
-  if (angle)
-    for (const i of ring) {
-      const [x, y] = loc(i);
-      g.drawImage(sprites[arr[i]], x - 545, y - 395, 130, 130);
-    }
-  if (!hit.length && !drop) {
-    g.shadowColor = '#ff9c12';
-    g.shadowBlur = 14;
-    rect(-150, -150, 300, 300, 22, '#ffba2409', '#ffb62f', 10);
-    rect(-148, -148, 296, 296, 21, 'transparent', '#fff6c4', 4);
-    for (let j = 0; j < 4; j++) {
-      g.rotate(Math.PI / 2);
-      g.beginPath();
-      g.moveTo(-160, -103);
-      g.lineTo(-160, -160);
-      g.lineTo(-103, -160);
-      g.lineTo(-138, -138);
-      g.fillStyle = '#ffdc80';
-      g.fill();
+  if (reels) {
+    for (const { col, strip, distance, blur } of reels) {
+      const base = Math.floor(distance);
+      const x = 105 + 150 * col;
+      for (let row = -1; row < 5; row++) {
+        const sprite = sprites[strip[base - row + 5]];
+        const y = 105 + 150 * (row + distance - base);
+        if (blur > 0.02) {
+          g.globalAlpha = blur * 0.35;
+          g.drawImage(sprite, x - 61, y - 140, 122, 216);
+          g.drawImage(sprite, x - 61, y - 102, 122, 211);
+        }
+        g.globalAlpha = 1 - 0.43 * blur;
+        g.drawImage(sprite, x - 65, y - 65 - blur * 24, 130, 130 + blur * 48);
+      }
+      g.globalAlpha = 1;
     }
   }
   g.restore();
@@ -205,13 +211,8 @@ function draw(arr, { angle = 0, hit = [], zoom = 1, drop, phase = 0, light = 0 }
   }
 }
 let audio,
-  enabled = false,
-  round = 0,
-  score = 0,
-  locked = false,
-  finished = false;
-const seals = new Set(),
-  reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  enabled = false;
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fx = createEffects($('#effects'), board, reduce);
 function tone(hz, duration, delay = 0, type = 'sine', gain = 0.1, end = hz) {
   if (!enabled || skip) return;
@@ -242,264 +243,194 @@ let pending = 0;
 let nextTurn = null;
 let skip = false;
 let endWait = null;
-const vipStorage = 'solaris.relic.demo.stats.v1';
+
+let wallet = null,
+  locked = false,
+  betIndex = bets.indexOf(10),
+  idleBoard = opening;
+let balance = 0;
+const ladder = $('.ladder');
+for (const m of multipliers) {
+  const chip = document.createElement('span');
+  chip.textContent = '×' + m;
+  ladder.append(chip);
+}
+function highlight(multiplier) {
+  for (const [i, el] of [...ladder.children].entries())
+    el.classList.toggle('active', multipliers[i] === multiplier);
+}
+const msg = (text) => ($('#msg').textContent = text);
+const bet = () => bets[betIndex];
+const statsKey = 'solaris.slot.stats.v1';
 function readStats() {
-  const record = { games: 0, eclipses: 0, best: 0 };
+  const stats = { games: 0, eclipses: 0, best: 0 };
   try {
-    const saved = JSON.parse(localStorage.getItem(vipStorage));
-    for (const key of Object.keys(record)) {
-      if (Number.isSafeInteger(saved?.[key]) && saved[key] >= 0) record[key] = saved[key];
-    }
+    const data = JSON.parse(localStorage.getItem(statsKey));
+    for (const k of Object.keys(stats))
+      if (Number.isFinite(data?.[k]) && data[k] >= 0) stats[k] = data[k];
   } catch {}
-  return record;
+  return stats;
 }
 const stats = readStats();
-function saveGame() {
+function saveStats(result) {
   stats.games++;
-  stats.best = Math.max(stats.best, score);
-  if (seals.size === 3) stats.eclipses++;
+  if (result.winTier === 'EUPHORIA') stats.eclipses++;
+  stats.best = Math.max(stats.best, result.totalWin);
   try {
-    localStorage.setItem(vipStorage, JSON.stringify(stats));
+    localStorage.setItem(statsKey, JSON.stringify(stats));
   } catch {}
 }
-function renderBar() {
+function updateBar() {
   const busy = locked || pending > 0;
+  const ready = !!wallet && !!sprites;
+  $('#spin').disabled = !ready;
   $('#spin').classList.toggle('stopping', busy);
-  $('#spinText').textContent = busy
-    ? t('หยุด', 'Stop')
-    : finished
-      ? t('เล่นใหม่', 'Replay')
-      : t('หมุน', 'Spin');
-  $('#spin').setAttribute(
-    'aria-label',
-    busy
-      ? t('หยุด', 'Stop') + (pending ? t(' เหลือ ', ' · ') + pending + t(' ตา', ' turns') : '')
-      : finished
-        ? t('เล่นใหม่', 'Replay')
-        : t('หมุนสุ่มหนึ่งตา', 'Spin one random turn'),
-  );
-  $('#remaining').hidden = pending === 0;
+  $('#spinText').textContent = busy ? t('หยุด', 'Stop') : 'SPIN';
+  $('#remaining').hidden = !pending;
   $('#remaining').textContent = pending;
-  $('#auto').disabled = !sprites || busy || finished;
-  $('#vip').disabled = busy;
-  $('#help').disabled = busy;
-  for (const btn of document.querySelectorAll('.choice')) btn.disabled = busy;
+  for (const id of ['vip', 'auto', 'help', 'credits']) $('#' + id).disabled = busy || !ready;
+  $('#minus').disabled = busy || betIndex === 0;
+  $('#plus').disabled = busy || betIndex === bets.length - 1;
+  $('#bet').textContent = fmt(bet());
+  $('#balance').textContent = fmt(balance);
 }
+function showFunds(low = false) {
+  $('#summary').textContent =
+    (low ? t('เครดิตไม่พอ · ', 'Insufficient credits · ') : '') +
+    t('คงเหลือ ', 'Balance ') +
+    fmt(balance);
+  const list = $('#history');
+  list.replaceChildren();
+  for (const item of wallet
+    .getSnapshot()
+    .history.filter((e) => e.gameId === 'solaris-relic')
+    .slice(0, 8)) {
+    const li = document.createElement('li');
+    li.textContent = t('เดิมพัน ', 'Bet ') + fmt(item.bet);
+    const amount = document.createElement('strong');
+    amount.textContent = t('ชนะ ', 'Win ') + fmt(item.totalWin);
+    li.append(amount);
+    list.append(li);
+  }
+  if (!$('#funds').open) $('#funds').showModal();
+}
+function connect(provider) {
+  if (wallet || !provider?.isDemo) return;
+  wallet = provider;
+  balance = wallet.getSnapshot().balance;
+  const unsubscribe = wallet.subscribe((snapshot) => {
+    balance = snapshot.balance;
+    if (!locked) updateBar();
+  });
+  window.addEventListener('pagehide', (e) => {
+    if (!e.persisted) unsubscribe();
+  });
+  updateBar();
+}
+if (parent === window) {
+  import('../../core/wallet.ts').then((m) => connect(m.demoWallet));
+} else {
+  window.addEventListener('solaris:wallet', (event) => connect(event.detail), { once: true });
+}
+$('#refill').onclick = async () => {
+  $('#refill').disabled = true;
+  try {
+    await wallet.topUpDemo();
+    $('#funds').close();
+    msg(t('เติมเครดิตทดลองแล้ว', 'Demo credits added'));
+  } finally {
+    $('#refill').disabled = false;
+  }
+};
+$('#credits').onclick = () => showFunds();
+$('#minus').onclick = () => {
+  if (betIndex > 0) betIndex--;
+  updateBar();
+};
+$('#plus').onclick = () => {
+  if (betIndex < bets.length - 1) betIndex++;
+  updateBar();
+};
 $('#help').onclick = () => $('#rules').showModal();
 $('#vip').onclick = () => {
   const stars = Math.min(3, stats.eclipses);
-  $('#rank').textContent = [
-    t('ผู้มาเยือน', 'Visitor'),
-    t('ผู้ค้นพบ', 'Explorer'),
-    t('ผู้พิทักษ์', 'Guardian'),
-    t('จ้าวสุริยะ', 'Solar Master'),
-  ][stars];
+  $('#rank').textContent = t(
+    ['ผู้มาเยือน', 'ผู้ค้นพบ', 'ผู้พิทักษ์', 'จ้าวสุริยะ'],
+    ['Visitor', 'Explorer', 'Guardian', 'Solar Master'],
+  )[stars];
   $('.medals').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
   $('#stats').textContent =
-    t('จบแล้ว ', 'Games played ') +
-    stats.games +
-    t(' ชุด · สถิติสูงสุด ', ' · Best ') +
-    stats.best +
-    t(' แต้ม', ' pts');
+    t('หมุนแล้ว ', 'Spins ') + stats.games + t(' · ชนะสูงสุด ', ' · Best win ') + fmt(stats.best);
   $('#nextRank').textContent =
-    t('เปิดสุริยุปราคา ', 'Eclipses ') +
+    'Eclipse × ' +
     stats.eclipses +
-    t(' ครั้ง · ', ' · ') +
-    (stars === 3
-      ? t('ได้ดาวครบแล้ว', 'All stars earned')
-      : t('เปิดอีกครั้งเพื่อเลื่อนระดับ', 'One more for the next rank'));
+    t(' · ครบ 3 ครั้ง รับดาวเต็ม', ' · Earn all stars with 3 Eclipses');
   $('#profile').showModal();
 };
 $('#turbo').onclick = () => {
   turbo = !turbo;
   $('#turbo').setAttribute('aria-pressed', String(turbo));
-  $('#turbo').lastChild.textContent = turbo ? t('เทอร์โบ ×2', 'Turbo ×2') : t('เทอร์โบ', 'Turbo');
+  $('#turbo').lastChild.textContent = t('เทอร์โบ', 'Turbo') + (turbo ? ' ×2' : '');
   tone(turbo ? 880 : 440, 0.12);
 };
-function randomTurn() {
-  if (document.hidden) {
-    stopAuto();
-    return;
-  }
-  nextTurn = null;
-  if (pending > 0) pending--;
-  play(Math.random() < 0.5 ? -1 : 1);
-}
-function stopAuto() {
+function cancelAuto() {
   clearTimeout(nextTurn);
   nextTurn = null;
   pending = 0;
-  renderBar();
+  updateBar();
 }
-function clearAward() {
-  for (const a of $('#award').getAnimations()) a.cancel();
+function stop() {
+  cancelAuto();
+  if (locked) {
+    skip = true;
+    endWait?.();
+    fx.clear();
+  }
 }
-function celebrate(label, points, duration) {
-  if (reduce || skip) return;
-  clearAward();
-  const banner = $('#award');
-  const value = document.createElement('b');
-  value.textContent = '+' + points;
-  banner.replaceChildren(label, value);
-  banner.animate(
-    [
-      { opacity: 0, transform: 'translateY(10%) scale(.72)' },
-      { opacity: 1, transform: 'translateY(0) scale(1.08)', offset: 0.2 },
-      { opacity: 1, transform: 'scale(1)', offset: 0.32 },
-      { opacity: 1, transform: 'scale(1.02)', offset: 0.78 },
-      { opacity: 0, transform: 'translateY(-12%) scale(1.08)' },
-    ],
-    { duration, easing: 'ease-out' },
-  );
-}
-function restart() {
-  clearAward();
-  pose('rest');
-  document.querySelectorAll('main > i').forEach((spark) => spark.remove());
-  fx.clear();
-  round = score = 0;
-  seals.clear();
-  $('main').classList.remove('eclipse');
-  show();
-}
-$('#spin').onclick = () => {
-  if (locked || pending) {
-    stopAuto();
-    if (locked) {
-      skip = true;
-      clearAward();
-      fx.clear();
-      endWait?.();
-    }
-  } else if (finished) restart();
-  else randomTurn();
-};
+$('#spin').onclick = () => (locked || pending ? stop() : play());
 $('#auto').onclick = () => {
-  const choices = $('#counts');
-  choices.replaceChildren();
-  for (let count = 1; count <= levels.length - round; count++) {
+  $('#autoplay p').textContent =
+    t('เลือกจำนวนรอบ เดิมพันรอบละ ', 'Choose spin count. Bet per spin ') + fmt(bet());
+  $('#autoplay p:last-of-type').textContent = t(
+    'กดหยุดเพื่อยกเลิกรอบที่เหลือ ออโต้หยุดเมื่อเครดิตไม่พอ',
+    'Stop cancels remaining spins. Auto stops when credits run out.',
+  );
+  $('#counts').replaceChildren();
+  for (const count of [5, 10, 20, 50]) {
     const btn = document.createElement('button');
-    btn.textContent = count + t(' ตา', count === 1 ? ' turn' : ' turns');
+    btn.textContent = count;
     btn.onclick = () => {
       $('#autoplay').close();
-      pending = count;
-      randomTurn();
+      pending = count - 1;
+      play();
     };
-    choices.append(btn);
+    $('#counts').append(btn);
   }
   $('#autoplay').showModal();
 };
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopAuto();
+  if (document.hidden) cancelAuto();
 });
-const msg = (s) => ($('#msg').textContent = s);
-function impact(text) {
-  msg(text);
-  if (reduce || skip) return;
-  $('#msg').animate(
-    [
-      { transform: 'scale(.9)' },
-      { transform: 'scale(1.1)', color: '#fff9be', textShadow: '0 0 10px #ffb120' },
-      { transform: 'scale(1)' },
-    ],
-    { duration: 420 },
-  );
-}
-function hud() {
-  $('#route').innerHTML = levels
-    .map(
-      (level, i) =>
-        '<span class="' +
-        (i === round ? 'active' : i < round ? 'past' : '') +
-        '">' +
-        t('ตา ', 'Turn ') +
-        (i + 1) +
-        ' ' +
-        [level.l, level.r]
-          .map((path) => {
-            const n = path[0].color;
-            return (
-              '<b style="color:' +
-              colors[n] +
-              '" aria-label="' +
-              names[n] +
-              '">' +
-              signs[n] +
-              '</b>'
-            );
-          })
-          .join('') +
-        '</span>',
-    )
-    .join('');
-  $('#round').textContent = round + 1 + '/3';
-  $('#points').textContent = score;
-  $('#seals').innerHTML = signs
-    .slice(0, 3)
-    .map(
-      (s, i) =>
-        '<span aria-label="' +
-        names[i] +
-        (seals.has(i) ? t(' เก็บแล้ว', ' earned') : t(' ยังขาด', ' missing')) +
-        '" class="' +
-        (seals.has(i) ? 'lit' : '') +
-        '" style="color:' +
-        colors[i] +
-        '">' +
-        (seals.has(i) ? s : '·') +
-        '</span>',
-    )
-    .join('');
-}
-const total = (steps) => steps.reduce((n, k) => n + k.points, 0);
-function show() {
-  const level = levels[round];
-  draw(level.b);
-  hud();
-  locked = false;
-  finished = false;
-  skip = false;
-  msg(
-    round === 0
-      ? t('หมุนกรอบทองให้ติดกัน 5 ชิ้นขึ้นไป', 'Turn the dial to match 5 or more')
-      : round === 1
-        ? t('เลือกตราที่ขาด หรือเก็บแต้มจากคอมโบ', 'New seal or combo points?')
-        : t('หมุนครั้งสุดท้าย', 'Last turn'),
-  );
-  $('.actions').innerHTML = '';
-  for (const d of [-1, 1]) {
-    const btn = document.createElement('button'),
-      path = d === -1 ? level.l : level.r,
-      n = path[0].color;
-    btn.className = 'choice';
-    btn.innerHTML =
-      (d === -1 ? t('↶ หมุนซ้าย', '↶ Left') : t('↷ หมุนขวา', '↷ Right')) +
-      '<small style="color:' +
-      colors[n] +
-      '">' +
-      signs[n] +
-      ' ' +
-      names[n] +
-      ' · +' +
-      total(path) +
-      '</small>';
-    btn.onclick = () => play(d);
-    $('.actions').append(btn);
-  }
-  renderBar();
-  if (pending > 0) nextTurn = setTimeout(randomTurn, turbo ? 300 : 650);
-}
-function tween(duration, cb) {
+window.addEventListener('pagehide', (event) => {
+  stop();
+  if (!event.persisted) audio?.close();
+});
+addEventListener('keydown', (e) => {
+  if (e.code !== 'Space' || $('dialog[open]') || e.target.closest?.('button')) return;
+  e.preventDefault();
+  if (!e.repeat) $('#spin').click();
+});
+function tween(ms, drawFrame) {
   return new Promise((resolve) => {
-    const start = performance.now();
-    const speed = turbo ? 2 : 1;
-    function frame(now) {
-      const p = reduce || skip ? 1 : Math.min(1, ((now - start) * speed) / duration);
-      cb(p);
-      if (p < 1) requestAnimationFrame(frame);
-      else resolve();
+    const start = performance.now(),
+      duration = ms / (turbo ? 2 : 1);
+    function update(now) {
+      const t = reduce || skip ? 1 : Math.min(1, Math.max(0, now - start) / duration);
+      drawFrame(t);
+      if (t === 1) resolve();
+      else requestAnimationFrame(update);
     }
-    requestAnimationFrame(frame);
+    update(start);
   });
 }
 function wait(ms) {
@@ -510,144 +441,211 @@ function wait(ms) {
       endWait = null;
       resolve();
     };
-    const timer = setTimeout(done, (reduce ? 130 : ms) / (turbo ? 2 : 1));
+    const timer = setTimeout(done, (reduce ? Math.min(240, ms) : ms) / (turbo ? 2 : 1));
     endWait = done;
   });
 }
-async function play(dir) {
-  if (!sprites || locked || finished || nextTurn !== null) return;
-  locked = true;
-  skip = false;
-  renderBar();
-  const level = levels[round],
-    steps = dir === -1 ? level.l : level.r;
-  pose('turn', dir);
-  tone(750, 0.09, 0, 'triangle', 0.045, 230);
-  tone(540, 0.06, turbo ? 0.08 : 0.16, 'triangle', 0.04, 180);
-  tone(85, 0.28, 0, 'triangle', 0.11, 395);
-  msg(t('กำลังหมุนวงแหวน', 'Turning the dial'));
-  await tween(370, (t) => draw(level.b, { angle: ((dir * Math.PI) / 2) * (1 - (1 - t) ** 3) }));
-  let b = rotate(level.b, dir);
-  for (const [i, step] of steps.entries()) {
-    const hit = step.hit;
-    if (i === 0) seals.add(step.color);
-    score += step.points;
-    hud();
-    const note = [440, 554.37, 659.26, 830.61][step.color];
-    tone(152, 0.34, 0, 'sine', 0.23, 45);
-    tone(note, 0.46, 0.04, 'triangle');
-    tone(note * 1.5, 0.44, 0.12);
-    if (!skip) {
-      const speed = turbo ? 2 : 1;
-      if (i) {
-        pose('combo');
-        celebrate('COMBO ×2', step.points, 845 / speed);
-        tone(1174, 0.6, 0.23);
-        fx.celebration(board, colors[step.color], speed);
-      } else {
-        pose('match');
-        fx.collect(hit, $('#seals').children[step.color], colors[step.color], speed);
+// A strip begins on the old column and lands on the already settled outcome.
+// The intermediate symbols are visual only and never enter the payout calculation.
+function roll(next) {
+  const reels = Array.from({ length: 6 }, (_, col) => {
+    const turns = 12 + col * 2;
+    const strip = Array.from({ length: turns + 8 }, () => Math.floor(Math.random() * 4));
+    for (let row = 0; row < 5; row++) {
+      strip[5 - row] = idleBoard[row * 6 + col];
+      strip[turns + 5 - row] = next[row * 6 + col];
+    }
+    return { col, turns, strip, distance: 0, blur: 0, landed: false };
+  });
+  return tween(1360, (p) => {
+    for (const reel of reels) {
+      const end = 760 + reel.col * 120;
+      const u = Math.min(1, (p * 1360) / end);
+      const travel = u < 0.8 ? u / 0.9 : 1 - (1 - u) ** 2 / 0.36;
+      reel.distance =
+        reel.turns * travel + (u > 0.9 ? 0.115 * Math.sin((u - 0.9) * Math.PI * 10) : 0);
+      reel.blur = Math.max(0, Math.min(1, 10 * u, 6 * (1 - u)));
+      if (u === 1 && !reel.landed) {
+        reel.landed = true;
+        if (!reduce) tone(240 + reel.col * 47, 0.15, 0, 'triangle', 0.12, 94);
       }
     }
-    impact(
-      (i ? t('คอมโบ ×2', 'Combo ×2') : t('ตรา', 'Seal · ') + names[step.color]) +
-        '   +' +
-        step.points +
-        t(' แต้ม', ' pts'),
+    draw(next, { reels });
+  });
+}
+
+const award = $('#award');
+const stage = $('main');
+function impact(power) {
+  if (reduce || skip) return;
+  const shift = (x, y) => ({ translate: x * power + 'px ' + y * power + 'px' });
+  stage.animate(
+    [
+      shift(0, 0),
+      shift(-1, 0.6),
+      shift(0.85, -0.85),
+      shift(-0.5, 0.35),
+      shift(0.3, 0.15),
+      shift(0, 0),
+    ],
+    { duration: 170 + power * 14 },
+  );
+}
+async function cascade(result) {
+  let current = result.initial,
+    won = 0;
+  for (const [i, step] of result.steps.entries()) {
+    if (skip) break;
+    const { hit, groups, gain, multiplier, next, offset } = step;
+    highlight(multiplier);
+    won += gain;
+    $('#win').textContent = fmt(won);
+    msg(t('คอมโบ ', 'Combo ') + (i + 1) + '  ×' + multiplier + '  ·  +' + fmt(gain));
+    draw(current, { hit });
+    pose(i ? 'combo' : 'match');
+    const hz = 392 * 2 ** (Math.min(i, 8) / 6);
+    tone(154, 0.27, 0, 'triangle', 0.25, 40);
+    tone(hz, 0.24, 0, 'sine', 0.09, hz * 1.04);
+    tone(hz * 1.5, 0.36, 0.08, 'triangle', 0.12);
+    const pace = i >= 4 ? 1.4 : 1;
+    await wait(190 / pace);
+    if (skip) break;
+    impact(0.9 + multiplier * 0.48);
+    for (const group of groups)
+      fx.collect(
+        group,
+        ladder.children[multiplier - 1],
+        colors[current[group[0]]],
+        (turbo ? 2 : 1) * pace,
+      );
+    await tween(215 / pace, (p) =>
+      draw(current, { hit, zoom: 1 - p * p + 0.2 * Math.sin(Math.PI * p), light: p }),
     );
-    draw(b, { hit });
-    await wait(300);
-    await tween(320, (p) =>
-      draw(b, { hit, zoom: Math.max(0, 1 + 0.19 * Math.sin(Math.PI * 2 * p) - p * p), light: p }),
-    );
-    b = step.next;
-    await tween(320, (phase) => draw(b, { drop: step.offset, phase }));
+    if (skip) break;
+    current = next;
+    await tween(265 / pace, (phase) => draw(current, { drop: offset, phase }));
   }
-  await wait(320);
-  if (round < 2) {
-    round++;
-    show();
+}
+async function celebrate(result) {
+  const tier = ['COMBO', 'BIG', 'MEGA', 'EUPHORIA'].indexOf(result.winTier);
+  const speed = turbo ? 2 : 1;
+  stage.classList.toggle('eclipse', tier === 3);
+  pose(['match', 'combo', 'mega', 'eclipse'][tier]);
+  award.dataset.tier = String(tier);
+  msg(t('ชนะรวม ', 'Total win ') + fmt(result.totalWin) + t(' เครดิต', ' credits'));
+  fx.finale(tier, speed);
+  impact(2 + tier * 1.7);
+  tone(170, 0.46, 0, 'triangle', 0.29, 43);
+  const notes = [392, 494, 587, 784, 988, 1175, 1568, 1175, 1568, 1976, 2349];
+  for (let i = 0; i < 3 + tier * 2; i++) {
+    const delay = (i * 0.087) / speed;
+    tone(notes[i], 0.41, delay, 'triangle', 0.105);
+    if (tier > 0) tone(notes[i] / 4, 0.56, delay, 'sine', 0.115);
+  }
+  const amount = $('#award b');
+  $('#award span').textContent = ['WIN', 'BIG WIN', 'MEGA WIN', 'ECLIPSE'][tier];
+  function paint(p) {
+    const enter = Math.min(1, p * 7);
+    const exit = Math.max(0, (p - 0.89) / 0.11);
+    const scale = 0.58 + 0.42 * enter + 0.19 * Math.sin(Math.PI * enter) - 0.09 * exit;
+    award.style.transform = 'scale(' + scale + ')';
+    award.style.opacity = String(enter * (1 - exit));
+    amount.textContent = fmt(result.totalWin * (1 - (1 - Math.min(1, p / 0.62)) ** 3));
+  }
+  if (reduce) {
+    paint(0.8);
+    await wait(720);
+  } else await tween([900, 1780, 2370, 3040][tier], paint);
+}
+async function play() {
+  if (locked || !wallet || !sprites) return;
+  const stake = bet();
+  if (balance < stake) {
+    cancelAuto();
+    showFunds(true);
     return;
   }
-  finished = true;
-  if (seals.size === 3) {
-    $('main').classList.add('eclipse');
-    score += 220;
-    hud();
-    if (!reduce && !skip) {
-      fx.celebration($('#sun'), '#62fff0', 0.85);
-      const panel = $('main');
-      panel.animate(
-        [
-          { transform: 'translateY(0)' },
-          { transform: 'translateY(3px)' },
-          { transform: 'translateY(-2px)' },
-          { transform: 'translateY(0)' },
-        ],
-        { duration: 180 },
-      );
-      for (let k = 0; k < 45; k++) {
-        const spark = document.createElement('i');
-        const a = k * 2.39,
-          dist = 110 + Math.random() * 290;
-        spark.style.cssText =
-          'position:absolute;z-index:4;pointer-events:none;top:19%;left:50%;width:4px;height:7px;background:' +
-          (k % 2 ? '#fff1a8' : '#58ffed');
-        panel.append(spark);
-        spark.animate(
-          [
-            { opacity: 0, transform: 'translate(0px,0px)' },
-            { opacity: 1, offset: 0.15 },
-            {
-              opacity: 0,
-              transform:
-                'translate(' +
-                Math.sin(a) * dist +
-                'px,' +
-                Math.cos(a) * dist +
-                'px) rotate(360deg)',
-            },
-          ],
-          { duration: 950 + Math.random() * 650, easing: 'ease-out', fill: 'both' },
-        ).onfinish = () => spark.remove();
-      }
-    }
-    if (!skip) pose('eclipse');
-    celebrate('ECLIPSE', 220, 1860);
-    for (const [i, n] of [220, 330, 440, 554.37, 659.26, 880].entries())
-      tone(n, 1.45, i * 0.094, 'triangle', 0.125);
-    tone(195, 0.8, 0, 'sine', 0.24, 42);
-    impact(t('สุริยุปราคา +220  •  รวม ', 'Eclipse +220  •  Total ') + score + t(' แต้ม', ' pts'));
-  } else
-    msg(
-      t('เก็บได้ ', 'Collected ') +
-        seals.size +
-        t('/3 ตรา  •  รวม ', '/3 seals  •  Total ') +
-        score +
-        t(' แต้ม', ' pts'),
-    );
-  locked = false;
+  locked = true;
   skip = false;
-  pending = 0;
-  saveGame();
-  $('.actions').innerHTML =
-    '<button class="choice">' + t('ลองอีกเส้นทาง', 'Try a different path') + '</button>';
-  $('.choice').onclick = restart;
-  renderBar();
+  fx.clear();
+  stage.classList.remove('eclipse');
+  highlight(1);
+  updateBar();
+  $('#win').textContent = fmt(0);
+  const before = balance;
+  let result;
+  try {
+    const outcome = spin(stake);
+    const snapshot = wallet.settleDemoSpin({
+      id: crypto.randomUUID?.() ?? 'solar-' + Date.now() + '-' + Math.random(),
+      gameId: 'solaris-relic',
+      timestamp: Date.now(),
+      bet: stake,
+      totalWin: outcome.totalWin,
+      maxMultiplier: outcome.maxMultiplier,
+      winTier: outcome.winTier,
+      triggeredFreeSpins: false,
+    });
+    result = outcome;
+    balance = snapshot.balance;
+    saveStats(result);
+    $('#balance').textContent = fmt(before - stake);
+    msg(t('กำลังหมุน…', 'Spinning…'));
+    pose('turn');
+    tone(72, 0.56, 0, 'triangle', 0.2, 310);
+    await roll(result.initial);
+    await cascade(result);
+    draw(result.board);
+    if (!skip && result.totalWin > stake) await celebrate(result);
+  } catch (error) {
+    console.error('Solaris spin', error);
+    cancelAuto();
+    if (!result) msg(t('เริ่มรอบไม่ได้ · กรุณาลองอีกครั้ง', 'Spin unavailable. Try again.'));
+  } finally {
+    award.style.opacity = '0';
+    if (result) {
+      idleBoard = result.board;
+      highlight(result.maxMultiplier);
+      $('#win').textContent = fmt(result.totalWin);
+      const net = Math.round((result.totalWin - stake) * 100) / 100;
+      msg(
+        t('รับ ', 'Payout ') +
+          fmt(result.totalWin) +
+          t('  ·  สุทธิ ', '  ·  Net ') +
+          (net > 0 ? '+' : '') +
+          fmt(net),
+      );
+    }
+    if (skip) {
+      pose('rest');
+      fx.clear();
+    }
+    locked = false;
+    skip = false;
+    updateBar();
+    draw(idleBoard);
+    if (pending > 0)
+      nextTurn = setTimeout(
+        () => {
+          nextTurn = null;
+          pending--;
+          play();
+        },
+        turbo ? 320 : 740,
+      );
+  }
 }
-addEventListener('keydown', (e) => {
-  if (!$('dialog[open]') && !e.repeat && ['ArrowLeft', 'ArrowRight'].includes(e.key))
-    play(e.key === 'ArrowLeft' ? -1 : 1);
-});
-window.addEventListener('pagehide', (event) => {
-  stopAuto();
-  if (!event.persisted) audio?.close();
-});
+updateBar();
 atlas
   .decode()
   .then(() => {
-    sprites = colors.map((_, i) => sprite(i));
-    $('#spin').disabled = false;
-    show();
+    sprites = colors.map((_, n) => sprite(n));
+    draw(opening);
+    highlight(1);
+    msg(t('เชื่อมอัญมณีเหมือนกัน 5 ชิ้นขึ้นไป', 'Match 5 or more connected gems'));
+    updateBar();
   })
-  .catch(() => msg(t('โหลดอัญมณีไม่สำเร็จ กรุณาโหลดใหม่', 'Could not load gems. Please reload.')));
+  .catch((error) => {
+    console.error('Solaris assets', error);
+    msg(t('โหลดภาพไม่สำเร็จ กรุณารีเฟรช', 'Could not load gems. Please reload.'));
+  });

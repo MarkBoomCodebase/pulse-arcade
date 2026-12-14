@@ -95,7 +95,7 @@ export default function App() {
   if (route.name === 'play' && route.gameId === 'solaris-relic') {
     return (
       <Suspense fallback={<StageLoadingFallback />}>
-        <SolarisRelicGame locale={locale} onExitToHub={navigateToHub} />
+        <SolarisRelicGame wallet={demoWallet} locale={locale} onExitToHub={navigateToHub} />
       </Suspense>
     );
   }

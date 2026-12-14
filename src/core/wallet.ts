@@ -234,7 +234,28 @@ export class LocalDemoWalletProvider implements WalletProvider {
     return tx;
   }
 
-  async recordSpin(entry: SpinHistoryEntry): Promise<SpinHistoryEntry[]> {
+  // Commit balance and history together before the reels animate. A repeated
+  // callback for this round must not change either one a second time.
+  settleDemoSpin(entry: SpinHistoryEntry): WalletSnapshot {
+    if (!entry.id || !Number.isFinite(entry.bet) || entry.bet <= 0 ||
+        !Number.isFinite(entry.totalWin) || entry.totalWin < 0) {
+      throw new Error('Invalid spin');
+    }
+    if (this.history.some((item) => item.id === entry.id)) return this.getSnapshot();
+    if (entry.bet > this.balance) throw new InsufficientFundsError(entry.bet, this.balance);
+    const { id, gameId, bet, totalWin, winTier, maxMultiplier } = entry;
+    this.balance = roundCurrency(this.balance - bet + totalWin);
+    const net = roundCurrency(totalWin - bet);
+    this.lastTransaction = this.buildTransaction(net >= 0 ? 'credit' : 'debit', Math.abs(net), {
+      gameId, roundId: id, bet, totalWin, winTier, maxMultiplier,
+    });
+    this.appendSpin(entry);
+    this.persist();
+    this.emit();
+    return this.getSnapshot();
+  }
+
+  private appendSpin(entry: SpinHistoryEntry): void {
     const sanitized: SpinHistoryEntry = {
       id: entry.id || createId('spin'),
       gameId: entry.gameId,
@@ -248,6 +269,10 @@ export class LocalDemoWalletProvider implements WalletProvider {
 
     const filtered = this.history.filter((item) => item.id !== sanitized.id);
     this.history = [sanitized, ...filtered].slice(0, MAX_SPIN_HISTORY);
+  }
+
+  async recordSpin(entry: SpinHistoryEntry): Promise<SpinHistoryEntry[]> {
+    this.appendSpin(entry);
     this.persist();
     this.emit();
     return [...this.history];

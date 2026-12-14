@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="th">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Solaris Relic • Eclipse Trial</title>
+  <title>Solaris Relic</title>
   <style>
     @font-face {
       font-family: K;
@@ -23,26 +23,18 @@
       min-height: 100svh;
     }
     main {
-      width: min(100%, 485px, 46.8svh);
+      width: min(100%, 485px, 51svh);
       min-width: min(280px, 100%);
       container-type: inline-size;
-      background: radial-gradient(ellipse at 50% 28%, #335078 0, #171641 40%, #0a0b23 71%);
+
       position: relative;
       overflow: hidden;
       padding-bottom: env(safe-area-inset-bottom, 0px);
       box-shadow: 0 0 90px #29225855;
     }
-    header,
-    .hud,
-    .actions,
-    .foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 5cqw;
-      position: relative;
-    }
     header {
+      position: relative;
+      align-items: center;
       padding-top: 2cqw;
     }
     h1 {
@@ -132,63 +124,38 @@
       inset: 0;
       pointer-events: none;
     }
-    .hud {
-      background: linear-gradient(90deg, transparent, #181537 20%, #11122d 70%, transparent);
-      z-index: 3;
-      padding-block: 1cqw;
-      border-block: 1px solid #b8924c88;
-      font-size: 3.7cqw;
-    }
-    .hud b {
-      color: #ffe39a;
-      font-size: 5.2cqw;
-      margin-left: 1.3cqw;
-    }
-    #seals {
+    .ladder {
       display: flex;
-      gap: 2cqw;
-    }
-    #seals span {
-      display: grid;
-      place-items: center;
-      font: 5.6cqw Georgia;
-      width: 7.8cqw;
-      aspect-ratio: 1;
-      border: 1px solid;
-      border-radius: 50%;
-      background: #101331;
-      opacity: 0.52;
-    }
-    #seals .lit {
-      opacity: 1;
-      box-shadow:
-        0 0 10px currentColor,
-        inset 0 0 5px currentColor;
-    }
-    #route {
-      display: flex;
-      justify-content: center;
-      position: relative;
-      gap: 4cqw;
-      background: #0c0f26ab;
-      padding: 0.6cqw 0;
-    }
-    #route span {
-      display: flex;
-      gap: 1.2cqw;
       align-items: center;
-      color: #c9c6df;
-      font-size: 3.35cqw;
+      justify-content: center;
+      gap: 2.6cqw;
+      position: relative;
+      margin-bottom: 1cqw;
+      padding: 1.6cqw 0;
+      background: linear-gradient(#221738, #0a0f25);
+      border-block: 1px solid #ad8652;
     }
-    #route b {
-      font: 700 4.6cqw Georgia;
+    .ladder span {
+      width: 14cqw;
+      text-align: center;
+      line-height: 6.4cqw;
+      font-family: Georgia;
+      font-size: 4.6cqw;
+      background: linear-gradient(#3e345d, #121735);
+      color: #e8d6bc;
+      border: 1px solid #746282;
+      border-radius: 2cqw;
+      transition:
+        color 0.2s,
+        box-shadow 0.2s;
     }
-    #route .active {
-      color: white;
-      border-bottom: 2px solid #ffda77;
-    }
-    #route .past {
-      opacity: 0.5;
+    .ladder span.active {
+      background: linear-gradient(#fff0ae, #ffb331 63%, #db6817);
+      color: #511f08;
+      border-color: #ffeb8c;
+      box-shadow:
+        0 0 12px #ffa95288,
+        inset 0 1px 3px ivory;
     }
     #board {
       width: 95%;
@@ -199,38 +166,105 @@
     #msg {
       position: relative;
       text-align: center;
-      font-size: 4.2cqw;
-      min-height: 7cqw;
+      display: grid;
+      place-items: center;
+      min-height: 8.5cqw;
+      font-size: 3.85cqw;
       color: #ffe9af;
       line-height: 1.45;
     }
-    .actions {
-      gap: 3cqw;
-      justify-content: center;
+    .bank {
+      display: grid;
+      grid-template-columns: 1fr 1.24fr 1fr;
+      align-items: center;
+      position: relative;
+      text-align: center;
+      padding: 1.6cqw 1.5cqw 2cqw;
+      background: #0b1022;
+      border: 1px solid #394b78;
+      border-bottom: 0;
+      border-radius: 4cqw 4cqw 0 0;
     }
-    .choice {
-      font-size: 4.7cqw;
-      flex: 1;
-      box-shadow:
-        inset 0 1px #ffec9a,
-        0 1cqw #673f1d,
-        0 1.7cqw 3cqw #010411;
-      border: 1px solid #f8cd72;
-      background: linear-gradient(#40417e, #1f1b4a);
-      padding: 1.2cqw;
-      line-height: 1.35;
-      border-radius: 3.5cqw;
-    }
-    .choice small {
+    .bank label {
+      color: #b7c6e5;
+      font-size: 3.28cqw;
       display: block;
-      font-size: 3.6cqw;
-      letter-spacing: 0.02em;
+      line-height: 1.3;
     }
-    .foot {
-      justify-content: center;
-      margin: 2.5cqw 0 1.5cqw;
-      color: #decfae;
-      font-size: 3.4cqw;
+    .bank b,
+    .bank output {
+      display: block;
+      font:
+        700 4.6cqw/1.7 'Consolas',
+        monospace;
+      color: white;
+      letter-spacing: -0.04em;
+    }
+    #balance {
+      font-size: 4.05cqw;
+      line-height: 2;
+    }
+    #win {
+      color: #ffc553;
+      font-size: 4.3cqw;
+    }
+    .betRow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .betRow button {
+      width: 8.3cqw;
+      height: 8.3cqw;
+      display: grid;
+      place-content: center;
+      border-color: #354363;
+      font-size: 5.4cqw;
+      color: #deecff;
+    }
+    #credits {
+      font: inherit;
+      border: 0;
+      background: none;
+      padding: 0;
+      width: 100%;
+    }
+    #credits small {
+      color: #6df4ff;
+    }
+    .bank + nav {
+      border-top: 1px solid #232b47;
+      border-radius: 0 0 4cqw 4cqw;
+    }
+    #history {
+      padding: 0;
+      list-style: none;
+      font-size: 14px;
+      max-height: 32svh;
+      overflow: auto;
+    }
+    #history li {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 6px 0;
+      border-bottom: 1px solid #50455d;
+    }
+    #history strong {
+      color: #ffdd88;
+    }
+    #funds {
+      width: min(94vw, 405px);
+    }
+    #refill {
+      background: #173749;
+      color: #8efaff;
+      border: 1px solid #40cddb;
+    }
+    #funds form {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
     }
     nav {
       position: relative;
@@ -368,9 +402,6 @@
       #bird {
         top: -3cqw;
       }
-      .foot {
-        margin-bottom: 1cqw;
-      }
     }
     dialog {
       color: inherit;
@@ -396,13 +427,6 @@
       margin: 12px 0;
     }
     @media (max-height: 600px) and (orientation: portrait) {
-      .foot {
-        font-size: 3.8cqw;
-        margin-block: 1.6cqw 1cqw;
-      }
-      .choice {
-        padding: 0.7cqw;
-      }
       nav button {
         font-size: 3.7cqw;
       }
@@ -513,36 +537,10 @@
     .eclipse .orbits {
       border-color: #7efaff;
     }
-    .hud {
-      background: linear-gradient(#342554, #11152c 51%, #20203c);
-      border-block: 2px solid #bd8b44;
-      box-shadow: 0 1px 4px #03011c;
-    }
-    #seals span {
-      opacity: 0.8;
-      border-color: #8d7f7a;
-    }
-    #seals img {
-      width: 95%;
-      height: 95%;
-      object-fit: contain;
-    }
-    .choice {
-      background: linear-gradient(#3b4393, #221954 52%, #161039);
-      border: 1.5px solid #ffdf8f;
-      box-shadow:
-        inset 0 1px 3px #f8cd729c,
-        0 0.65cqw #794722,
-        0 1.1cqw 3cqw #04001a;
-    }
     #msg {
       text-shadow: 0 2px 2px #140317;
       line-height: 1.48;
       white-space: nowrap;
-    }
-    #msg.impact {
-      color: #fff5b0;
-      text-shadow: 0 0 12px #ff7f30;
     }
     #board {
       filter: drop-shadow(0 4px 8px #07031f);
@@ -563,55 +561,105 @@
         transition: none !important;
       }
     }
-    .actions {
-      min-height: 15.6cqw;
-    }
+
     #award {
       pointer-events: none;
-      z-index: 6;
+      z-index: 11;
       position: absolute;
-      top: 42%;
+      top: 50%;
+      translate: 0 -50%;
       width: 100%;
       opacity: 0;
       text-align: center;
-      line-height: 1;
-      padding: 6cqw 0;
-      background: linear-gradient(transparent, #110a28dc 29%, #0b0c25ec 65%, transparent);
-      font: 900 9cqw/1 Georgia;
-      letter-spacing: 0.045em;
-      color: #ffe291;
+      padding: 8cqw 0 6cqw;
+      background: linear-gradient(
+        transparent,
+        #0c041eb5 26%,
+        #090623ec 55%,
+        #0d0420c2 84%,
+        transparent
+      );
+      font: 900 10cqw/1.18 Georgia;
+      letter-spacing: 0.01em;
+      color: #ff8e28;
+    }
+    .crest {
+      display: block;
+      margin: -3cqw auto -1.4cqw;
+      width: 69%;
+      filter: drop-shadow(0 2px 3px #331027);
+    }
+    #award span {
+      display: block;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 0.55cqw #783502;
+      text-shadow:
+        0 2px #d37713,
+        0 4px #733307,
+        0 0 12px #ff9a45;
+      color: #ffed98;
+    }
+    #award b {
+      display: block;
+      font: 900 11cqw/1.24 Georgia;
+      color: #fffbea;
+      letter-spacing: 0;
       text-shadow:
         0 2px #9e5004,
         0 3px #61280b,
         0 5px 8px #080420,
         0 0 20px #ff900260;
     }
-    #award b {
-      font:
-        700 10cqw/1.25 K,
-        system-ui;
-      display: block;
-      color: #fff9dc;
+    #award[data-tier='2'] {
+      color: #ff67cf;
     }
-    #award::before,
-    #award::after {
-      content: '';
-      display: block;
-      width: 80%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, #ffd177, transparent);
-      margin: 1.8cqw auto;
+    #award[data-tier='2'] span {
+      color: #ffe5ff;
+      -webkit-text-stroke-color: #991051;
+      text-shadow:
+        0 3px #b41664,
+        0 0 13px #f72aba;
     }
     .eclipse #award {
-      color: #a4fff9;
+      color: #4bf8ff;
+    }
+    .eclipse #award span {
+      color: #c4fff8;
+      -webkit-text-stroke-color: #014955;
+      text-shadow:
+        0 3px #08788d,
+        0 0 13px #00ffff;
+    }
+    .eclipse #award b {
       text-shadow:
         0 2px #046479,
         0 4px 10px #003080,
         0 0 16px #1ddaf4;
     }
+    #award:after {
+      content: '';
+      display: block;
+      width: 80%;
+      height: 2px;
+      margin: 1cqw auto;
+      background: linear-gradient(90deg, transparent, #ffd177, white, #ffd177, transparent);
+    }
+    #spinText {
+      font-size: 4cqw;
+      letter-spacing: 0.03em;
+    }
+    #counts button {
+      padding-inline: 4px;
+    }
+    #credits label {
+      cursor: pointer;
+    }
+    #msg {
+      font-size: 3.85cqw;
+    }
     @media (max-height: 600px) and (orientation: portrait) {
-      .actions {
-        min-height: 14cqw;
+      .ladder {
+        padding: 1cqw 0;
       }
     }
   </style>
@@ -630,22 +678,54 @@
       <div class="orbits"></div>
       <canvas id="bird"></canvas>
     </figure>
-    <div class="hud">
-      <div>รอบ <b id="round"></b></div>
-      <div id="seals"></div>
-      <div>แต้ม <b id="points">0</b></div>
-    </div>
-    <div id="route"></div>
-    <canvas
-      id="board"
-      width="960"
-      height="810"
-      aria-label="กระดานอัญมณี 6 คูณ 5 เลือกหมุนกรอบทอง 4 ช่อง"
-    ></canvas>
+    <div class="ladder" aria-label="ตัวคูณคอมโบ"></div>
+    <canvas id="board" width="960" height="810" aria-label="กระดานอัญมณี 6 รีล 5 แถว"></canvas>
     <div id="msg" aria-live="polite"></div>
-    <div class="actions"></div>
-    <div id="award" aria-hidden="true"></div>
-    <div class="foot">เก็บ 3 ตราต่างกัน รับเพิ่ม 220 แต้ม</div>
+    <div id="award" aria-hidden="true">
+      <svg class="crest" viewBox="0 0 360 94" aria-hidden="true">
+        <defs>
+          <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#fff8b9" />
+            <stop offset=".34" stop-color="#ffc34c" />
+            <stop offset=".59" stop-color="#a44613" />
+            <stop offset=".73" stop-color="#ffe87b" />
+            <stop offset="1" stop-color="#bb5514" />
+          </linearGradient>
+          <g id="wing" stroke="#ffeb95" stroke-width="1.15" fill="url(#gold)">
+            <path d="M165 59 L114 36 28 18 58 37 103 44 148 66Z" />
+            <path d="M152 68 L99 46 52 39 80 55 111 58 141 72Z" />
+            <path d="M139 76 L109 61 78 58 106 74Z" />
+            <path fill="currentColor" d="M147 58 L107 44 61 31 110 41Z" />
+          </g>
+        </defs>
+        <use href="#wing" />
+        <use href="#wing" transform="translate(360) scale(-1 1)" />
+        <g stroke="#fff1a4" fill="url(#gold)">
+          <path
+            d="M180 1 190 30 211 17 204 42 233 38 209 58 225 75 195 73 180 92 165 73 135 75 151 58 127 38 156 42 149 17 170 30Z"
+          />
+          <circle cx="180" cy="54" r="32" stroke-width="2" />
+          <circle cx="180" cy="54" r="25" fill="#121332" />
+          <path d="M180 30 197 54 180 78 163 54Z" fill="currentColor" />
+          <path d="M180 30 175 56 163 54Z" fill="white" />
+          <path d="M180 78 175 56 197 54Z" stroke="none" fill="#150e42" opacity=".5" />
+        </g></svg
+      ><span></span><b></b>
+    </div>
+    <div class="bank">
+      <button id="credits" aria-haspopup="dialog">
+        <label>เครดิต <small>＋</small></label
+        ><b id="balance">—</b>
+      </button>
+      <div>
+        <label id="stake">เดิมพัน</label>
+        <div class="betRow">
+          <button id="minus" aria-label="ลดเดิมพัน">−</button><b id="bet">10.00</b
+          ><button id="plus" aria-label="เพิ่มเดิมพัน">+</button>
+        </div>
+      </div>
+      <div><label id="winLabel">ชนะ</label><output id="win">0.00</output></div>
+    </div>
     <nav aria-label="ควบคุมเกม">
       <button id="vip" aria-haspopup="dialog">
         <svg
@@ -686,7 +766,7 @@
           >
             <path d="M20.5 9A9 9 0 1 0 20 16M21 3v6h-6" />
             <path d="m10 9 5 3-5 3z" fill="currentColor" /></svg></span
-        ><span id="spinText">หมุน</span><b id="remaining" hidden></b>
+        ><span id="spinText">SPIN</span><b id="remaining" hidden></b>
       </button>
       <button id="auto" aria-haspopup="dialog">
         <svg
@@ -727,33 +807,27 @@
       <form method="dialog"><button>กลับไปเล่น</button></form>
     </dialog>
     <dialog id="autoplay" aria-labelledby="autoTitle">
-      <h2 id="autoTitle">หมุนอัตโนมัติ</h2>
-      <p>สุ่มซ้ายหรือขวาในแต่ละตา เลือกจำนวนตาที่จะเล่นต่อในชุดนี้</p>
+      <h2 id="autoTitle">ออโต้</h2>
+      <p></p>
       <div id="counts"></div>
-      <p>กดหยุดเพื่อจบตาปัจจุบันทันทีและยกเลิกตาที่เหลือ</p>
+      <p></p>
       <form method="dialog"><button>ยกเลิก</button></form>
     </dialog>
     <dialog id="rules" aria-labelledby="ruleTitle">
-      <h2 id="ruleTitle">ปลุกวิหคสุริยะ</h2>
-      <p>
-        หมุนกรอบทอง 90° หนึ่งครั้งต่อรอบ เลือกจากตราและแต้มที่แสดงใต้ปุ่ม แต้มรวมคอมโบแล้ว
-        ดูคู่ตราของทั้ง 3 รอบเหนือกระดานเพื่อวางแผนล่วงหน้า
-      </p>
-      <p>
-        อัญมณีเหมือนกันติดกัน 5 ชิ้นขึ้นไปในสี่ทิศจะหายไป ชิ้นละ 10 แต้ม ถ้าตกแล้วติดกันอีก
-        ชุดที่สองได้แต้มสองเท่า
-      </p>
-      <p>
-        เก็บตราจากชุดแรกเท่านั้น เมื่อครบทั้งอาทิตย์ จันทร์ และดาวใน 3 รอบ
-        จะเปิดสุริยุปราคาและได้อีก 220 แต้ม
-      </p>
-      <p>โจทย์ทดลองชุดเดิมทุกครั้ง ลองหาทางทำคะแนนสูงสุดด้วยปุ่มลูกศรซ้ายหรือขวาได้</p>
-      <p>
-        กดหมุนตรงกลางเพื่อสุ่มทิศหนึ่งตา หรือกดออโต้เพื่อสุ่มต่อเนื่องจนจบจำนวนตาที่เลือก
-        เทอร์โบเร่งการแสดงผล 2 เท่า
-      </p>
-      <p>บัตร VIP บันทึกสถิติการเล่นและสะสมดาวเมื่อเปิดสุริยุปราคาได้</p>
-      <form method="dialog"><button id="close">กลับไปเล่น</button></form>
+      <h2 id="ruleTitle">กติกา</h2>
+      <p></p>
+      <p></p>
+      <p></p>
+      <p></p>
+      <form method="dialog"><button>กลับไปเล่น</button></form>
+    </dialog>
+    <dialog id="funds" aria-labelledby="fundTitle">
+      <h2 id="fundTitle">เครดิตทดลอง</h2>
+      <p id="summary"></p>
+      <ul id="history"></ul>
+      <form method="dialog">
+        <button id="refill" type="button">+5,000</button><button>กลับไปเล่น</button>
+      </form>
     </dialog>
   </main>
   <script type="module" src="./game.js"></script>

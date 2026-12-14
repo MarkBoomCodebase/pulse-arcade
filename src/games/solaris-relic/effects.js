@@ -127,11 +127,106 @@ export function createEffects(canvas, board, reduce) {
       }
     });
   }
+  function finale(tier, speed) {
+    const [x, y] = anchor(board, 0.5, 0.48);
+    const hue = tier === 3 ? '#46fff6' : tier === 2 ? '#fc68b9' : '#ffbc35';
+    celebration(board, hue, speed);
+    if (tier === 0 || reduce) return;
+    // The temple dial opens behind the winged sun, then dissolves.
+    add((1300 + tier * 450) / speed, (t) => {
+      ctx.translate(x, y);
+      ctx.scale(0.65 + 0.35 * Math.min(1, t * 7), 0.65 + 0.35 * Math.min(1, t * 7));
+      ctx.globalAlpha = Math.min(1, t * 8, (1 - t) * 3) * 0.74;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.rotate(side * t * 0.68);
+        const radius = 184 + side * 11;
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = side > 0 ? hue : '#ffda7f';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, TAU);
+        ctx.stroke();
+        for (let j = 0; j < 72; j++) {
+          ctx.beginPath();
+          ctx.rotate(TAU / 72);
+          ctx.moveTo(radius, 0);
+          ctx.lineTo(radius + side * (j % 3 ? 5 : 12), 0);
+          ctx.stroke();
+          if (j % 9 === 0) glint(radius, 0, 12, '#fff3b6');
+        }
+        ctx.restore();
+      }
+    });
+    // Small gold coins arc clear of the win total and roll along their own axes.
+    for (let i = 0; i < 18 + tier * 12; i++) {
+      const side = i % 2 ? 1 : -1;
+      const dx = side * (70 + Math.random() * 265);
+      const lift = 180 + Math.random() * 140 + tier * 40;
+      const phase = Math.random() * TAU;
+      const rad = 5 + Math.random() * 11;
+      add(
+        (1170 + Math.random() * 610) / speed,
+        (t) => {
+          const px = x + dx * t * 1.58;
+          const py = y + 35 - 4 * lift * t * (1 - t) + 460 * t * t;
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = Math.min(1, t * 12, (1 - t) * 5);
+          ctx.translate(px, py);
+          ctx.rotate(phase + side * t * 4);
+          ctx.scale(0.13 + 0.87 * Math.abs(Math.sin(phase + t * 10)), 1);
+          const gold = ctx.createLinearGradient(-rad, -rad, rad, rad);
+          gold.addColorStop(0, '#fff7b6');
+          gold.addColorStop(0.32, '#ffcb3e');
+          gold.addColorStop(0.53, '#fffbc1');
+          gold.addColorStop(0.78, '#e58709');
+          gold.addColorStop(1, '#a94600');
+          ctx.fillStyle = gold;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, TAU);
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#ffc257';
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.76, 0, TAU);
+          ctx.strokeStyle = '#bc5f02';
+          ctx.stroke();
+          glint(0, 0, rad * 0.67, '#b05503');
+          if (Math.sin(phase + t * 19) > 0.7) glint(-rad * 0.55, -rad * 0.6, rad * 0.74, 'white');
+        },
+        ((i % 10) * 36) / speed,
+      );
+    }
+    for (let i = 0; i < tier * 2; i++) {
+      const [ox, oy] = anchor(board, i % 2 ? 0.88 : 0.12, -0.36 + (i % 3) * 0.25);
+      add(
+        1060 / speed,
+        (t) => {
+          const radius = 132 * (1 - (1 - t) ** 3);
+          ctx.globalAlpha = 1 - t;
+          for (let j = 0; j < 32; j++) {
+            const a = j * 2.4;
+            const distance = radius * (0.6 + (j % 4) * 0.13);
+            const sx = ox + Math.cos(a) * distance,
+              sy = oy + Math.sin(a) * distance + t * t * 86;
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = j % 3 ? hue : '#ff8ced';
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx - 20 * (1 - t) * Math.cos(a), sy - 20 * (1 - t) * Math.sin(a));
+            ctx.stroke();
+            glint(sx, sy, 5 * (1 - t), 'white');
+          }
+        },
+        (120 + i * 188) / speed,
+      );
+    }
+  }
   function clear() {
     bursts.length = 0;
     cancelAnimationFrame(frame);
     frame = 0;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
-  return { collect, celebration, clear };
+  return { collect, finale, clear };
 }

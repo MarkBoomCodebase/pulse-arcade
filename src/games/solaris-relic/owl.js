@@ -148,17 +148,25 @@ export function owl(canvas) {
     last = now;
     const t = reduce ? 0 : now / 1000,
       a = (now - start) / 1000;
-    const duration = kind === 'eclipse' ? 2.2 : kind === 'turn' ? 0.72 : 1;
+    const duration = kind === 'eclipse' ? 2.2 : kind === 'mega' ? 1.8 : kind === 'turn' ? 0.72 : 1;
     const u = Math.min(1, a / duration);
     const f = reduce ? 0 : Math.sin(Math.PI * u) ** 2;
     const fly = kind === 'eclipse',
-      big = kind === 'combo',
+      mega = kind === 'mega',
+      big = kind === 'combo' || mega,
       turn = kind === 'turn';
-    const beat = fly ? Math.sin(4 * Math.PI * u) : Math.sin(2 * Math.PI * u);
-    const power = kind === 'match' ? 1 : fly ? 3.5 : big ? 2.1 : 0;
+    const beat = mega
+      ? Math.sin(6 * Math.PI * u)
+      : fly
+        ? Math.sin(4 * Math.PI * u)
+        : Math.sin(2 * Math.PI * u);
+    const power = kind === 'match' ? 1 : fly ? 3.5 : mega ? 3 : big ? 2.1 : 0;
     flash.intensity = f * power * 3;
-    flash.color.setHex(fly ? 0x9af7ff : big ? 0xffb243 : 0xffd591);
-    rig.position.y = -0.09 + 0.042 * Math.sin(t * 2.8) + f * (fly ? 0.243 : big ? 0.16 : -0.1);
+    flash.color.setHex(fly ? 0x9af7ff : mega ? 0xff6daf : big ? 0xffb243 : 0xffd591);
+    rig.position.y =
+      -0.09 +
+      0.042 * Math.sin(t * 2.8) +
+      f * (fly ? 0.243 : mega ? 0.18 + 0.09 * beat : big ? 0.16 : -0.1);
     rig.rotation.z = f * beat * (big ? 0.13 : 0.045);
     rig.rotation.y = 0.07 * Math.sin(1.3 * t) + dir * 0.16 * f;
     rig.scale.setScalar(0.938 + f * (fly ? 0.043 : 0));
@@ -167,13 +175,15 @@ export function owl(canvas) {
     head.rotation.x = 0.09 + f * (turn ? 0.22 : big ? -0.23 : 0.21);
     for (const eye of eyes) eye.scale.y = 1 - 0.92 * Math.max(0, Math.cos(t * 1.7 + 1)) ** 180;
     for (const { wing, s } of wings) {
-      const raise = fly
-        ? 0.57 + 0.19 * beat
-        : big
-          ? 0.43 + 0.17 * beat
-          : turn && dir === s
-            ? 0.37
-            : 0.14;
+      const raise = mega
+        ? 0.46 + 0.29 * beat
+        : fly
+          ? 0.57 + 0.19 * beat
+          : big
+            ? 0.43 + 0.17 * beat
+            : turn && dir === s
+              ? 0.37
+              : 0.14;
       wing.rotation.z = s * (-0.081 + 0.051 * Math.sin(t * 3) + f * raise);
       wing.rotation.y = s * (0.16 + 0.07 * Math.sin(2 * t) + f * 0.22 * beat);
     }
