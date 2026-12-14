@@ -188,7 +188,7 @@ export function ArcadeHub({
           </div>
         </section>
 
-        {/* Full-Width 8-Game Visual Selection Table */}
+        {/* Game catalog */}
         <section
           className="lobby-game-grid"
           aria-label={dict.hub.catalogSectionTitle}
@@ -202,7 +202,9 @@ export function ArcadeHub({
                 ? 'var(--magenta-text)'
                 : entry.accentColor;
 
-            const rtpLabel = isSanta
+            const rtpLabel = entry.id === 'bangkok-afterdark'
+              ? (locale === 'th' ? '20 เส้นจ่าย' : entry.paylines)
+              : isSanta
               ? entry.rtp
               : `${entry.rtp.replace(' (Target)', '')} sample`;
 

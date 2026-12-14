@@ -10,6 +10,7 @@ Modular white-label 3D web arcade platform built with **Vite + React 19 + TypeSc
 | `PLS-002` | **SANTA COUNTDOWN 2027** | Live | `/play/santa-countdown` | Interactive 3D Holiday Countdown & Arcade Showcase wrapped inside the PULSE ARCADE stage launcher with fullscreen & direct external fallback |
 | `PLS-003` | **NEON DRIFT TURBO** | Live | `/play/neon-drift` | 5×4 · 40 Drift Beams · Persistent Gear-Shift Cascades (`1ST x1 → NITRO x50`) · Tandem Reel Sync · Slipstream Expanding NOS Wilds · 3D Midnight Sky-Expressway (`APEX-ZERO` & `PHANTOM-GT`) · Roaring procedural turbo/BOV & 134/144 BPM Drift-Phonk audio |
 | `PLS-004` | **SOLARIS RELIC** | Coming Soon | Hub Spec Preview | 6×5 Astral Clockwork Temple Cluster showcase preview demonstrating multi-game catalog expansion |
+| `PLS-009` | **BANGKOK AFTERDARK** | Live | `/play/bangkok-afterdark` | 5×3 · 20 lines · Night Ride 5 free spins ×2 · PixiJS + Three.js · Thai game UI |
 
 ## Commercial Pitch & Demo Features
 
