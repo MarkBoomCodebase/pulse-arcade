@@ -35,6 +35,15 @@ export {
 } from './synthVoices';
 
 export {
+  LOBBY_BPM,
+  LobbyAudioEngine,
+  lobbyAudio,
+  type LobbyAudioState,
+  type LobbyStateListener,
+  type LobbyBeatListener,
+} from './LobbyAudioEngine';
+
+export {
   getSilentWavDataUri,
   isAudioContextRunning,
   needsAudioContextResume,

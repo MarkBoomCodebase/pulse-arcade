@@ -8,6 +8,7 @@ import {
   SANTA_COUNTDOWN_GAME,
   SANTA_COUNTDOWN_URL,
   UPCOMING_GAMES,
+  WEBGL_GAMES,
   getCatalogEntry,
 } from '../catalog';
 import { I18N, formatCredits, getDictionary } from '../i18n';
@@ -96,47 +97,69 @@ describe('LocalDemoWalletProvider', () => {
 });
 
 describe('GAME_CATALOG', () => {
-  it('lists 3 live playable games (Aetherland, Santa Countdown 2027, Neon Drift Turbo) and 1 coming soon module', () => {
-    expect(GAME_CATALOG).toHaveLength(4);
-    expect(GAME_CATALOG.map((g) => g.code)).toEqual(['PLS-001', 'PLS-002', 'PLS-003', 'PLS-004']);
+  it('lists 8 games (3 live playable + 5 coming soon) with categories and valid cover thumbnails', () => {
+    expect(GAME_CATALOG).toHaveLength(8);
+    expect(GAME_CATALOG.map((g) => g.code)).toEqual([
+      'PLS-001',
+      'PLS-002',
+      'PLS-003',
+      'PLS-004',
+      'PLS-005',
+      'PLS-006',
+      'PLS-007',
+      'PLS-008',
+    ]);
     expect(FLAGSHIP_GAME.id).toBe('aetherland');
     expect(FLAGSHIP_GAME.status).toBe('live');
+    expect(FLAGSHIP_GAME.category).toBe('festival');
 
     expect(SANTA_COUNTDOWN_GAME.id).toBe('santa-countdown');
     expect(SANTA_COUNTDOWN_GAME.code).toBe('PLS-002');
     expect(SANTA_COUNTDOWN_GAME.status).toBe('live');
+    expect(SANTA_COUNTDOWN_GAME.category).toBe('holiday');
     expect(SANTA_COUNTDOWN_GAME.externalUrl).toBe(SANTA_COUNTDOWN_URL);
 
     expect(NEON_DRIFT_GAME.id).toBe('neon-drift');
     expect(NEON_DRIFT_GAME.code).toBe('PLS-003');
     expect(NEON_DRIFT_GAME.status).toBe('live');
+    expect(NEON_DRIFT_GAME.category).toBe('racing');
     expect(NEON_DRIFT_GAME.routePath).toBe('/play/neon-drift');
 
     expect(LIVE_GAMES.map((g) => g.id)).toEqual(['aetherland', 'santa-countdown', 'neon-drift']);
-    expect(HUB_SHELF_GAMES.map((g) => g.id)).toEqual([
-      'santa-countdown',
-      'neon-drift',
-      'solaris-relic',
-    ]);
-    expect(UPCOMING_GAMES).toHaveLength(1);
+    expect(WEBGL_GAMES.map((g) => g.id)).toEqual(['aetherland', 'santa-countdown', 'neon-drift']);
+    expect(HUB_SHELF_GAMES).toHaveLength(7);
+    expect(UPCOMING_GAMES).toHaveLength(5);
     expect(UPCOMING_GAMES.every((g) => g.status === 'coming_soon')).toBe(true);
     expect(getCatalogEntry('aetherland')?.title).toBe('AETHERLAND: MAIN STAGE');
     expect(getCatalogEntry('santa-countdown')?.title).toBe('SANTA COUNTDOWN 2027');
     expect(getCatalogEntry('neon-drift')?.title).toBe('NEON DRIFT TURBO');
+    expect(getCatalogEntry('cyber-koi')?.title).toBe('CYBER KOI FORTUNE');
+    expect(getCatalogEntry('dragon-bass')?.title).toBe('DRAGON BASS TEMPLE');
+    expect(getCatalogEntry('cosmic-vault')?.title).toBe('COSMIC LASER VAULT');
+    expect(getCatalogEntry('phantom-heist')?.title).toBe('PHANTOM TOKYO HEIST');
     expect(GAME_CATALOG.map((g) => g.thumbnail)).toEqual([
       '/assets/thumbnails/aetherland.jpg',
       '/assets/thumbnails/santa-countdown.jpg',
       '/assets/thumbnails/neon-drift.jpg',
       '/assets/thumbnails/solaris-relic.jpg',
+      '/assets/thumbnails/cyber-koi.jpg',
+      '/assets/thumbnails/dragon-bass.jpg',
+      '/assets/thumbnails/cosmic-vault.jpg',
+      '/assets/thumbnails/phantom-heist.jpg',
     ]);
     expect(GAME_CATALOG.every((g) => /^\/assets\/thumbnails\/[a-z0-9-]+\.jpg$/.test(g.thumbnail))).toBe(
       true,
     );
+    expect(
+      GAME_CATALOG.every((g) =>
+        ['festival', 'racing', 'holiday', 'fantasy', 'cyber'].includes(g.category),
+      ),
+    ).toBe(true);
   });
 });
 
 describe('i18n', () => {
-  it('provides complete English and Thai dictionaries including Santa Countdown 2027 and Neon Drift Turbo strings', () => {
+  it('provides complete English and Thai dictionaries including 8-game lobby and Neon Drift strings', () => {
     const en = getDictionary('en');
     const th = getDictionary('th');
     expect(Object.keys(I18N.en)).toEqual(Object.keys(I18N.th));
@@ -146,7 +169,13 @@ describe('i18n', () => {
     expect(th.santa.openNewTab.length).toBeGreaterThan(0);
     expect(en.hub.playNow).toBe('PLAY NOW');
     expect(th.hub.playNow.length).toBeGreaterThan(0);
-    expect(en.hub.shelfCountLabel).toBe('03 LIVE / 01 UPCOMING');
+    expect(en.hub.shelfCountLabel).toBe('03 LIVE / 05 UPCOMING');
+    expect(en.hub.lobbyTitle).toBe('ARCADE GAME HALL');
+    expect(en.hub.filterAll).toBe('ALL GAMES');
+    expect(en.hub.lobbyBgmOn).toBe('LOBBY BGM');
+    expect(en.hub.tapForBgm).toBe('TAP FOR MUSIC');
+    expect(th.hub.lobbyTitle.length).toBeGreaterThan(0);
+    expect(th.hub.tapForBgm.length).toBeGreaterThan(0);
     expect(en.drift.title).toBe('NEON DRIFT TURBO');
     expect(en.drift.gearLabels).toEqual(['1ST', '2ND', '3RD', '4TH', '5TH', '6TH', 'NITRO']);
     expect(Object.keys(en.drift.paytable.symbols)).toEqual(Object.keys(th.drift.paytable.symbols));

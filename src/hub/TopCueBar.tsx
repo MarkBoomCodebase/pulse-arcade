@@ -1,9 +1,16 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Locale } from '../core/contracts';
 import { formatCredits, getDictionary } from '../core/i18n';
-import { edmAudio, type AudioEngineState } from '../games/aetherland/audio';
+import {
+  edmAudio,
+  lobbyAudio,
+  type AudioEngineState,
+  type LobbyAudioState,
+} from '../games/aetherland/audio';
+import { driftAudio } from '../games/neon-drift/audio';
 import {
   CloseIcon,
+  CodeIcon,
   GlobeIcon,
   HistoryIcon,
   MuteIcon,
@@ -18,7 +25,26 @@ export interface TopCueBarProps {
   onLocaleChange: (locale: Locale) => void;
   onTopUp: () => void;
   onOpenHistory: () => void;
+  onOpenOperatorSpecs: () => void;
   onBrandClick?: () => void;
+}
+
+function EqualizerBars({ pulsing }: { pulsing: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="14"
+      viewBox="0 0 16 14"
+      fill="currentColor"
+      aria-hidden="true"
+      className={`eq-bars${pulsing ? ' is-pulse' : ''}`}
+    >
+      <rect x="1" y={pulsing ? '3' : '6'} width="2.5" height={pulsing ? '11' : '8'} rx="1" />
+      <rect x="5" y={pulsing ? '1' : '4'} width="2.5" height={pulsing ? '13' : '10'} rx="1" />
+      <rect x="9" y={pulsing ? '4' : '2'} width="2.5" height={pulsing ? '10' : '12'} rx="1" />
+      <rect x="13" y={pulsing ? '2' : '7'} width="2.5" height={pulsing ? '12' : '7'} rx="1" />
+    </svg>
+  );
 }
 
 export function TopCueBar({
@@ -27,10 +53,12 @@ export function TopCueBar({
   onLocaleChange,
   onTopUp,
   onOpenHistory,
+  onOpenOperatorSpecs,
   onBrandClick,
 }: TopCueBarProps) {
   const dict = getDictionary(locale);
-  const [audioState, setAudioState] = useState<AudioEngineState>(() => edmAudio.getState());
+  const [lobbyState, setLobbyState] = useState<LobbyAudioState>(() => lobbyAudio.getState());
+  const [gameAudioState, setGameAudioState] = useState<AudioEngineState>(() => edmAudio.getState());
   const [beatPulse, setBeatPulse] = useState(false);
   const [audioOpen, setAudioOpen] = useState(false);
   const popoverWrapRef = useRef<HTMLDivElement | null>(null);
@@ -38,10 +66,11 @@ export function TopCueBar({
   const sfxSliderId = useId();
 
   useEffect(() => {
-    const unsubState = edmAudio.subscribeState(setAudioState);
+    const unsubLobby = lobbyAudio.subscribeState(setLobbyState);
+    const unsubGame = edmAudio.subscribeState(setGameAudioState);
     let pulseTimeout: number | undefined;
 
-    const unsubBeat = edmAudio.onBeat(() => {
+    const unsubBeat = lobbyAudio.onBeat(() => {
       setBeatPulse(true);
       if (pulseTimeout !== undefined) {
         window.clearTimeout(pulseTimeout);
@@ -50,7 +79,8 @@ export function TopCueBar({
     });
 
     return () => {
-      unsubState();
+      unsubLobby();
+      unsubGame();
       unsubBeat();
       if (pulseTimeout !== undefined) {
         window.clearTimeout(pulseTimeout);
@@ -76,42 +106,43 @@ export function TopCueBar({
     };
   }, [audioOpen]);
 
-  const handleToggleAudioPanel = () => {
-    void edmAudio.unlock();
-    edmAudio.playUiClick();
+  const isMusicActive = lobbyState.isPlaying && !lobbyState.isMuted && lobbyState.volume > 0;
+
+  const handleBgmButtonClick = async () => {
+    if (!lobbyState.isPlaying || !lobbyState.isUnlocked) {
+      await lobbyAudio.unlock();
+      lobbyAudio.setMuted(false);
+      lobbyAudio.startLobbyMusic();
+      lobbyAudio.playSelectClick();
+      return;
+    }
+    lobbyAudio.playSelectClick();
     setAudioOpen((prev) => !prev);
   };
 
-  const handleActivateMusic = async () => {
-    const ok = await edmAudio.unlock();
-    if (ok) {
-      if (audioState.isPlaying) {
-        edmAudio.stopMusic();
-      } else {
-        edmAudio.startMusic();
-      }
-    }
-  };
-
   const handleLocaleToggle = () => {
-    void edmAudio.unlock();
-    edmAudio.playUiClick();
+    void lobbyAudio.unlock();
+    lobbyAudio.playSelectClick();
     onLocaleChange(locale === 'en' ? 'th' : 'en');
   };
 
   const handleTopUpClick = () => {
-    void edmAudio.unlock();
-    edmAudio.playUiClick();
+    void lobbyAudio.unlock();
+    lobbyAudio.playSelectClick();
     onTopUp();
   };
 
   const handleHistoryClick = () => {
-    void edmAudio.unlock();
-    edmAudio.playUiClick();
+    void lobbyAudio.unlock();
+    lobbyAudio.playSelectClick();
     onOpenHistory();
   };
 
-  const isAudible = !audioState.isMuted && (audioState.bgmVolume > 0 || audioState.sfxVolume > 0);
+  const handleSpecsClick = () => {
+    void lobbyAudio.unlock();
+    lobbyAudio.playSelectClick();
+    onOpenOperatorSpecs();
+  };
 
   return (
     <header className="cue-bar">
@@ -122,42 +153,39 @@ export function TopCueBar({
           onClick={onBrandClick}
           aria-label={dict.brand.platform}
         >
-          <PulseWaveIcon size={20} strokeWidth={2.2} />
+          <PulseWaveIcon size={19} strokeWidth={2.2} />
           <span>{dict.brand.platform}</span>
         </button>
 
-        <div className="cue-bpm" aria-live="off">
-          <span className={`cue-bpm-dot${beatPulse ? ' is-pulse' : ''}`} aria-hidden="true" />
-          <span>
-            {audioState.bpm.toFixed(1)} {dict.cueBar.bpmLabel}
-          </span>
-        </div>
-      </div>
-
-      <div className="cue-telemetry" aria-hidden="true">
-        <span>
-          ENGINE <strong>THREE.JS + WEB AUDIO</strong>
-        </span>
-        <span>
-          RGS ADAPTER <strong>WHITE-LABEL READY</strong>
-        </span>
-      </div>
-
-      <div className="cue-actions">
         <div className="audio-popover-wrap" ref={popoverWrapRef}>
           <button
             type="button"
-            className={`btn-truss${audioOpen ? ' is-active' : ''}`}
-            onClick={handleToggleAudioPanel}
+            className={`cue-bgm-btn${
+              isMusicActive ? ' is-playing' : lobbyState.isMuted ? ' is-muted' : ' is-prompt'
+            }`}
+            data-action="toggle-lobby-bgm"
+            onClick={() => void handleBgmButtonClick()}
             aria-expanded={audioOpen}
-            aria-label={dict.audio.title}
+            aria-label={isMusicActive ? dict.hub.lobbyBgmOn : dict.hub.tapForBgm}
           >
-            {isAudible ? <VolumeIcon size={15} /> : <MuteIcon size={15} />}
-            <span className="cue-btn-text">{dict.cueBar.audio}</span>
+            {isMusicActive ? (
+              <EqualizerBars pulsing={beatPulse} />
+            ) : lobbyState.isMuted ? (
+              <MuteIcon size={14} />
+            ) : (
+              <VolumeIcon size={14} />
+            )}
+            <span className="cue-bgm-text">
+              {isMusicActive
+                ? `${lobbyState.bpm} BPM / ${dict.hub.lobbyBgmOn}`
+                : lobbyState.isMuted
+                  ? dict.audio.unmuteAll
+                  : dict.hub.tapForBgm}
+            </span>
           </button>
 
           {audioOpen && (
-            <div className="audio-popover" role="region" aria-label={dict.audio.title}>
+            <div className="audio-popover audio-popover--left" role="region" aria-label={dict.audio.title}>
               <div className="audio-popover-head">
                 <span>{dict.audio.title}</span>
                 <button
@@ -170,21 +198,10 @@ export function TopCueBar({
                 </button>
               </div>
 
-              <button
-                type="button"
-                className={`btn-truss${audioState.isPlaying ? ' is-active' : ''}`}
-                onClick={handleActivateMusic}
-              >
-                <PulseWaveIcon size={14} />
-                <span>
-                  {audioState.isPlaying ? dict.audio.beatClockLive : dict.audio.beatClockIdle}
-                </span>
-              </button>
-
               <div className="audio-slider-row">
                 <label className="audio-slider-label" htmlFor={bgmSliderId}>
-                  <span>{dict.audio.bgm}</span>
-                  <span className="tnum">{Math.round(audioState.bgmVolume * 100)}%</span>
+                  <span>{dict.hub.lobbyBgmOn}</span>
+                  <span className="tnum">{Math.round(lobbyState.volume * 100)}%</span>
                 </label>
                 <input
                   id={bgmSliderId}
@@ -192,11 +209,14 @@ export function TopCueBar({
                   min={0}
                   max={1}
                   step={0.05}
-                  value={audioState.bgmVolume}
+                  value={lobbyState.volume}
                   className="stage-slider"
                   onChange={(e) => {
-                    void edmAudio.unlock();
-                    edmAudio.setBgmVolume(Number(e.target.value));
+                    const v = Number(e.target.value);
+                    void lobbyAudio.unlock();
+                    lobbyAudio.setVolume(v);
+                    edmAudio.setBgmVolume(v);
+                    driftAudio.setBgmVolume(v);
                   }}
                 />
               </div>
@@ -204,7 +224,7 @@ export function TopCueBar({
               <div className="audio-slider-row">
                 <label className="audio-slider-label" htmlFor={sfxSliderId}>
                   <span>{dict.audio.sfx}</span>
-                  <span className="tnum">{Math.round(audioState.sfxVolume * 100)}%</span>
+                  <span className="tnum">{Math.round(gameAudioState.sfxVolume * 100)}%</span>
                 </label>
                 <input
                   id={sfxSliderId}
@@ -212,11 +232,12 @@ export function TopCueBar({
                   min={0}
                   max={1}
                   step={0.05}
-                  value={audioState.sfxVolume}
+                  value={gameAudioState.sfxVolume}
                   className="stage-slider"
                   onChange={(e) => {
-                    void edmAudio.unlock();
-                    edmAudio.setSfxVolume(Number(e.target.value));
+                    const v = Number(e.target.value);
+                    edmAudio.setSfxVolume(v);
+                    driftAudio.setSfxVolume(v);
                   }}
                 />
               </div>
@@ -224,14 +245,30 @@ export function TopCueBar({
               <button
                 type="button"
                 className="btn-truss"
-                onClick={() => edmAudio.setMuted(!audioState.isMuted)}
+                onClick={() => {
+                  const nextMuted = !lobbyState.isMuted;
+                  lobbyAudio.setMuted(nextMuted);
+                  edmAudio.setMuted(nextMuted);
+                  driftAudio.setMuted(nextMuted);
+                }}
               >
-                {audioState.isMuted ? <VolumeIcon size={14} /> : <MuteIcon size={14} />}
-                <span>{audioState.isMuted ? dict.audio.unmuteAll : dict.audio.muteAll}</span>
+                {lobbyState.isMuted ? <VolumeIcon size={14} /> : <MuteIcon size={14} />}
+                <span>{lobbyState.isMuted ? dict.audio.unmuteAll : dict.audio.muteAll}</span>
               </button>
             </div>
           )}
         </div>
+      </div>
+
+      <div className="cue-actions">
+        <button
+          type="button"
+          className="btn-truss cue-specs-desktop"
+          onClick={handleSpecsClick}
+        >
+          <CodeIcon size={14} />
+          <span>{dict.cueBar.operatorSpecs}</span>
+        </button>
 
         <button
           type="button"

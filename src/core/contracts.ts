@@ -60,10 +60,14 @@ export interface WalletProvider {
 
 export type GameCatalogStatus = 'live' | 'coming_soon';
 
+export type GameCategory = 'festival' | 'racing' | 'holiday' | 'fantasy' | 'cyber';
+
 export interface GameCatalogEntry {
   id: string;
   code: string;
   status: GameCatalogStatus;
+  category: GameCategory;
+  isWebgl3d?: boolean;
   title: string;
   subtitle: string;
   subtitleTh?: string;

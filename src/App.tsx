@@ -14,9 +14,14 @@ import {
   type AppRoute,
 } from './core/router';
 import { demoWallet } from './core/wallet';
-import { aetherlandModule } from './games/aetherland';
 import { ArcadeHub } from './hub/ArcadeHub';
 import { SpinHistoryDrawer } from './hub/SpinHistoryDrawer';
+
+const AetherlandGame = lazy(() =>
+  import('./games/aetherland/ui/AetherlandGame').then((m) => ({
+    default: m.AetherlandGame,
+  })),
+);
 
 const NeonDriftGame = lazy(() =>
   import('./games/neon-drift/ui/NeonDriftGame').then((m) => ({
@@ -126,17 +131,18 @@ export default function App() {
   }
 
   if (route.name === 'play') {
-    const GameComponent = aetherlandModule.Component;
     return (
       <>
-        <GameComponent
-          wallet={demoWallet}
-          locale={locale}
-          mode="standalone"
-          onExitToHub={() => navigateToHub()}
-          onLocaleChange={setLocale}
-          onOpenHistory={() => setStandaloneHistoryOpen(true)}
-        />
+        <Suspense fallback={<StageLoadingFallback />}>
+          <AetherlandGame
+            wallet={demoWallet}
+            locale={locale}
+            mode="standalone"
+            onExitToHub={() => navigateToHub()}
+            onLocaleChange={setLocale}
+            onOpenHistory={() => setStandaloneHistoryOpen(true)}
+          />
+        </Suspense>
         <SpinHistoryDrawer
           open={standaloneHistoryOpen}
           balance={walletSnap.balance}

@@ -6,6 +6,7 @@ import {
   needsAudioContextResume,
   primeIosAudioSession,
 } from '../iosUnlock';
+import { LOBBY_BPM, LobbyAudioEngine } from '../LobbyAudioEngine';
 
 describe('iOS Safari Web Audio unlock utilities', () => {
   it('generates a valid 0.05s silent 8-bit PCM RIFF/WAVE data URI', () => {
@@ -72,5 +73,45 @@ describe('iOS Safari Web Audio unlock utilities', () => {
 
   it('primes navigator.audioSession safely without throwing in Node/SSR', () => {
     expect(() => primeIosAudioSession()).not.toThrow();
+  });
+});
+
+describe('LobbyAudioEngine (124 BPM)', () => {
+  it('exposes 124 BPM default state, volume/mute controls, and safe start/stop lifecycle', () => {
+    const engine = new LobbyAudioEngine();
+    expect(LOBBY_BPM).toBe(124);
+
+    const states: Array<{ volume: number; isMuted: boolean; bpm: number }> = [];
+    const unsub = engine.subscribeState((s) =>
+      states.push({ volume: s.volume, isMuted: s.isMuted, bpm: s.bpm }),
+    );
+
+    expect(engine.getState()).toEqual({
+      isUnlocked: false,
+      isPlaying: false,
+      isMuted: false,
+      volume: 0.5,
+      bpm: 124,
+    });
+
+    engine.startLobbyMusic();
+    engine.setVolume(0.72);
+    expect(engine.getState().volume).toBeCloseTo(0.72, 4);
+    expect(engine.toggleMute()).toBe(true);
+    expect(engine.getState().isMuted).toBe(true);
+    expect(engine.toggleMute()).toBe(false);
+
+    const tick = engine.getCurrentBeatTick();
+    expect(tick.bpm).toBe(124);
+    expect(tick.intensity).toBeGreaterThanOrEqual(0);
+    expect(tick.intensity).toBeLessThanOrEqual(1);
+
+    engine.playSelectClick();
+    engine.stopLobbyMusic();
+    expect(engine.getState().isPlaying).toBe(false);
+
+    unsub();
+    engine.dispose();
+    expect(states.length).toBeGreaterThanOrEqual(4);
   });
 });

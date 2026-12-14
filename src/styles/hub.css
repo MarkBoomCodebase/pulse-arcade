@@ -1,4 +1,4 @@
-/* PULSE ARCADE — Arcade Hub, Top Cue Bar & Modals */
+/* PULSE ARCADE — Top Cue Bar, 8-Game Visual Lobby Table & Modals */
 .hub-shell {
   min-height: 100dvh;
   display: flex;
@@ -7,7 +7,7 @@
   position: relative;
 }
 
-/* 52px Top SMPTE / BPM Cue Bar */
+/* 52px Top SMPTE / Lobby BGM Cue Bar */
 .cue-bar {
   position: sticky;
   top: 0;
@@ -17,8 +17,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  background: rgba(7, 9, 17, 0.94);
+  gap: 14px;
+  background: rgba(7, 9, 17, 0.96);
   border-bottom: 1px solid var(--truss-hairline);
 }
 
@@ -27,62 +27,62 @@
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+  min-width: 0;
 }
 
 .cue-brand-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   color: var(--gold);
   white-space: nowrap;
 }
 
-.cue-bpm {
+/* Interactive Pulsing Lobby BGM Button */
+.cue-bgm-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 3px 9px;
-  border: 1px solid var(--truss-strong);
+  padding: 5px 10px;
   border-radius: var(--radius-xs);
+  border: 1px solid var(--truss-strong);
   background: var(--bg-bay);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.cue-bgm-btn.is-prompt {
+  border-color: var(--gold);
+  background: var(--gold-tint);
+  color: var(--gold);
+}
+
+.cue-bgm-btn.is-playing {
+  border-color: var(--cyan);
+  background: var(--cyan-tint);
   color: var(--cyan);
 }
 
-.cue-bpm-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--cyan);
-  transition: transform 90ms ease, background-color 90ms ease;
-}
-
-.cue-bpm-dot.is-pulse {
-  transform: scale(1.45);
-  background: var(--gold);
-}
-
-.cue-telemetry {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
+.cue-bgm-btn.is-muted {
+  border-color: var(--truss-hairline);
   color: var(--text-muted);
 }
 
-.cue-telemetry strong {
+.cue-bgm-btn:hover {
+  border-color: var(--gold);
   color: var(--text-primary);
-  font-weight: 600;
-  margin-left: 5px;
+}
+
+.eq-bars rect {
+  transition: y 110ms ease, height 110ms ease;
 }
 
 .cue-actions {
@@ -170,6 +170,11 @@
   gap: 14px;
 }
 
+.audio-popover--left {
+  right: auto;
+  left: 0;
+}
+
 .audio-popover-head {
   display: flex;
   align-items: center;
@@ -195,198 +200,136 @@
   color: var(--text-secondary);
 }
 
-/* Continuous Two-Bay Concert Elevation (3 named areas for mobile Hero -> Cabinet -> Modules order) */
-.stage-elevation {
+/* Full-Width Visual Arcade Game Hall */
+.lobby-main {
   flex: 1;
-  display: grid;
-  grid-template-columns: minmax(460px, 536px) 1fr;
-  grid-template-rows: auto 1fr;
-  grid-template-areas:
-    'arch hero'
-    'arch modules';
-  min-height: calc(100dvh - var(--cue-bar-h));
-  position: relative;
-}
-
-/* Left Bay — Sweeping Mainstage Truss Arch + Live 9:16 Cabinet Preview */
-.arch-bay {
-  grid-area: arch;
-  position: relative;
-  border-right: 1px solid var(--truss-hairline);
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background-color: var(--bg-ground);
-}
-
-.truss-arch-svg {
-  position: absolute;
-  inset: 8px 12px 0;
-  width: calc(100% - 24px);
-  height: calc(100% - 8px);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.hub-cabinet-wrap {
-  position: relative;
-  z-index: 3;
-  width: min(392px, 100%);
-  height: min(760px, calc(100dvh - var(--cue-bar-h) - 40px));
-  min-height: 620px;
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--radius-lg);
-  border: 2px solid #394C77;
-  overflow: hidden;
-  background: var(--bg-cabinet);
-}
-
-/* Right Top Bay — Monumental Headline, CTAs & 4 Tabular Telemetry Readouts */
-.hero-bay {
-  grid-area: hero;
-  padding: 20px 32px 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-  min-width: 0;
-}
-
-.hero-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.95rem, 2.75vw, 2.6rem);
-  font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
-  color: var(--text-primary);
-  margin-bottom: 8px;
-}
-
-.hero-title-accent {
-  display: block;
-  color: var(--gold);
-}
-
-.hero-desc {
-  font-size: 0.88rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-  max-width: 54ch;
-  text-wrap: pretty;
-  margin-bottom: 14px;
-}
-
-.cta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.cta-row .btn-gold {
-  padding: 12px 22px;
-  font-size: 0.86rem;
-}
-
-.cta-row .btn-cyan {
-  padding: 11px 18px;
-  font-size: 0.82rem;
-}
-
-/* 4-Column Tabular Telemetry Strip */
-.telemetry-strip {
   width: 100%;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 14px 24px 24px;
+  display: flex;
+  flex-direction: column;
   gap: 14px;
-  padding: 10px 0;
-  border-top: 1px solid var(--truss-hairline);
+}
+
+/* Ultra-Compact Lobby Header + Interactive Filter Strip */
+.lobby-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--truss-hairline);
 }
 
-.telemetry-cell {
+.lobby-title-group {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.telemetry-label {
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-}
-
-.telemetry-value {
+.lobby-title {
   font-family: var(--font-display);
-  font-size: clamp(1.05rem, 1.55vw, 1.35rem);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.25rem, 2.1vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
-.telemetry-unit {
+.lobby-count {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  color: var(--text-muted);
-  margin-left: 4px;
-}
-
-.telemetry-value--cyan {
   color: var(--cyan);
-}
-
-.telemetry-value--gold {
-  color: var(--gold);
-}
-
-/* Right Bottom Bay — 2x2 Visual Cover Thumbnail Game Selector */
-.module-bay {
-  grid-area: modules;
-  padding: 10px 32px 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  min-width: 0;
-}
-
-.module-bay-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 2px;
-  margin-bottom: 10px;
-}
-
-.module-bay-head h2 {
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-
-.module-bay-meta {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.module-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+.lobby-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.module-card {
+.lobby-bgm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--gold);
+  background: var(--gold-tint);
+  color: var(--gold);
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.lobby-bgm-pill:hover {
+  background: var(--gold);
+  color: var(--text-on-gold);
+}
+
+.lobby-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--truss-hairline);
+  background: var(--bg-bay);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--cyan);
+  color: var(--text-primary);
+}
+
+.filter-pill.is-active {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--text-on-gold);
+  font-weight: 700;
+}
+
+.filter-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.filter-pill--specs-mobile {
+  display: none;
+}
+
+/* 4x2 Desktop / 3-Col Tablet / 2x4 Mobile Visual Game Table */
+.lobby-game-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.game-tile {
   text-align: left;
   padding: 0;
   border-radius: var(--radius-md);
@@ -396,36 +339,35 @@
   flex-direction: column;
   overflow: hidden;
   min-width: 0;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms var(--ease-snap);
+  transition: border-color 170ms ease, background-color 170ms ease, transform 180ms var(--ease-snap);
 }
 
-.module-card:hover {
-  border-color: var(--module-accent, var(--cyan));
+.game-tile:hover {
+  border-color: var(--tile-accent, var(--cyan));
   background: var(--bg-surface);
   transform: translateY(-2px);
 }
 
-.module-card--live {
+.game-tile--live {
   border-color: var(--truss-strong);
   background: #0F182D;
 }
 
-.module-card--live:hover {
+.game-tile--live:hover {
   border-color: var(--gold);
   background: #14223D;
 }
 
-.module-thumb-wrap {
+.game-tile-thumb {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 146px;
   overflow: hidden;
   background: var(--bg-ground);
   border-bottom: 1px solid var(--truss-subtle);
 }
 
-.module-thumb-img {
+.game-tile-img {
   display: block;
   width: 100%;
   height: 100%;
@@ -434,7 +376,7 @@
   transition: transform 320ms var(--ease-expo);
 }
 
-.module-card:hover .module-thumb-img {
+.game-tile:hover .game-tile-img {
   transform: scale(1.045);
 }
 
@@ -475,15 +417,17 @@
   color: var(--text-secondary);
 }
 
-.module-card-info {
-  padding: 9px 12px 10px;
+.game-tile-body {
+  padding: 10px 12px 11px;
   display: flex;
   flex-direction: column;
   gap: 5px;
   min-width: 0;
+  flex: 1;
 }
 
-.module-card h3 {
+.game-tile-title {
+  font-family: var(--font-display);
   font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.24;
@@ -493,15 +437,13 @@
   text-overflow: ellipsis;
 }
 
-.module-card-foot {
+.game-tile-meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  white-space: nowrap;
+  min-width: 0;
 }
 
-.module-rtp {
+.game-tile-spec {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 600;
@@ -512,25 +454,50 @@
   text-overflow: ellipsis;
 }
 
-.module-rtp--live {
+.game-tile-spec.is-live {
   color: var(--cyan);
-  font-weight: 700;
 }
 
-.module-status {
+.game-tile-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--truss-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.game-tile-extra {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-action {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-family: var(--font-body);
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--text-secondary);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.module-status--live {
-  color: var(--gold);
+.tile-action--live {
+  padding: 3px 9px;
+  border-radius: var(--radius-xs);
+  background: var(--gold);
+  color: var(--text-on-gold);
+}
+
+.tile-action--soon {
+  color: var(--text-secondary);
 }
 
 /* Cover Banner in GamePreviewModal */
@@ -726,120 +693,123 @@
   border-radius: var(--radius-sm);
 }
 
-/* Responsive Breakpoints */
-@media (max-width: 1340px) {
-  .cue-telemetry {
+/* Tablet Breakpoint (3 columns) */
+@media (max-width: 1099px) {
+  .lobby-game-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cue-specs-desktop {
     display: none;
   }
 
-  .stage-elevation {
-    grid-template-columns: minmax(410px, 460px) 1fr;
-  }
-
-  .hero-bay {
-    padding: 24px 24px 12px;
-  }
-
-  .module-bay {
-    padding: 12px 24px 24px;
+  .filter-pill--specs-mobile {
+    display: inline-flex;
   }
 }
 
-@media (max-width: 1023px) {
+/* Mobile Portrait Breakpoint (2-column packed game table right on first iPhone screen) */
+@media (max-width: 679px) {
   .cue-bar {
-    padding: 0 12px;
-    gap: 8px;
-  }
-
-  .cue-brand-btn {
-    font-size: 0.8rem;
+    padding: 0 10px;
     gap: 6px;
   }
 
-  .cue-wallet-label {
+  .cue-brand {
+    gap: 6px;
+  }
+
+  .cue-brand-btn {
+    font-size: 0.74rem;
+    gap: 5px;
+    letter-spacing: 0.03em;
+  }
+
+  .cue-bgm-btn {
+    padding: 5px 7px;
+  }
+
+  .cue-bgm-text {
     display: none;
   }
 
-  /* Mobile order: (1) Hero + CTAs + Telemetry -> (2) Live 3D Cabinet -> (3) Upcoming Modules */
-  .stage-elevation {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-    grid-template-areas:
-      'hero'
-      'arch'
-      'modules';
-    min-height: auto;
+  .cue-wallet-label,
+  .cue-btn-text,
+  .cue-locale-full,
+  .cue-locale-globe {
+    display: none;
   }
 
-  .hero-bay {
-    padding: 10px 14px 8px;
-    justify-content: flex-start;
+  .cue-locale-short {
+    display: inline;
   }
 
-  .hero-title {
-    font-size: 1.64rem;
-    margin-bottom: 6px;
+  .cue-actions {
+    gap: 5px;
   }
 
-  .hero-desc {
-    font-size: 0.82rem;
-    line-height: 1.42;
-    margin-bottom: 10px;
+  .cue-actions .btn-truss {
+    padding: 6px 8px;
+    font-size: 0.72rem;
   }
 
-  .cta-row {
+  .cue-wallet {
+    padding: 3px 5px 3px 7px;
+    gap: 5px;
+    font-size: 0.72rem;
+  }
+
+  .cue-topup-btn {
+    padding: 4px 5px;
+  }
+
+  .lobby-main {
+    padding: 10px 10px 18px;
+    gap: 10px;
+  }
+
+  .lobby-header {
+    padding-bottom: 8px;
+    gap: 8px;
+  }
+
+  .lobby-title {
+    font-size: 1.06rem;
+  }
+
+  .lobby-count {
+    font-size: 0.72rem;
+  }
+
+  .lobby-controls {
     width: 100%;
-    margin-bottom: 10px;
-    gap: 8px;
+    gap: 6px;
   }
 
-  .cta-row .btn-gold,
-  .cta-row .btn-cyan {
-    flex: 1 1 auto;
-    padding: 10px 12px;
-    font-size: 0.78rem;
+  .lobby-bgm-pill {
+    width: 100%;
+    justify-content: center;
+    padding: 5px 10px;
+    font-size: 0.72rem;
   }
 
-  .telemetry-strip {
-    grid-template-columns: repeat(2, 1fr);
-    padding: 8px 0;
-    gap: 6px 12px;
+  .lobby-filters {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    gap: 5px;
   }
 
-  .arch-bay {
-    border-right: none;
-    border-top: 1px solid var(--truss-hairline);
-    border-bottom: 1px solid var(--truss-hairline);
-    padding: 10px 14px;
+  .filter-pill {
+    padding: 5px 9px;
+    font-size: 0.72rem;
+    flex-shrink: 0;
   }
 
-  .hub-cabinet-wrap {
-    width: min(362px, 100%);
-    height: 632px;
-    min-height: 622px;
-  }
-
-  .hub-cabinet-wrap .cabinet-arena {
-    height: 154px;
-    min-height: 150px;
-  }
-
-  .module-bay {
-    padding: 12px 14px 16px;
-  }
-
-  .module-bay-head {
-    margin-top: 0;
-    margin-bottom: 8px;
-  }
-
-  .module-grid {
+  .lobby-game-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .module-thumb-wrap {
-    max-height: 112px;
+    gap: 9px;
   }
 
   .thumb-chip {
@@ -856,79 +826,28 @@
     right: 6px;
   }
 
-  .module-card-info {
-    padding: 7px 9px 8px;
+  .game-tile-body {
+    padding: 7px 8px 8px;
     gap: 4px;
   }
 
-  .module-card h3 {
-    font-size: 0.76rem;
-  }
-
-  .module-card-foot {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 3px;
-  }
-
-  .module-spec-extra,
-  .thumb-soon-full {
-    display: none;
-  }
-}
-
-.thumb-soon-short {
-  display: none;
-}
-
-@media (max-width: 1023px) {
-  .thumb-soon-short {
-    display: inline;
-  }
-}
-
-@media (max-width: 560px) {
-  .cue-bar {
-    padding: 0 10px;
-    gap: 6px;
-  }
-
-  .cue-bpm {
-    display: none;
-  }
-
-  .cue-brand-btn {
+  .game-tile-title {
     font-size: 0.74rem;
-    gap: 5px;
-    letter-spacing: 0.03em;
   }
 
-  .cue-actions {
-    gap: 5px;
-  }
-
-  .cue-actions .btn-truss {
-    padding: 6px 8px;
-    font-size: 0.72rem;
-  }
-
-  .cue-btn-text,
-  .cue-locale-full,
-  .cue-locale-globe {
+  .tile-spec-prefix,
+  .game-tile-extra {
     display: none;
   }
 
-  .cue-locale-short {
-    display: inline;
+  .game-tile-foot {
+    padding-top: 6px;
+    justify-content: flex-start;
   }
 
-  .cue-wallet {
-    padding: 3px 5px 3px 7px;
-    gap: 5px;
-    font-size: 0.72rem;
-  }
-
-  .cue-topup-btn {
-    padding: 4px 5px;
+  .tile-action--live {
+    width: 100%;
+    justify-content: center;
+    padding: 4px 8px;
   }
 }

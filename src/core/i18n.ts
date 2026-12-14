@@ -43,8 +43,19 @@ const en = {
     catalogSectionTitle: 'PLATFORM GAME MODULES',
     catalogSectionSub:
       'Shared GameModule architecture hosting live playable modules and upcoming white-label releases.',
-    shelfCountLabel: '03 LIVE / 01 UPCOMING',
+    shelfCountLabel: '03 LIVE / 05 UPCOMING',
+    lobbyTitle: 'ARCADE GAME HALL',
+    filterAll: 'ALL GAMES',
+    filterLive: 'PLAYABLE NOW',
+    filterWebgl: 'WEBGL 3D',
+    filterSoon: 'COMING SOON',
+    lobbyBgmOn: 'LOBBY BGM',
+    tapForBgm: 'TAP FOR MUSIC',
+    tapAnywhereBgm: 'Tap anywhere for 124 BPM Lobby BGM',
     statusLive: 'PLAYABLE NOW',
+    statusLiveShort: 'LIVE',
+    statusSoonShort: 'SOON',
+    previewAction: 'PREVIEW',
     liveModuleBadge: 'LIVE MODULE',
     playNow: 'PLAY NOW',
     statusComingSoon: 'COMING SOON',
@@ -409,7 +420,18 @@ export type TranslationDictionary = {
     catalogSectionTitle: string;
     catalogSectionSub: string;
     shelfCountLabel: string;
+    lobbyTitle: string;
+    filterAll: string;
+    filterLive: string;
+    filterWebgl: string;
+    filterSoon: string;
+    lobbyBgmOn: string;
+    tapForBgm: string;
+    tapAnywhereBgm: string;
     statusLive: string;
+    statusLiveShort: string;
+    statusSoonShort: string;
+    previewAction: string;
     liveModuleBadge: string;
     playNow: string;
     statusComingSoon: string;
@@ -689,8 +711,19 @@ const th: TranslationDictionary = {
     catalogSectionTitle: 'คลังเกมบนแพลตฟอร์ม',
     catalogSectionSub:
       'โครงสร้าง GameModule มาตรฐานเดียว รองรับเกมที่เปิดเล่นจริงและเกมโมดูลใหม่บนแพลตฟอร์ม',
-    shelfCountLabel: 'พร้อมเล่น 3 / เร็วๆ นี้ 1',
+    shelfCountLabel: 'พร้อมเล่น 3 / เร็วๆ นี้ 5',
+    lobbyTitle: 'เลือกเกมบนแพลตฟอร์ม',
+    filterAll: 'ทุกเกม',
+    filterLive: 'เล่นได้ทันที',
+    filterWebgl: 'WEBGL 3D',
+    filterSoon: 'เร็วๆ นี้',
+    lobbyBgmOn: 'เพลงล็อบบี้',
+    tapForBgm: 'แตะเปิดเพลง',
+    tapAnywhereBgm: 'แตะที่ใดก็ได้เพื่อเปิดเพลงล็อบบี้ 124 BPM',
     statusLive: 'เปิดให้เล่นแล้ว',
+    statusLiveShort: 'พร้อมเล่น',
+    statusSoonShort: 'เร็วๆ นี้',
+    previewAction: 'พรีวิว',
     liveModuleBadge: 'พร้อมเล่น',
     playNow: 'เล่นเลย',
     statusComingSoon: 'เร็วๆ นี้',
