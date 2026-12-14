@@ -1,0 +1,1075 @@
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { GameModuleProps } from '../../../core/contracts';
+import { formatCredits, getDictionary } from '../../../core/i18n';
+import { InsufficientFundsError } from '../../../core/wallet';
+import { useModalDialog } from '../../../hub/useModalDialog';
+import {
+  BET_LEVELS,
+  DEFAULT_BET,
+  DemoOutcomeProvider,
+  getVipStagePassCost,
+  VIP_STAGE_PASS_MULTIPLIER,
+} from '../../aetherland/math';
+import type {
+  GridMatrix,
+  OutcomeProvider,
+  SalesTriggerType,
+} from '../../aetherland/types';
+import { DropMultiplierLadder } from '../../aetherland/ui/HypeMeterBar';
+import {
+  ArrowLeftIcon,
+  CloseIcon,
+  FireworksCanvas,
+  FlameIcon,
+  GlobeIcon,
+  HistoryIcon,
+  MuteIcon,
+  PlusIcon,
+  SlidersIcon,
+  VolumeIcon,
+  triggerHaptic,
+  type FireworksCanvasHandle,
+} from '../../aetherland/vfx';
+import { dragonAudio, type DragonAudioState } from '../audio';
+import { DragonArenaController, DragonReelsController } from '../pixi';
+import { DragonControlDeck } from './DragonControlDeck';
+import { DragonDirectorPanel } from './DragonDirectorPanel';
+import { DragonPaytableModal } from './DragonPaytableModal';
+import { DragonWinOverlay, type MajorDragonWinTier } from './DragonWinOverlay';
+
+const INITIAL_DRAGON_GRID: GridMatrix = [
+  ['OWL', 'CROWN', 'A'],
+  ['PRISM', 'WILD', 'SYNTH'],
+  ['SCATTER', 'CROWN', 'K'],
+  ['SYNTH', 'OWL', 'Q'],
+  ['A', 'PRISM', 'J'],
+];
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+export interface DragonBassGameProps extends GameModuleProps {
+  outcomeProvider?: OutcomeProvider;
+}
+
+export function DragonBassGame({
+  wallet,
+  locale,
+  onExitToHub,
+  onLocaleChange,
+  onOpenHistory,
+  outcomeProvider: injectedProvider,
+}: DragonBassGameProps) {
+  const dict = getDictionary(locale);
+  const provider = useMemo(
+    () => injectedProvider ?? new DemoOutcomeProvider({ simulatedLatencyMs: 0 }),
+    [injectedProvider],
+  );
+
+  const [balance, setBalance] = useState<number>(() => wallet.getSnapshot?.().balance ?? 10000);
+  const [betIndex, setBetIndex] = useState<number>(() =>
+    Math.max(0, BET_LEVELS.indexOf(DEFAULT_BET)),
+  );
+  const bet = BET_LEVELS[betIndex] ?? DEFAULT_BET;
+
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [winDisplay, setWinDisplay] = useState(0);
+  const [dropMultiplier, setDropMultiplier] = useState(1);
+  const [multPopKey, setMultPopKey] = useState(0);
+  const [rage, setRage] = useState(25);
+  const [breathActive, setBreathActive] = useState(false);
+  const [breathFlashKey, setBreathFlashKey] = useState(0);
+  const [stepToast, setStepToast] = useState<{
+    text: string;
+    variant: 'win' | 'encore' | 'freespins';
+  } | null>(null);
+
+  const [freeSpinsRemaining, setFreeSpinsRemaining] = useState(0);
+  const [freeSpinsBonusWin, setFreeSpinsBonusWin] = useState(0);
+  const isFreeSpins = freeSpinsRemaining > 0;
+
+  const [turbo, setTurbo] = useState(false);
+  const [autoRemaining, setAutoRemaining] = useState(0);
+  const [shakeClass, setShakeClass] = useState<
+    '' | 'cabinet-shake-sm' | 'cabinet-shake-md' | 'cabinet-shake-lg'
+  >('');
+
+  const [celebration, setCelebration] = useState<{
+    tier: MajorDragonWinTier;
+    amount: number;
+    maxMultiplier: number;
+  } | null>(null);
+
+  const [paytableOpen, setPaytableOpen] = useState(false);
+  const [directorOpen, setDirectorOpen] = useState(false);
+  const [passDialogOpen, setPassDialogOpen] = useState(false);
+  const [queuedTrigger, setQueuedTrigger] = useState<SalesTriggerType | null>(null);
+  const [alertMessage, setAlertMessage] = useState<string | null>(null);
+  const [audioState, setAudioState] = useState<DragonAudioState>(() => dragonAudio.getState());
+
+  const arenaContainerRef = useRef<HTMLDivElement | null>(null);
+  const reelsContainerRef = useRef<HTMLDivElement | null>(null);
+  const arenaCtrlRef = useRef<DragonArenaController | null>(null);
+  const reelsCtrlRef = useRef<DragonReelsController | null>(null);
+  const backdropFwRef = useRef<FireworksCanvasHandle | null>(null);
+
+  const mountedRef = useRef(true);
+  const spinningRef = useRef(false);
+  const fastStopRef = useRef(false);
+  const turboRef = useRef(turbo);
+  turboRef.current = turbo;
+  const celebrationResolveRef = useRef<(() => void) | null>(null);
+  const shakeTimerRef = useRef<number | null>(null);
+  const showResetTimerRef = useRef<number | null>(null);
+
+  const passTitleId = useId();
+  const passDialogRef = useModalDialog(passDialogOpen, () => setPassDialogOpen(false));
+
+  // Sync Virtual Wallet
+  useEffect(() => {
+    let active = true;
+    void wallet.getBalance().then((b) => {
+      if (active) setBalance(b);
+    });
+    const unsub = wallet.subscribe((snap) => {
+      if (active) setBalance(snap.balance);
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [wallet]);
+
+  // Sync Dragon Audio state
+  useEffect(() => dragonAudio.subscribeState(setAudioState), []);
+
+  // Mount PixiJS v8 Dragon Arena & 5x3 GPU Reel Board
+  useEffect(() => {
+    mountedRef.current = true;
+    let arenaCtrl: DragonArenaController | null = null;
+    let reelsCtrl: DragonReelsController | null = null;
+
+    if (arenaContainerRef.current) {
+      arenaCtrl = new DragonArenaController(arenaContainerRef.current, {
+        initialMode: 'twilight',
+        initialMood: 'idle',
+        maxPixelRatio: 2,
+      });
+      arenaCtrlRef.current = arenaCtrl;
+    }
+
+    if (reelsContainerRef.current) {
+      reelsCtrl = new DragonReelsController(reelsContainerRef.current, {
+        initialGrid: INITIAL_DRAGON_GRID,
+        initialFreeSpins: false,
+        maxPixelRatio: 2,
+      });
+      reelsCtrlRef.current = reelsCtrl;
+    }
+
+    const unsubBeat = dragonAudio.onBeat((tick) => {
+      arenaCtrl?.onBeat(tick);
+    });
+
+    return () => {
+      mountedRef.current = false;
+      unsubBeat();
+      dragonAudio.stopAnticipationRiser();
+      dragonAudio.stopMusic();
+      dragonAudio.setFreeSpinsMode(false);
+      arenaCtrl?.dispose();
+      reelsCtrl?.dispose();
+      arenaCtrlRef.current = null;
+      reelsCtrlRef.current = null;
+      if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
+      if (showResetTimerRef.current !== null) window.clearTimeout(showResetTimerRef.current);
+    };
+  }, []);
+
+  const triggerCabinetShake = useCallback((size: 'sm' | 'md' | 'lg') => {
+    setShakeClass('');
+    window.requestAnimationFrame(() => {
+      if (!mountedRef.current) return;
+      setShakeClass(`cabinet-shake-${size}`);
+      if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
+      shakeTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setShakeClass('');
+      }, 540);
+    });
+  }, []);
+
+  const executeSpin = useCallback(
+    async (options?: { buyFeature?: boolean }) => {
+      if (spinningRef.current || !mountedRef.current) return;
+      const buyFeature = Boolean(options?.buyFeature);
+      const activeFreeSpin = !buyFeature && freeSpinsRemaining > 0;
+      const wagerCost = activeFreeSpin
+        ? 0
+        : buyFeature
+          ? getVipStagePassCost(bet)
+          : bet;
+
+      void dragonAudio.unlock().then((ok) => {
+        if (ok && !dragonAudio.getState().isPlaying) {
+          dragonAudio.startMusic();
+        }
+      });
+
+      setAlertMessage(null);
+
+      if (wagerCost > 0) {
+        try {
+          await wallet.debit(wagerCost, {
+            gameId: 'dragon-bass',
+            bet: wagerCost,
+            reason: buyFeature ? 'dragon-pass' : 'spin',
+          });
+        } catch (err) {
+          setAutoRemaining(0);
+          if (err instanceof InsufficientFundsError) {
+            setAlertMessage(dict.cabinet.insufficientFunds);
+          } else {
+            setAlertMessage(dict.cabinet.insufficientFunds);
+          }
+          return;
+        }
+      }
+
+      spinningRef.current = true;
+      fastStopRef.current = false;
+      setIsSpinning(true);
+      setWinDisplay(0);
+      setBreathActive(false);
+      setStepToast(null);
+      setDropMultiplier(activeFreeSpin ? 2 : 1);
+
+      const forceTrigger = !buyFeature ? queuedTrigger ?? undefined : undefined;
+      if (forceTrigger) {
+        setQueuedTrigger(null);
+      }
+
+      const nextFsCount = activeFreeSpin ? Math.max(0, freeSpinsRemaining - 1) : freeSpinsRemaining;
+      if (activeFreeSpin) {
+        setFreeSpinsRemaining(nextFsCount);
+      }
+
+      dragonAudio.playTaikoSpinStart();
+      triggerHaptic('tap');
+      arenaCtrlRef.current?.setMood('anticipation');
+      reelsCtrlRef.current?.clearOverlays();
+      reelsCtrlRef.current?.startSpinAll();
+
+      let outcome;
+      try {
+        outcome = await provider.resolveSpin({
+          bet,
+          isFreeSpin: activeFreeSpin,
+          currentHype: rage,
+          buyFeature,
+          forceTrigger,
+        });
+      } catch {
+        spinningRef.current = false;
+        setIsSpinning(false);
+        return;
+      }
+
+      if (!mountedRef.current) return;
+
+      const baseSpinWait = turboRef.current ? 150 : 280;
+      await sleep(fastStopRef.current ? 70 : baseSpinWait);
+      if (!mountedRef.current) return;
+
+      let landedScatters = 0;
+      let riserStarted = false;
+
+      for (let col = 0; col < 5; col++) {
+        if (!mountedRef.current) return;
+
+        const isTeasing = landedScatters >= 2 && col >= 2 && !fastStopRef.current;
+        if (isTeasing) {
+          const remaining: number[] = [];
+          for (let c = col; c < 5; c++) remaining.push(c);
+          reelsCtrlRef.current?.setAnticipationCols(remaining);
+          if (!riserStarted) {
+            riserStarted = true;
+            dragonAudio.playAnticipationRiser(turboRef.current ? 0.9 : 1.7);
+          }
+          await sleep(turboRef.current ? 240 : 480);
+        } else if (col > 0) {
+          await sleep(fastStopRef.current ? 34 : turboRef.current ? 72 : 130);
+        }
+
+        if (!mountedRef.current) return;
+
+        const colSymbols = outcome.initialGrid[col];
+        const colHasScatter = colSymbols.includes('SCATTER');
+        if (colHasScatter) landedScatters += 1;
+
+        reelsCtrlRef.current?.landColumn(col, colSymbols, colHasScatter);
+        dragonAudio.playReelStop(col, colHasScatter);
+        triggerHaptic('reelStop');
+      }
+
+      reelsCtrlRef.current?.setAnticipationCols([]);
+      if (riserStarted) {
+        dragonAudio.stopAnticipationRiser();
+      }
+      await sleep(turboRef.current ? 110 : 180);
+      if (!mountedRef.current) return;
+
+      // GPU Cascades & Dragon Breath Wilds Choreography
+      let runningWin = 0;
+      let runningRage = outcome.hypeBefore;
+
+      for (let idx = 0; idx < outcome.cascades.length; idx++) {
+        if (!mountedRef.current) return;
+        const step = outcome.cascades[idx];
+
+        // Dragon Breath Wilds Transformation
+        if (step.encoreWildPositions && step.encoreWildPositions.length > 0) {
+          setBreathActive(true);
+          setBreathFlashKey((k) => k + 1);
+          setRage(100);
+          setStepToast({ text: dict.dragon.dragonBreathReady, variant: 'encore' });
+
+          dragonAudio.playDragonRoar();
+          dragonAudio.playShockwaveBoom();
+          triggerHaptic('big');
+          triggerCabinetShake('md');
+
+          arenaCtrlRef.current?.setRageLevel(1);
+          arenaCtrlRef.current?.triggerDragonBreath(1.0);
+          arenaCtrlRef.current?.triggerShockwave(0.95);
+          arenaCtrlRef.current?.triggerShake(0.7);
+          reelsCtrlRef.current?.triggerDragonBreathWilds(
+            step.encoreWildPositions,
+            step.gridAfter,
+          );
+          reelsCtrlRef.current?.triggerShockwave(0.5, 0.45, 0.85);
+          backdropFwRef.current?.launchSalvo('combo');
+
+          await sleep(turboRef.current ? 460 : 820);
+          if (!mountedRef.current) return;
+
+          runningRage = 0;
+          setRage(0);
+          arenaCtrlRef.current?.setRageLevel(0);
+          setBreathActive(false);
+          setStepToast(null);
+          continue;
+        }
+
+        // Standard GPU Lightning Cascade Win Step
+        if (step.wins.length > 0) {
+          setDropMultiplier(step.multiplier);
+          setMultPopKey((k) => k + 1);
+
+          runningWin = Math.round((runningWin + step.stepWin) * 100) / 100;
+          setWinDisplay(runningWin);
+          setStepToast({
+            text: `+${formatCredits(step.stepWin, locale)} (x${step.multiplier})`,
+            variant: 'win',
+          });
+
+          dragonAudio.playCascadeWin(step.stepIndex);
+          triggerHaptic('combo');
+          triggerCabinetShake(step.stepIndex >= 2 ? 'md' : 'sm');
+
+          runningRage = Math.min(100, runningRage + 25);
+          setRage(runningRage);
+
+          reelsCtrlRef.current?.showWins(step.wins, step.multiplier, step.stepWin);
+          arenaCtrlRef.current?.setMood('combo');
+          arenaCtrlRef.current?.setRageLevel(runningRage / 100);
+          arenaCtrlRef.current?.triggerShake(Math.min(0.65, 0.25 + step.stepIndex * 0.12));
+
+          if (step.stepIndex >= 1) {
+            arenaCtrlRef.current?.triggerDragonBreath(0.72);
+            arenaCtrlRef.current?.triggerShockwave(0.65);
+            dragonAudio.playShockwaveBoom();
+          }
+          backdropFwRef.current?.launchSalvo('combo');
+
+          await sleep(turboRef.current ? 480 : 880);
+          if (!mountedRef.current) return;
+
+          reelsCtrlRef.current?.shatterAndCascade(step.clearedPositions, step.gridAfter);
+          await sleep(turboRef.current ? 340 : 540);
+          if (!mountedRef.current) return;
+        }
+      }
+
+      if (!mountedRef.current) return;
+
+      reelsCtrlRef.current?.setGridImmediate(outcome.finalGrid);
+      reelsCtrlRef.current?.clearOverlays();
+      setRage(outcome.hypeAfter);
+      setStepToast(null);
+      arenaCtrlRef.current?.setRageLevel(outcome.hypeAfter / 100);
+
+      // Settle Virtual Wallet
+      if (outcome.totalWin > 0) {
+        setWinDisplay(outcome.totalWin);
+        await wallet.credit(outcome.totalWin, {
+          gameId: 'dragon-bass',
+          roundId: outcome.roundId,
+          totalWin: outcome.totalWin,
+          maxMultiplier: outcome.maxMultiplier,
+          winTier: outcome.winTier,
+          triggeredFreeSpins: outcome.freeSpinsAwarded > 0,
+        });
+        if (activeFreeSpin) {
+          setFreeSpinsBonusWin((prev) => Math.round((prev + outcome.totalWin) * 100) / 100);
+        }
+      }
+
+      if (wallet.recordSpin) {
+        await wallet.recordSpin({
+          id: outcome.roundId,
+          gameId: 'dragon-bass',
+          timestamp: Date.now(),
+          bet: wagerCost,
+          totalWin: outcome.totalWin,
+          maxMultiplier: outcome.maxMultiplier,
+          winTier: outcome.winTier,
+          triggeredFreeSpins: outcome.freeSpinsAwarded > 0,
+        });
+      }
+
+      if (!mountedRef.current) return;
+
+      // 4-Tier Win Celebration (IMPERIAL WIN / CELESTIAL MEGA / DRAGON OVERDRIVE)
+      if (
+        outcome.winTier === 'BIG' ||
+        outcome.winTier === 'MEGA' ||
+        outcome.winTier === 'EUPHORIA'
+      ) {
+        const tier = outcome.winTier;
+        dragonAudio.playWinTierFanfare(tier);
+        dragonAudio.playDragonRoar();
+        dragonAudio.playShockwaveBoom();
+        triggerHaptic(tier === 'EUPHORIA' ? 'euphoria' : tier === 'MEGA' ? 'mega' : 'big');
+        triggerCabinetShake('lg');
+        arenaCtrlRef.current?.triggerWinCelebration(tier);
+        reelsCtrlRef.current?.triggerShockwave(0.5, 0.5, 1.0);
+        backdropFwRef.current?.launchSalvo(
+          tier === 'EUPHORIA' ? 'euphoria' : tier === 'MEGA' ? 'mega' : 'big',
+        );
+
+        await new Promise<void>((resolve) => {
+          celebrationResolveRef.current = resolve;
+          setCelebration({
+            tier,
+            amount: outcome.totalWin,
+            maxMultiplier: outcome.maxMultiplier,
+          });
+        });
+        if (!mountedRef.current) return;
+      }
+
+      // Dragon Temple Free Spins Trigger / Retrigger
+      const updatedFsRemaining = nextFsCount + outcome.freeSpinsAwarded;
+      if (outcome.freeSpinsAwarded > 0) {
+        dragonAudio.playDragonRoar();
+        dragonAudio.playShockwaveBoom();
+        dragonAudio.setFreeSpinsMode(true);
+        triggerHaptic('mega');
+        triggerCabinetShake('lg');
+
+        arenaCtrlRef.current?.setStageMode('midnight');
+        arenaCtrlRef.current?.setMood('freeSpins');
+        arenaCtrlRef.current?.triggerDragonBreath(1.0);
+        arenaCtrlRef.current?.triggerShockwave(1.0);
+        reelsCtrlRef.current?.setFreeSpinsMode(true);
+        backdropFwRef.current?.launchSalvo('freeSpins');
+
+        setFreeSpinsRemaining(updatedFsRemaining);
+        if (!activeFreeSpin) {
+          setFreeSpinsBonusWin(0);
+        }
+        setStepToast({
+          text: activeFreeSpin
+            ? dict.dragon.retriggerToast
+            : dict.dragon.freeSpinsTriggerToast,
+          variant: 'freespins',
+        });
+        await sleep(turboRef.current ? 840 : 1420);
+        if (!mountedRef.current) return;
+        setStepToast(null);
+      } else if (activeFreeSpin && updatedFsRemaining === 0) {
+        dragonAudio.setFreeSpinsMode(false);
+        arenaCtrlRef.current?.setStageMode('twilight');
+        arenaCtrlRef.current?.setMood('idle');
+        reelsCtrlRef.current?.setFreeSpinsMode(false);
+      } else {
+        arenaCtrlRef.current?.setMood(updatedFsRemaining > 0 ? 'freeSpins' : 'idle');
+      }
+
+      spinningRef.current = false;
+      setIsSpinning(false);
+    },
+    [
+      bet,
+      dict.cabinet.insufficientFunds,
+      dict.dragon,
+      freeSpinsRemaining,
+      locale,
+      provider,
+      queuedTrigger,
+      rage,
+      triggerCabinetShake,
+      wallet,
+    ],
+  );
+
+  // Auto-advance Free Spins & Auto Spin rounds
+  useEffect(() => {
+    if (isSpinning || celebration || passDialogOpen || paytableOpen) return;
+
+    if (freeSpinsRemaining > 0) {
+      const timer = window.setTimeout(() => {
+        void executeSpin();
+      }, turbo ? 520 : 880);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (autoRemaining > 0) {
+      const timer = window.setTimeout(() => {
+        setAutoRemaining((prev) => Math.max(0, prev - 1));
+        void executeSpin();
+      }, turbo ? 460 : 760);
+      return () => window.clearTimeout(timer);
+    }
+
+    return undefined;
+  }, [
+    autoRemaining,
+    celebration,
+    executeSpin,
+    freeSpinsRemaining,
+    isSpinning,
+    passDialogOpen,
+    paytableOpen,
+    turbo,
+  ]);
+
+  // Keyboard shortcuts: Shift+D toggles Director; Space spins
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+        e.preventDefault();
+        setDirectorOpen((prev) => !prev);
+        return;
+      }
+      if (
+        e.key === ' ' &&
+        !paytableOpen &&
+        !passDialogOpen &&
+        !celebration &&
+        document.activeElement?.tagName !== 'BUTTON' &&
+        document.activeElement?.tagName !== 'INPUT'
+      ) {
+        e.preventDefault();
+        if (spinningRef.current) {
+          fastStopRef.current = true;
+        } else {
+          void executeSpin();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [celebration, executeSpin, passDialogOpen, paytableOpen]);
+
+  const handleSpinOrStop = () => {
+    if (autoRemaining > 0) {
+      setAutoRemaining(0);
+      fastStopRef.current = true;
+      dragonAudio.playUiClick();
+      return;
+    }
+    if (spinningRef.current) {
+      fastStopRef.current = true;
+      dragonAudio.playUiClick();
+      return;
+    }
+    void executeSpin();
+  };
+
+  const handleCelebrationDone = useCallback(() => {
+    setCelebration(null);
+    const resolve = celebrationResolveRef.current;
+    celebrationResolveRef.current = null;
+    resolve?.();
+  }, []);
+
+  const handleLaunchDragonShow = useCallback(() => {
+    void dragonAudio.unlock().then((ok) => {
+      if (ok && !dragonAudio.getState().isPlaying) {
+        dragonAudio.startMusic();
+      }
+    });
+    setDirectorOpen(false);
+    setBreathActive(true);
+    setBreathFlashKey((k) => k + 1);
+    dragonAudio.playDragonRoar();
+    dragonAudio.playShockwaveBoom();
+    dragonAudio.playWinTierFanfare('EUPHORIA');
+    triggerHaptic('euphoria');
+    triggerCabinetShake('lg');
+
+    arenaCtrlRef.current?.triggerGrandDragonShow();
+    reelsCtrlRef.current?.triggerShockwave(0.5, 0.5, 1.05);
+    backdropFwRef.current?.launchSalvo('euphoria');
+
+    window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      backdropFwRef.current?.burstAt(0.22, 0.25, ['#FFB830', '#E63946', '#00F0FF'], 'willow');
+      backdropFwRef.current?.burstAt(0.78, 0.25, ['#00F0FF', '#FFB830', '#E63946'], 'crown');
+      backdropFwRef.current?.launchSalvo('euphoria');
+    }, 680);
+
+    if (showResetTimerRef.current !== null) window.clearTimeout(showResetTimerRef.current);
+    showResetTimerRef.current = window.setTimeout(() => {
+      if (!mountedRef.current || spinningRef.current) return;
+      setBreathActive(false);
+      arenaCtrlRef.current?.setMood(isFreeSpins ? 'freeSpins' : 'idle');
+    }, 4600);
+  }, [isFreeSpins, triggerCabinetShake]);
+
+  const handleToggleMute = () => {
+    void dragonAudio.unlock().then((ok) => {
+      if (ok && !audioState.isPlaying && audioState.isMuted) {
+        dragonAudio.startMusic();
+      }
+    });
+    dragonAudio.setMuted(!audioState.isMuted);
+  };
+
+  const handleResetWallet = () => {
+    dragonAudio.playUiClick();
+    if (wallet.resetDemo) void wallet.resetDemo(10000);
+  };
+
+  const handleTopUpWallet = () => {
+    dragonAudio.playUiClick();
+    void wallet.topUpDemo(5000);
+    setAlertMessage(null);
+  };
+
+  const passCost = getVipStagePassCost(bet);
+  const canAffordPass = balance >= passCost;
+  const clampedRage = Math.max(0, Math.min(100, Math.round(rage)));
+
+  return (
+    <div className="dragon-stage">
+      {/* Unobstructed Studio Nocturnal Temple Backdrop + Live Sky Fireworks */}
+      <img
+        src="/assets/dragon-bass/dragon-backdrop.jpg"
+        alt=""
+        aria-hidden="true"
+        className="dragon-backdrop-img"
+        loading="eager"
+      />
+      <div className="dragon-fireworks-layer" aria-hidden="true">
+        <FireworksCanvas
+          ref={backdropFwRef}
+          ambientMode
+          ambientSkyBand={[0.06, 0.44]}
+          intensity={1.1}
+        />
+      </div>
+
+      {/* Desktop Floating Temple Chrome */}
+      <div className="standalone-chrome-left">
+        <button
+          type="button"
+          className="btn-truss"
+          onClick={() => {
+            dragonAudio.playUiClick();
+            onExitToHub();
+          }}
+        >
+          <ArrowLeftIcon size={15} />
+          <span>{dict.cueBar.backToHub}</span>
+        </button>
+      </div>
+
+      <div className="standalone-chrome-right">
+        <button
+          type="button"
+          className="btn-truss"
+          onClick={handleToggleMute}
+          aria-label={audioState.isMuted ? dict.audio.unmuteAll : dict.audio.muteAll}
+        >
+          {audioState.isMuted ? <MuteIcon size={15} /> : <VolumeIcon size={15} />}
+          <span className="tnum">{audioState.bpm.toFixed(0)} BPM</span>
+        </button>
+
+        {onLocaleChange && (
+          <button
+            type="button"
+            className="btn-truss"
+            onClick={() => {
+              dragonAudio.playUiClick();
+              onLocaleChange(locale === 'en' ? 'th' : 'en');
+            }}
+          >
+            <GlobeIcon size={14} />
+            <span>{locale === 'en' ? 'EN / TH' : 'TH / EN'}</span>
+          </button>
+        )}
+
+        {onOpenHistory && (
+          <button
+            type="button"
+            className="btn-truss"
+            onClick={() => {
+              dragonAudio.playUiClick();
+              onOpenHistory();
+            }}
+          >
+            <HistoryIcon size={15} />
+            <span>{dict.cueBar.history}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          className={`btn-truss${directorOpen || queuedTrigger ? ' is-active' : ''}`}
+          onClick={() => {
+            dragonAudio.playUiClick();
+            setDirectorOpen((prev) => !prev);
+          }}
+        >
+          <SlidersIcon size={14} />
+          <span>{dict.cueBar.director}</span>
+        </button>
+      </div>
+
+      <main className="dragon-cabinet-slot">
+        <div
+          className={`dragon-shell${isFreeSpins ? ' is-freespins' : ''}${
+            shakeClass ? ` ${shakeClass}` : ''
+          }`}
+        >
+          <div className="dragon-topbar">
+            <div className="dragon-brand">
+              <button
+                type="button"
+                className="cab-icon-btn mobile-only-ctrl"
+                onClick={() => {
+                  dragonAudio.playUiClick();
+                  onExitToHub();
+                }}
+                aria-label={dict.cueBar.backToHub}
+              >
+                <ArrowLeftIcon size={13} />
+              </button>
+              <span className="dragon-title-full">{dict.dragon.title}</span>
+              <span className="dragon-title-short">{dict.dragon.shortTitle}</span>
+              <span className="dragon-engine-pill">{dict.dragon.engineBadgeShort}</span>
+            </div>
+
+            <div className="dragon-topbar-actions">
+              <button
+                type="button"
+                className="cab-icon-btn mobile-only-ctrl"
+                onClick={handleToggleMute}
+                aria-label={audioState.isMuted ? dict.audio.unmuteAll : dict.audio.muteAll}
+              >
+                {audioState.isMuted ? <MuteIcon size={13} /> : <VolumeIcon size={13} />}
+              </button>
+              {onLocaleChange && (
+                <button
+                  type="button"
+                  className="cab-icon-btn mobile-only-ctrl"
+                  onClick={() => {
+                    dragonAudio.playUiClick();
+                    onLocaleChange(locale === 'en' ? 'th' : 'en');
+                  }}
+                >
+                  {locale.toUpperCase()}
+                </button>
+              )}
+              {onOpenHistory && (
+                <button
+                  type="button"
+                  className="cab-icon-btn mobile-only-ctrl"
+                  onClick={() => {
+                    dragonAudio.playUiClick();
+                    onOpenHistory();
+                  }}
+                  aria-label={dict.cueBar.history}
+                >
+                  <HistoryIcon size={13} />
+                </button>
+              )}
+              <button
+                type="button"
+                className={`cab-icon-btn mobile-only-ctrl${
+                  queuedTrigger ? ' is-queued' : directorOpen ? ' is-gold' : ''
+                }`}
+                onClick={() => {
+                  dragonAudio.playUiClick();
+                  setDirectorOpen((prev) => !prev);
+                }}
+                aria-expanded={directorOpen}
+              >
+                <SlidersIcon size={12} />
+                <span>{dict.cueBar.director}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Upper PixiJS v8 2.5D Breathing Dragon Arena + GLSL Shockwave */}
+          <div className="dragon-arena">
+            <div ref={arenaContainerRef} className="dragon-arena-canvas" />
+
+            {isFreeSpins ? (
+              <div className="dragon-fs-banner" role="status">
+                <span className="dragon-fs-title">{dict.dragon.templeFreeSpins}</span>
+                <div className="dragon-fs-stats">
+                  <span>
+                    {dict.cabinet.spinsLeft}: <strong>{freeSpinsRemaining}</strong>
+                  </span>
+                  <span>
+                    {dict.cabinet.bonusTotalWin}:{' '}
+                    <strong>{formatCredits(freeSpinsBonusWin, locale)}</strong>
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="arena-hud-top">
+                <span className="arena-mode-badge">
+                  {audioState.bpm.toFixed(0)} BPM / 25 LINES
+                </span>
+                <span className="arena-mode-badge">96.7% sample</span>
+              </div>
+            )}
+          </div>
+
+          {/* Middle Imperial Multiplier Ladder + Dragon Rage Gauge */}
+          <div className="dragon-telemetry-bar">
+            <span
+              key={multPopKey}
+              className={`dragon-mult-val${isFreeSpins || dropMultiplier >= 5 ? ' is-hot' : ''}${
+                multPopKey > 0 ? ' is-pop' : ''
+              }`}
+              aria-label={`${dict.cabinet.dropMultiplier} x${dropMultiplier}`}
+            >
+              x{dropMultiplier}
+            </span>
+
+            <div className="stage-telemetry-right">
+              <DropMultiplierLadder
+                activeMultiplier={dropMultiplier}
+                isFreeSpins={isFreeSpins}
+              />
+
+              <div
+                className={`dragon-rage-meter${breathActive ? ' is-breath' : ''}`}
+                role="progressbar"
+                aria-label={dict.dragon.dragonRage}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={clampedRage}
+              >
+                <div className="dragon-rage-head">
+                  <span className="dragon-rage-title">
+                    {breathActive ? dict.dragon.dragonBreathReady : dict.dragon.dragonRage}
+                  </span>
+                  <span className="dragon-rage-pct">{clampedRage}%</span>
+                </div>
+                <div className="dragon-rage-track">
+                  <div
+                    className="dragon-rage-fill"
+                    style={{ width: `${breathActive ? 100 : clampedRage}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Lower 100% PixiJS v8 GPU 5x3 Reel Matrix */}
+          <div className="dragon-reel-stage">
+            <div
+              className={`dragon-reel-frame${isFreeSpins ? ' is-freespins' : ''}`}
+              role="region"
+              aria-label="PixiJS v8 5 by 3 Dragon Bass reel board"
+            >
+              <div ref={reelsContainerRef} className="dragon-reels-canvas" />
+
+              {stepToast && (
+                <div
+                  className={`cascade-toast${
+                    stepToast.variant !== 'win' ? ' cascade-toast--encore' : ''
+                  }`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {stepToast.text}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Single-Thumb Imperial Control Deck */}
+          <DragonControlDeck
+            balance={balance}
+            bet={bet}
+            betIndex={betIndex}
+            winDisplay={winDisplay}
+            isSpinning={isSpinning}
+            isFreeSpins={isFreeSpins}
+            freeSpinsRemaining={freeSpinsRemaining}
+            turbo={turbo}
+            autoRemaining={autoRemaining}
+            locale={locale}
+            onBetDecrease={() => {
+              dragonAudio.playUiClick();
+              setBetIndex((i) => Math.max(0, i - 1));
+            }}
+            onBetIncrease={() => {
+              dragonAudio.playUiClick();
+              setBetIndex((i) => Math.min(BET_LEVELS.length - 1, i + 1));
+            }}
+            onSpinOrStop={handleSpinOrStop}
+            onToggleTurbo={() => {
+              dragonAudio.playUiClick();
+              setTurbo((t) => !t);
+            }}
+            onSelectAuto={(rounds) => {
+              dragonAudio.playUiClick();
+              setAutoRemaining(rounds);
+            }}
+            onCancelAuto={() => {
+              dragonAudio.playUiClick();
+              setAutoRemaining(0);
+            }}
+            onRequestDragonPass={() => {
+              dragonAudio.playUiClick();
+              setPassDialogOpen(true);
+            }}
+            onOpenPaytable={() => {
+              dragonAudio.playUiClick();
+              setPaytableOpen(true);
+            }}
+          />
+
+          {breathFlashKey > 0 && breathActive && (
+            <div key={breathFlashKey} className="dragon-breath-flash" aria-hidden="true" />
+          )}
+
+          {alertMessage && (
+            <div className="cabinet-alert" role="alert">
+              <span>{alertMessage}</span>
+              <button type="button" className="cue-topup-btn" onClick={handleTopUpWallet}>
+                <PlusIcon size={11} />
+                <span>+5,000</span>
+              </button>
+            </div>
+          )}
+
+          {celebration && (
+            <DragonWinOverlay
+              tier={celebration.tier}
+              amount={celebration.amount}
+              maxMultiplier={celebration.maxMultiplier}
+              locale={locale}
+              onComplete={handleCelebrationDone}
+            />
+          )}
+
+          <DragonDirectorPanel
+            open={directorOpen}
+            queuedTrigger={queuedTrigger}
+            locale={locale}
+            onQueueTrigger={(t) => {
+              dragonAudio.playUiClick();
+              setQueuedTrigger(t);
+            }}
+            onLaunchDragonShow={handleLaunchDragonShow}
+            onResetWallet={handleResetWallet}
+            onTopUpWallet={handleTopUpWallet}
+            onClose={() => setDirectorOpen(false)}
+          />
+
+          <DragonPaytableModal
+            open={paytableOpen}
+            bet={bet}
+            locale={locale}
+            onClose={() => setPaytableOpen(false)}
+          />
+
+          {/* Native Dragon Pass (75x) Confirmation Modal */}
+          <dialog
+            ref={passDialogRef}
+            className="pulse-dialog"
+            style={{ width: 'min(92vw, 440px)' }}
+            aria-labelledby={passTitleId}
+            {...({ closedby: 'any' } as Record<string, string>)}
+          >
+            <div className="dialog-head">
+              <h1 id={passTitleId} className="dialog-title">
+                {dict.dragon.dragonPassTitle}
+              </h1>
+              <button
+                type="button"
+                className="dialog-close"
+                onClick={() => setPassDialogOpen(false)}
+                aria-label={dict.cabinet.cancel}
+                autoFocus
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+            <div className="dialog-body">
+              <p className="spec-lead">{dict.dragon.dragonPassDesc}</p>
+              <div className="spec-kv-grid">
+                <div className="spec-kv">
+                  <span>{dict.dragon.dragonPassCost}</span>
+                  <strong style={{ color: 'var(--gold)' }}>
+                    {formatCredits(passCost, locale)}
+                  </strong>
+                </div>
+                <div className="spec-kv">
+                  <span>{dict.cabinet.balance}</span>
+                  <strong>{formatCredits(balance, locale)}</strong>
+                </div>
+              </div>
+              {!canAffordPass && (
+                <p className="notice-box">{dict.cabinet.insufficientFunds}</p>
+              )}
+            </div>
+            <div className="dialog-foot">
+              <button
+                type="button"
+                className="btn-truss"
+                onClick={() => setPassDialogOpen(false)}
+              >
+                {dict.cabinet.cancel}
+              </button>
+              <button
+                type="button"
+                className="btn-gold"
+                disabled={!canAffordPass}
+                onClick={() => {
+                  setPassDialogOpen(false);
+                  void executeSpin({ buyFeature: true });
+                }}
+              >
+                <FlameIcon size={16} />
+                <span>
+                  {dict.dragon.dragonPassConfirm} ({VIP_STAGE_PASS_MULTIPLIER}x)
+                </span>
+              </button>
+            </div>
+          </dialog>
+        </div>
+      </main>
+    </div>
+  );
+}

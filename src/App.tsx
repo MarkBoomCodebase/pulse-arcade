@@ -3,6 +3,7 @@ import './styles/global.css';
 import './styles/hub.css';
 import './styles/cabinet.css';
 import './styles/drift.css';
+import './styles/dragon.css';
 
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Locale, WalletSnapshot } from './core/contracts';
@@ -26,6 +27,12 @@ const AetherlandGame = lazy(() =>
 const NeonDriftGame = lazy(() =>
   import('./games/neon-drift/ui/NeonDriftGame').then((m) => ({
     default: m.NeonDriftGame,
+  })),
+);
+
+const DragonBassGame = lazy(() =>
+  import('./games/dragon-bass/ui/DragonBassGame').then((m) => ({
+    default: m.DragonBassGame,
   })),
 );
 
@@ -110,6 +117,31 @@ export default function App() {
       <>
         <Suspense fallback={<StageLoadingFallback />}>
           <NeonDriftGame
+            wallet={demoWallet}
+            locale={locale}
+            mode="standalone"
+            onExitToHub={() => navigateToHub()}
+            onLocaleChange={setLocale}
+            onOpenHistory={() => setStandaloneHistoryOpen(true)}
+          />
+        </Suspense>
+        <SpinHistoryDrawer
+          open={standaloneHistoryOpen}
+          balance={walletSnap.balance}
+          history={walletSnap.history}
+          locale={locale}
+          onClose={() => setStandaloneHistoryOpen(false)}
+          onTopUp={handleTopUp}
+        />
+      </>
+    );
+  }
+
+  if (route.name === 'play' && route.gameId === 'dragon-bass') {
+    return (
+      <>
+        <Suspense fallback={<StageLoadingFallback />}>
+          <DragonBassGame
             wallet={demoWallet}
             locale={locale}
             mode="standalone"

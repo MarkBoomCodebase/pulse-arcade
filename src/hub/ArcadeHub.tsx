@@ -208,9 +208,11 @@ export function ArcadeHub({
 
             const leadSpec = isSanta
               ? entry.grid
-              : entry.isWebgl3d
-                ? 'WEBGL 3D'
-                : entry.grid.replace('×', 'x');
+              : entry.id === 'dragon-bass'
+                ? dict.dragon.engineBadgeShort
+                : entry.isWebgl3d
+                  ? 'WEBGL 3D'
+                  : entry.grid.replace('×', 'x');
 
             const footSpec = isSanta
               ? 'HOLIDAY 3D'

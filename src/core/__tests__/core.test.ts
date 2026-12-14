@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DRAGON_BASS_GAME,
   FLAGSHIP_GAME,
   GAME_CATALOG,
   HUB_SHELF_GAMES,
@@ -97,15 +98,15 @@ describe('LocalDemoWalletProvider', () => {
 });
 
 describe('GAME_CATALOG', () => {
-  it('lists 8 games (3 live playable + 5 coming soon) with categories and valid cover thumbnails', () => {
+  it('lists 8 games (4 live playable on row 1 + 4 coming soon) with categories and valid cover thumbnails', () => {
     expect(GAME_CATALOG).toHaveLength(8);
     expect(GAME_CATALOG.map((g) => g.code)).toEqual([
       'PLS-001',
       'PLS-002',
       'PLS-003',
+      'PLS-006',
       'PLS-004',
       'PLS-005',
-      'PLS-006',
       'PLS-007',
       'PLS-008',
     ]);
@@ -125,25 +126,41 @@ describe('GAME_CATALOG', () => {
     expect(NEON_DRIFT_GAME.category).toBe('racing');
     expect(NEON_DRIFT_GAME.routePath).toBe('/play/neon-drift');
 
-    expect(LIVE_GAMES.map((g) => g.id)).toEqual(['aetherland', 'santa-countdown', 'neon-drift']);
-    expect(WEBGL_GAMES.map((g) => g.id)).toEqual(['aetherland', 'santa-countdown', 'neon-drift']);
+    expect(DRAGON_BASS_GAME.id).toBe('dragon-bass');
+    expect(DRAGON_BASS_GAME.code).toBe('PLS-006');
+    expect(DRAGON_BASS_GAME.status).toBe('live');
+    expect(DRAGON_BASS_GAME.category).toBe('festival');
+    expect(DRAGON_BASS_GAME.routePath).toBe('/play/dragon-bass');
+
+    expect(LIVE_GAMES.map((g) => g.id)).toEqual([
+      'aetherland',
+      'santa-countdown',
+      'neon-drift',
+      'dragon-bass',
+    ]);
+    expect(WEBGL_GAMES.map((g) => g.id)).toEqual([
+      'aetherland',
+      'santa-countdown',
+      'neon-drift',
+      'dragon-bass',
+    ]);
     expect(HUB_SHELF_GAMES).toHaveLength(7);
-    expect(UPCOMING_GAMES).toHaveLength(5);
+    expect(UPCOMING_GAMES).toHaveLength(4);
     expect(UPCOMING_GAMES.every((g) => g.status === 'coming_soon')).toBe(true);
     expect(getCatalogEntry('aetherland')?.title).toBe('AETHERLAND: MAIN STAGE');
     expect(getCatalogEntry('santa-countdown')?.title).toBe('SANTA COUNTDOWN 2027');
     expect(getCatalogEntry('neon-drift')?.title).toBe('NEON DRIFT TURBO');
-    expect(getCatalogEntry('cyber-koi')?.title).toBe('CYBER KOI FORTUNE');
     expect(getCatalogEntry('dragon-bass')?.title).toBe('DRAGON BASS TEMPLE');
+    expect(getCatalogEntry('cyber-koi')?.title).toBe('CYBER KOI FORTUNE');
     expect(getCatalogEntry('cosmic-vault')?.title).toBe('COSMIC LASER VAULT');
     expect(getCatalogEntry('phantom-heist')?.title).toBe('PHANTOM TOKYO HEIST');
     expect(GAME_CATALOG.map((g) => g.thumbnail)).toEqual([
       '/assets/thumbnails/aetherland.jpg',
       '/assets/thumbnails/santa-countdown.jpg',
       '/assets/thumbnails/neon-drift.jpg',
+      '/assets/thumbnails/dragon-bass.jpg',
       '/assets/thumbnails/solaris-relic.jpg',
       '/assets/thumbnails/cyber-koi.jpg',
-      '/assets/thumbnails/dragon-bass.jpg',
       '/assets/thumbnails/cosmic-vault.jpg',
       '/assets/thumbnails/phantom-heist.jpg',
     ]);
@@ -159,7 +176,7 @@ describe('GAME_CATALOG', () => {
 });
 
 describe('i18n', () => {
-  it('provides complete English and Thai dictionaries including 8-game lobby and Neon Drift strings', () => {
+  it('provides complete English and Thai dictionaries including 8-game lobby, Neon Drift, and Dragon Bass strings', () => {
     const en = getDictionary('en');
     const th = getDictionary('th');
     expect(Object.keys(I18N.en)).toEqual(Object.keys(I18N.th));
@@ -169,7 +186,7 @@ describe('i18n', () => {
     expect(th.santa.openNewTab.length).toBeGreaterThan(0);
     expect(en.hub.playNow).toBe('PLAY NOW');
     expect(th.hub.playNow.length).toBeGreaterThan(0);
-    expect(en.hub.shelfCountLabel).toBe('03 LIVE / 05 UPCOMING');
+    expect(en.hub.shelfCountLabel).toBe('04 LIVE / 04 UPCOMING');
     expect(en.hub.lobbyTitle).toBe('ARCADE GAME HALL');
     expect(en.hub.filterAll).toBe('ALL GAMES');
     expect(en.hub.lobbyBgmOn).toBe('LOBBY BGM');
@@ -178,6 +195,16 @@ describe('i18n', () => {
     expect(th.hub.tapForBgm.length).toBeGreaterThan(0);
     expect(en.drift.title).toBe('NEON DRIFT TURBO');
     expect(en.drift.gearLabels).toEqual(['1ST', '2ND', '3RD', '4TH', '5TH', '6TH', 'NITRO']);
+    expect(en.dragon.title).toBe('DRAGON BASS TEMPLE');
+    expect(en.dragon.engineBadge).toBe('PIXIJS v8 GPU');
+    expect(en.dragon.winTiers.EUPHORIA).toBe('DRAGON OVERDRIVE');
+    expect(th.dragon.launchShow.length).toBeGreaterThan(0);
+    expect(Object.keys(en.dragon.paytable.symbols)).toEqual(
+      Object.keys(th.dragon.paytable.symbols),
+    );
+    expect(Object.keys(en.dragon.director.triggers)).toEqual(
+      Object.keys(th.dragon.director.triggers),
+    );
     expect(Object.keys(en.drift.paytable.symbols)).toEqual(Object.keys(th.drift.paytable.symbols));
     expect(Object.keys(en.drift.director.triggers)).toEqual(
       Object.keys(th.drift.director.triggers),
@@ -201,6 +228,14 @@ describe('router', () => {
       name: 'play',
       gameId: 'neon-drift',
     });
+    expect(parseRoute('/play/dragon-bass')).toEqual({
+      name: 'play',
+      gameId: 'dragon-bass',
+    });
+    expect(parseRoute('/', '#/play/dragon-bass')).toEqual({
+      name: 'play',
+      gameId: 'dragon-bass',
+    });
     expect(parseRoute('/', '#/play/neon-drift')).toEqual({
       name: 'play',
       gameId: 'neon-drift',
@@ -216,10 +251,12 @@ describe('router', () => {
     expect(isLiveGameId('aetherland')).toBe(true);
     expect(isLiveGameId('santa-countdown')).toBe(true);
     expect(isLiveGameId('neon-drift')).toBe(true);
+    expect(isLiveGameId('dragon-bass')).toBe(true);
     expect(isLiveGameId('solaris-relic')).toBe(false);
     expect(getRouteHref({ name: 'hub' })).toBe('/');
     expect(getRouteHref({ name: 'play', gameId: 'aetherland' })).toBe('/play/aetherland');
     expect(getRouteHref({ name: 'play', gameId: 'santa-countdown' })).toBe('/play/santa-countdown');
     expect(getRouteHref({ name: 'play', gameId: 'neon-drift' })).toBe('/play/neon-drift');
+    expect(getRouteHref({ name: 'play', gameId: 'dragon-bass' })).toBe('/play/dragon-bass');
   });
 });

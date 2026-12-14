@@ -1,0 +1,511 @@
+/* DRAGON BASS TEMPLE — Imperial Obsidian-Gold PixiJS v8 9:16 Cabinet Stylesheet */
+
+.dragon-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #070911;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Crisp unobstructed studio nocturnal temple backdrop (opacity 1, zero burying scrim) */
+.dragon-backdrop-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.dragon-fireworks-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Centered 9:16 Imperial Dragon Temple Cabinet (single-elevation bronze-gold bezel) */
+.dragon-cabinet-slot {
+  position: relative;
+  z-index: 10;
+  width: min(452px, calc((100dvh - 24px) * 0.5625));
+  height: min(874px, calc(100dvh - 24px));
+  min-width: 344px;
+  border-radius: var(--radius-lg);
+  border: 2px solid #9A6F2A;
+  overflow: hidden;
+  background: #090A14;
+}
+
+.dragon-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #090A14;
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.dragon-shell.is-freespins {
+  background: #140814;
+}
+
+/* Imperial Top Bar */
+.dragon-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-bottom: 1px solid #3B2F24;
+  background: rgba(8, 9, 18, 0.94);
+  flex-shrink: 0;
+  min-height: 38px;
+}
+
+.dragon-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.dragon-engine-pill {
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid #594528;
+  background: #18131A;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.dragon-title-short {
+  display: none;
+}
+
+.dragon-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* Upper PixiJS v8 2.5D Breathing Dragon Arena (~30% height) */
+.dragon-arena {
+  position: relative;
+  height: clamp(186px, 30.5%, 268px);
+  min-height: 184px;
+  flex-shrink: 0;
+  background: #070810;
+  border-bottom: 1px solid #4A3822;
+  overflow: hidden;
+}
+
+.dragon-arena-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.dragon-fs-banner {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  z-index: 5;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #E63946;
+  background: rgba(24, 7, 14, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.dragon-fs-title {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.dragon-fs-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.dragon-fs-stats strong {
+  color: var(--cyan);
+}
+
+/* Middle Imperial Multiplier & Dragon Rage Strip */
+.dragon-telemetry-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 11px;
+  background: #100E1B;
+  border-bottom: 1px solid #3D2F20;
+  flex-shrink: 0;
+}
+
+.dragon-mult-val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--gold);
+  background: rgba(255, 184, 48, 0.14);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4.4vw, 2rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.dragon-mult-val.is-hot {
+  border-color: #FF4D4D;
+  background: rgba(230, 57, 70, 0.18);
+  color: #FF8585;
+}
+
+.dragon-mult-val.is-pop {
+  animation: mult-pop 340ms var(--ease-expo);
+}
+
+.dragon-rage-meter {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dragon-rage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.dragon-rage-title {
+  font-family: var(--font-body);
+  color: #D8C7A8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dragon-rage-meter.is-breath .dragon-rage-title {
+  color: var(--gold);
+}
+
+.dragon-rage-pct {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan);
+}
+
+.dragon-rage-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: #070811;
+  border: 1px solid #3D2F20;
+  overflow: hidden;
+}
+
+.dragon-rage-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #C82333 0%, #FFB830 58%, #00F0FF 100%);
+  transition: width 340ms var(--ease-expo);
+}
+
+/* Lower Cabinet 100% PixiJS v8 GPU 5x3 Reel Stage */
+.dragon-reel-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.dragon-reel-frame {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--radius-md);
+  border: 1.5px solid #6E5225;
+  background: #06070E;
+  overflow: hidden;
+}
+
+.dragon-reel-frame.is-freespins {
+  border-color: #E63946;
+}
+
+.dragon-reels-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dragon-breath-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 38;
+  background: rgba(255, 184, 48, 0.3);
+  pointer-events: none;
+  animation: encore-screen-flash 420ms var(--ease-expo) forwards;
+}
+
+/* Imperial Single-Thumb PG Soft Bottom Control Deck */
+.dragon-deck {
+  flex-shrink: 0;
+  padding: 7px 11px max(10px, env(safe-area-inset-bottom));
+  background: #0D0B16;
+  border-top: 1px solid #3D2F20;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* Sculpted Crimson-Gold Imperial Gong SPIN Medallion */
+.dragon-spin-trigger {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2.5px solid var(--gold);
+  background: radial-gradient(circle at 35% 28%, #FFE28C 0%, #D98614 44%, #8F1B2B 100%);
+  color: #070810;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  transition: transform 140ms var(--ease-snap), filter 140ms ease;
+}
+
+.dragon-spin-trigger:hover:not(:disabled) {
+  transform: scale(1.04);
+  filter: brightness(1.08);
+}
+
+.dragon-spin-trigger:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.dragon-spin-trigger.is-spinning {
+  border-color: var(--cyan);
+  background: #00C6D9;
+  color: #06080F;
+}
+
+.dragon-spin-trigger.is-freespins {
+  border-color: #FF6B7A;
+  background: #B81D33;
+  color: var(--text-primary);
+}
+
+.dragon-sub-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 46px;
+  padding: 3px 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #3D2F24;
+  background: #141120;
+  color: #C7B9A0;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.dragon-sub-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--text-primary);
+  background: #1C172C;
+}
+
+.dragon-sub-btn.is-active {
+  border-color: var(--cyan);
+  background: var(--cyan-tint);
+  color: var(--cyan);
+}
+
+.dragon-sub-btn.is-pass {
+  border-color: #C82333;
+  background: rgba(200, 35, 51, 0.16);
+  color: #FF8C94;
+}
+
+.dragon-sub-btn.is-pass:hover:not(:disabled) {
+  background: rgba(200, 35, 51, 0.3);
+  color: var(--text-primary);
+}
+
+/* Dragon 4-Tier Win Celebration Overlay */
+.dragon-win-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(8, 6, 14, 0.84);
+  cursor: pointer;
+  overflow: hidden;
+  animation: overlay-fade 220ms var(--ease-expo);
+}
+
+.dragon-win-overlay--MEGA {
+  background: rgba(6, 10, 20, 0.86);
+}
+
+.dragon-win-overlay--EUPHORIA {
+  background: rgba(18, 6, 12, 0.88);
+}
+
+.dragon-win-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 6vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  animation: tier-slam 360ms var(--ease-expo);
+}
+
+.dragon-win-overlay--MEGA .dragon-win-title {
+  color: var(--cyan);
+}
+
+.dragon-win-overlay--EUPHORIA .dragon-win-title {
+  color: #FF8585;
+}
+
+/* Studio Symbol Thumbnail inside DragonPaytableModal */
+.dragon-paytable-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+  opacity: 1;
+  border: 1px solid #6E5225;
+  flex-shrink: 0;
+}
+
+.dragon-paytable-rune {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-xs);
+  border: 1px solid #6E5225;
+  background: #141122;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Mobile 390x844 Full-Screen Edge-to-Edge Portrait Dragon Cabinet */
+@media (max-width: 680px) {
+  .dragon-backdrop-img,
+  .dragon-fireworks-layer {
+    display: none;
+  }
+
+  .dragon-title-full,
+  .dragon-engine-pill {
+    display: none;
+  }
+
+  .dragon-title-short {
+    display: inline;
+  }
+
+  .dragon-brand {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dragon-cabinet-slot {
+    width: 100vw;
+    height: 100dvh;
+    min-width: 0;
+    border: none;
+    border-radius: 0;
+  }
+
+  .dragon-arena {
+    height: clamp(180px, 28dvh, 240px);
+    min-height: 176px;
+  }
+
+  .dragon-spin-trigger {
+    width: 66px;
+    height: 66px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dragon-mult-val.is-pop,
+  .dragon-win-title {
+    animation: none;
+  }
+}

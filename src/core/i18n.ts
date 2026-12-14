@@ -43,7 +43,7 @@ const en = {
     catalogSectionTitle: 'PLATFORM GAME MODULES',
     catalogSectionSub:
       'Shared GameModule architecture hosting live playable modules and upcoming white-label releases.',
-    shelfCountLabel: '03 LIVE / 05 UPCOMING',
+    shelfCountLabel: '04 LIVE / 04 UPCOMING',
     lobbyTitle: 'ARCADE GAME HALL',
     filterAll: 'ALL GAMES',
     filterLive: 'PLAYABLE NOW',
@@ -375,6 +375,116 @@ const en = {
       },
     },
   },
+  dragon: {
+    title: 'DRAGON BASS TEMPLE',
+    shortTitle: 'DRAGON BASS',
+    subtitle: 'PixiJS v8 GPU Celestial Dragon 5×3 Slot',
+    engineBadge: 'PIXIJS v8 GPU',
+    engineBadgeShort: 'PIXIJS v8',
+    dragonRage: 'DRAGON RAGE',
+    dragonBreathReady: 'DRAGON BREATH WILDS!',
+    dragonBreathActive: 'DRAGON BREATH DEPLOYED',
+    dragonPass: 'DRAGON PASS',
+    dragonPassTitle: 'DRAGON PASS (75×)',
+    dragonPassDesc:
+      'Immediate admission into 10 Temple Free Spins at 140 BPM Overdrive with doubled x2–x20 Dragon Multipliers.',
+    dragonPassCost: 'PASS COST (75× BET)',
+    dragonPassConfirm: 'ACTIVATE DRAGON PASS',
+    templeFreeSpins: 'TEMPLE FREE SPINS',
+    freeSpinsBanner: 'DRAGON TEMPLE FREE SPINS',
+    anticipation: 'TEMPLE GONG INCOMING',
+    retriggerToast: 'GONG RETRIGGER! +10 FREE SPINS',
+    freeSpinsTriggerToast: '10 DRAGON TEMPLE FREE SPINS!',
+    launchShow: 'LAUNCH DRAGON BREATH & PYRO SHOW',
+    winTiers: {
+      NONE: '',
+      COMBO: 'DRAGON COMBO',
+      BIG: 'IMPERIAL WIN',
+      MEGA: 'CELESTIAL MEGA',
+      EUPHORIA: 'DRAGON OVERDRIVE',
+      freeSpinsIntroTitle: 'DRAGON TEMPLE FREE SPINS',
+      freeSpinsIntroSub:
+        '10 Free Spins Awarded • 140 BPM Temple Overdrive • x2–x20 Dragon Multipliers',
+      freeSpinsOutroTitle: 'TEMPLE BONUS COMPLETE',
+      freeSpinsOutroSub: 'Total Imperial Dragon Payout',
+    },
+    director: {
+      title: 'TEMPLE SANCTUM — SALES DIRECTOR',
+      subtitle:
+        'Queue deterministic Dragon Bass outcomes or trigger an instant breath & shockwave showcase.',
+      launchShow: 'LAUNCH DRAGON BREATH & PYRO SHOW',
+      triggers: {
+        NORMAL: { label: 'Normal RNG', desc: 'Standard calibrated ~96.7% RTP temple spin' },
+        COMBO_CASCADE: {
+          label: 'Dragon Combo Cascade',
+          desc: 'Guaranteed multi-step GPU lightning cascade chain',
+        },
+        BIG_WIN: {
+          label: 'Imperial Win (5×–12×)',
+          desc: 'Dragon lunge, shockwave ripple & gold coin burst',
+        },
+        MEGA_WIN: {
+          label: 'Celestial Mega (15×–30×)',
+          desc: 'Imperial gong drop, fire breath & temple fireworks',
+        },
+        EUPHORIA_JACKPOT: {
+          label: 'Dragon Overdrive (35×+)',
+          desc: 'Full celestial roar, GLSL shockwave & pyro finale',
+        },
+        FREE_SPINS: {
+          label: 'Temple Free Spins',
+          desc: '3+ Temple Bass Gongs launching 140 BPM Overdrive',
+        },
+        HYPE_FEVER: {
+          label: 'Dragon Breath Wilds',
+          desc: 'Charges Dragon Rage & breathes 2–4 Dragon Wilds',
+        },
+      },
+    },
+    paytable: {
+      title: 'DRAGON BASS PAYTABLE & RULES',
+      subtitle:
+        'DRAGON BASS TEMPLE • PixiJS v8 GPU • 5×3 • 25 Dragon Lines • ~96.7% Demo Target RTP',
+      tabSymbols: 'JEWEL SYMBOLS',
+      tabFeatures: 'DRAGON FEATURES',
+      tabPaylines: '25 DRAGON LINES',
+      wildRole:
+        'Substitutes for all symbols except Temple Bass Gong Scatter. Pure Celestial Dragon Wild lines pay top award.',
+      scatterRole:
+        'Lands anywhere on the 5×3 grid. 3 or more ring the Temple Bass Gong to award 10 Temple Free Spins (retriggerable).',
+      payoutUnitNote:
+        'Payouts scale dynamically with your selected Total Bet across 25 active Dragon Lines.',
+      symbols: {
+        WILD: { name: 'Celestial Dragon Wild', tag: 'WILD' },
+        SCATTER: { name: 'Temple Bass Gong', tag: 'SCATTER' },
+        CROWN: { name: 'Imperial Dragon Crown', tag: 'HIGH' },
+        OWL: { name: 'Taiko War Drum', tag: 'HIGH' },
+        SYNTH: { name: 'Celestial Dragon Pearl', tag: 'MID' },
+        PRISM: { name: 'Pagoda Crystal Lantern', tag: 'MID' },
+        A: { name: 'Imperial Rune A', tag: 'LOW' },
+        K: { name: 'Imperial Rune K', tag: 'LOW' },
+        Q: { name: 'Imperial Rune Q', tag: 'LOW' },
+        J: { name: 'Imperial Rune J', tag: 'LOW' },
+      },
+      features: {
+        cascadeTitle: 'GPU Lightning Cascades & Dragon Multiplier',
+        cascadeDesc:
+          'Winning jewels along 25 Dragon Lines burst in golden fire while upper tiles tumble smoothly downward. Consecutive cascades escalate the Dragon Multiplier: x1 → x2 → x3 → x5 → x10 in base play, and x2 → x4 → x6 → x10 → x20 in Temple Free Spins.',
+        rageTitle: 'Dragon Rage & Dragon Breath Wilds',
+        rageDesc:
+          'Every winning cascade launches glowing Dragon Soul Orbs adding +25% to Dragon Rage. Reaching 100% triggers Dragon Breath Wilds, roasting 2–4 random non-Scatter slots into Celestial Dragon Wilds with a GLSL shockwave.',
+        freeSpinsTitle: 'Dragon Temple Free Spins (140 BPM Overdrive)',
+        freeSpinsDesc:
+          'Land 3+ Temple Bass Gong Scatters to unlock 10 Free Spins at 140 BPM with doubled x2–x20 Dragon Multipliers and crimson-cyan midnight lighting. Retriggerable during the bonus.',
+        passTitle: 'Dragon Pass (75× Bet)',
+        passDesc:
+          'Activate immediate admission into 10 Dragon Temple Free Spins at 75× Total Bet, guaranteeing 3+ Temple Bass Gong Scatters on the triggering spin.',
+        tiersTitle: 'Dragon Win Tiers',
+        tiersDesc:
+          'Dragon Combo (< 5× bet) • Imperial Win (≥ 5× bet) • Celestial Mega (≥ 15× bet) • Dragon Overdrive (≥ 35× bet).',
+      },
+    },
+  },
 } as const;
 
 export type TranslationDictionary = {
@@ -666,6 +776,79 @@ export type TranslationDictionary = {
       };
     };
   };
+  dragon: {
+    title: string;
+    shortTitle: string;
+    subtitle: string;
+    engineBadge: string;
+    engineBadgeShort: string;
+    dragonRage: string;
+    dragonBreathReady: string;
+    dragonBreathActive: string;
+    dragonPass: string;
+    dragonPassTitle: string;
+    dragonPassDesc: string;
+    dragonPassCost: string;
+    dragonPassConfirm: string;
+    templeFreeSpins: string;
+    freeSpinsBanner: string;
+    anticipation: string;
+    retriggerToast: string;
+    freeSpinsTriggerToast: string;
+    launchShow: string;
+    winTiers: {
+      NONE: string;
+      COMBO: string;
+      BIG: string;
+      MEGA: string;
+      EUPHORIA: string;
+      freeSpinsIntroTitle: string;
+      freeSpinsIntroSub: string;
+      freeSpinsOutroTitle: string;
+      freeSpinsOutroSub: string;
+    };
+    director: {
+      title: string;
+      subtitle: string;
+      launchShow: string;
+      triggers: Record<
+        | 'NORMAL'
+        | 'COMBO_CASCADE'
+        | 'BIG_WIN'
+        | 'MEGA_WIN'
+        | 'EUPHORIA_JACKPOT'
+        | 'FREE_SPINS'
+        | 'HYPE_FEVER',
+        { label: string; desc: string }
+      >;
+    };
+    paytable: {
+      title: string;
+      subtitle: string;
+      tabSymbols: string;
+      tabFeatures: string;
+      tabPaylines: string;
+      wildRole: string;
+      scatterRole: string;
+      payoutUnitNote: string;
+      symbols: Record<
+        'WILD' | 'SCATTER' | 'CROWN' | 'OWL' | 'SYNTH' | 'PRISM' | 'A' | 'K' | 'Q' | 'J',
+        { name: string; tag: string }
+      >;
+      features: {
+        cascadeTitle: string;
+        cascadeDesc: string;
+        rageTitle: string;
+        rageDesc: string;
+        freeSpinsTitle: string;
+        freeSpinsDesc: string;
+        passTitle: string;
+        passDesc: string;
+        tiersTitle: string;
+        tiersDesc: string;
+      };
+    };
+  };
 };
 
 const th: TranslationDictionary = {
@@ -711,7 +894,7 @@ const th: TranslationDictionary = {
     catalogSectionTitle: 'คลังเกมบนแพลตฟอร์ม',
     catalogSectionSub:
       'โครงสร้าง GameModule มาตรฐานเดียว รองรับเกมที่เปิดเล่นจริงและเกมโมดูลใหม่บนแพลตฟอร์ม',
-    shelfCountLabel: 'พร้อมเล่น 3 / เร็วๆ นี้ 5',
+    shelfCountLabel: 'พร้อมเล่น 4 / เร็วๆ นี้ 4',
     lobbyTitle: 'เลือกเกมบนแพลตฟอร์ม',
     filterAll: 'ทุกเกม',
     filterLive: 'เล่นได้ทันที',
@@ -1040,6 +1223,115 @@ const th: TranslationDictionary = {
         tiersTitle: 'ระดับการฉลองรางวัล Drift Win Tiers',
         tiersDesc:
           'Drift Combo (< 5× เดิมพัน) • Turbo Win (≥ 5× เดิมพัน) • Super Drift (≥ 15× เดิมพัน) • Apex Overdrive (≥ 35× เดิมพัน)',
+      },
+    },
+  },
+  dragon: {
+    title: 'DRAGON BASS TEMPLE',
+    shortTitle: 'DRAGON BASS',
+    subtitle: 'สล็อตมังกรสวรรค์ 5×3 เอนจิน PixiJS v8 GPU',
+    engineBadge: 'PIXIJS v8 GPU',
+    engineBadgeShort: 'PIXIJS v8',
+    dragonRage: 'พลังมังกร',
+    dragonBreathReady: 'มังกรพ่นไฟไวลด์!',
+    dragonBreathActive: 'ปล่อยไฟมังกรไวลด์แล้ว!',
+    dragonPass: 'บัตรมังกร',
+    dragonPassTitle: 'บัตรผ่าน DRAGON PASS (75×)',
+    dragonPassDesc:
+      'เข้าสู่รอบ Temple Free Spins 10 รอบทันทีที่จังหวะ 140 BPM Overdrive พร้อมตัวคูณมังกรสองเท่า x2–x20',
+    dragonPassCost: 'ราคาบัตรผ่าน (75× เดิมพัน)',
+    dragonPassConfirm: 'ยืนยันเปิด DRAGON PASS',
+    templeFreeSpins: 'ฟรีสปินวิหารมังกร',
+    freeSpinsBanner: 'รอบโบนัส DRAGON TEMPLE FREE SPINS',
+    anticipation: 'ลุ้นฆ้องวิหารเข้าโบนัส!',
+    retriggerToast: 'รีทริกเกอร์! รับฟรีสปินเพิ่ม +10 รอบ',
+    freeSpinsTriggerToast: 'รับฟรีสปินวิหารมังกร 10 รอบ!',
+    launchShow: 'โชว์มังกรพ่นไฟ + ช็อกเวฟ',
+    winTiers: {
+      NONE: '',
+      COMBO: 'DRAGON COMBO',
+      BIG: 'IMPERIAL WIN',
+      MEGA: 'CELESTIAL MEGA',
+      EUPHORIA: 'DRAGON OVERDRIVE',
+      freeSpinsIntroTitle: 'DRAGON TEMPLE FREE SPINS',
+      freeSpinsIntroSub:
+        'รับฟรีสปิน 10 รอบ • โหมดวิหารโอเวอร์ไดรฟ์ 140 BPM • ตัวคูณมังกร x2–x20',
+      freeSpinsOutroTitle: 'จบรอบโบนัสวิหารมังกร',
+      freeSpinsOutroSub: 'ยอดรางวัลรวมวิหารมังกร',
+    },
+    director: {
+      title: 'วิหารมังกร — แผงควบคุมพรีเซนต์',
+      subtitle: 'กำหนดผลลัพธ์รอบถัดไปแบบแม่นยำหรือเปิดโชว์มังกรพ่นไฟพร้อมช็อกเวฟทันที',
+      launchShow: 'โชว์มังกรพ่นไฟ + ช็อกเวฟ',
+      triggers: {
+        NORMAL: { label: 'โหมด RNG ปกติ', desc: 'สุ่มตามตารางคณิตศาสตร์เป้าหมาย ~96.7% RTP' },
+        COMBO_CASCADE: {
+          label: 'คอมโบสายฟ้ามังกร',
+          desc: 'การันตีคอมโบ GPU สายฟ้าต่อเนื่องหลายขั้น',
+        },
+        BIG_WIN: {
+          label: 'Imperial Win (5×–12×)',
+          desc: 'มังกรพุ่งคำราม คลื่นช็อกเวฟ และฝนเหรียญทอง',
+        },
+        MEGA_WIN: {
+          label: 'Celestial Mega (15×–30×)',
+          desc: 'ฆ้องวิหารก้องกังวาน พ่นไฟมังกร และพลุวิหาร',
+        },
+        EUPHORIA_JACKPOT: {
+          label: 'Dragon Overdrive (35×+)',
+          desc: 'มังกรคำรามเต็มกำลัง ช็อกเวฟ GLSL และพลุชุดใหญ่',
+        },
+        FREE_SPINS: {
+          label: 'ฟรีสปินวิหารมังกร',
+          desc: 'ออกฆ้องวิหาร 3+ ใบเข้าสู่โหมดโอเวอร์ไดรฟ์ 140 BPM',
+        },
+        HYPE_FEVER: {
+          label: 'มังกรพ่นไฟไวลด์',
+          desc: 'ชาร์จพลังมังกรเต็มแล้วพ่นไฟเปลี่ยนไวลด์ 2–4 ตำแหน่ง',
+        },
+      },
+    },
+    paytable: {
+      title: 'ตารางการจ่ายและกติกา DRAGON BASS',
+      subtitle:
+        'DRAGON BASS TEMPLE • PixiJS v8 GPU • 5×3 • 25 เส้นมังกร • เป้าหมาย RTP เดโม ~96.7%',
+      tabSymbols: 'สัญลักษณ์อัญมณี',
+      tabFeatures: 'ฟีเจอร์มังกร',
+      tabPaylines: '25 เส้นมังกร',
+      wildRole:
+        'ใช้แทนได้ทุกสัญลักษณ์ยกเว้นฆ้องวิหาร Scatter และหากเรียงมังกรสวรรค์ Wild ล้วนจะจ่ายอัตราสูงสุด',
+      scatterRole:
+        'ปรากฏตำแหน่งใดก็ได้บนกระดาน 5×3 เมื่อครบ 3 ใบขึ้นไปรับฟรีสปินวิหารมังกร 10 รอบ (สะสมเพิ่มได้)',
+      payoutUnitNote:
+        'อัตราจ่ายปรับตามยอดเดิมพันรวมที่เลือกบน 25 เส้นมังกรโดยอัตโนมัติ',
+      symbols: {
+        WILD: { name: 'มังกรสวรรค์ Wild', tag: 'WILD' },
+        SCATTER: { name: 'ฆ้องเบสวิหาร Scatter', tag: 'SCATTER' },
+        CROWN: { name: 'มงกุฎมังกรจักรพรรดิ', tag: 'รางวัลสูง' },
+        OWL: { name: 'กลองศึกไทโกะ', tag: 'รางวัลสูง' },
+        SYNTH: { name: 'ไข่มุกมังกรสวรรค์', tag: 'รางวัลกลาง' },
+        PRISM: { name: 'โคมคริสตัลเจดีย์', tag: 'รางวัลกลาง' },
+        A: { name: 'อักษรรูนจักรพรรดิ A', tag: 'พื้นฐาน' },
+        K: { name: 'อักษรรูนจักรพรรดิ K', tag: 'พื้นฐาน' },
+        Q: { name: 'อักษรรูนจักรพรรดิ Q', tag: 'พื้นฐาน' },
+        J: { name: 'อักษรรูนจักรพรรดิ J', tag: 'พื้นฐาน' },
+      },
+      features: {
+        cascadeTitle: 'คอมโบสายฟ้า GPU และตัวคูณมังกร',
+        cascadeDesc:
+          'สัญลักษณ์ที่ชนะบน 25 เส้นมังกรจะระเบิดเป็นเปลวไฟสีทองเพื่อให้สัญลักษณ์ด้านบนหล่นลงมาแทนที่ต่อเนื่อง การชนะติดกันจะเพิ่มตัวคูณมังกร: x1 → x2 → x3 → x5 → x10 ในเกมหลัก และ x2 → x4 → x6 → x10 → x20 ในรอบฟรีสปิน',
+        rageTitle: 'เกจพลังมังกร Dragon Rage และมังกรพ่นไฟไวลด์',
+        rageDesc:
+          'ทุกขั้นคอมโบจะปล่อยลูกแก้ววิญญาณมังกรเติมเกจ Dragon Rage ทีละ +25% เมื่อครบ 100% มังกรจะพ่นไฟพร้อมคลื่นช็อกเวฟ GLSL เปลี่ยน 2–4 ช่องสุ่มเป็นมังกรสวรรค์ Wild',
+        freeSpinsTitle: 'รอบโบนัส Dragon Temple Free Spins (140 BPM)',
+        freeSpinsDesc:
+          'สะสมฆ้องเบสวิหาร Scatter ครบ 3 ใบขึ้นไปเพื่อเปิดฟรีสปิน 10 รอบในโหมดโอเวอร์ไดรฟ์ 140 BPM พร้อมตัวคูณสองเท่า x2–x20 และรับรอบเพิ่มได้ระหว่างโบนัส',
+        passTitle: 'บัตรผ่าน Dragon Pass (75× เดิมพัน)',
+        passDesc:
+          'เปิดสิทธิ์เข้าสู่รอบ Dragon Temple Free Spins 10 รอบได้ทันทีในราคา 75× เดิมพันรวม โดยการันตีฆ้องวิหาร Scatter ครบ 3 ใบขึ้นไป',
+        tiersTitle: 'ระดับการฉลองรางวัล Dragon Win Tiers',
+        tiersDesc:
+          'Dragon Combo (< 5× เดิมพัน) • Imperial Win (≥ 5× เดิมพัน) • Celestial Mega (≥ 15× เดิมพัน) • Dragon Overdrive (≥ 35× เดิมพัน)',
       },
     },
   },

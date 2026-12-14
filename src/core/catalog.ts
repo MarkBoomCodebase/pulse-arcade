@@ -114,6 +114,44 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'ซิ่งดริฟต์ทะลุทางด่วนลอยฟ้ายามค่ำคืนด้วย APEX-ZERO เคียงข้างคู่แข่ง PHANTOM-GT บนกระดาน 5×4 40 เส้นดริฟต์ เปลี่ยนเกียร์คอมโบสูงสุด x50 NITRO ระเบิดไวลด์ขยาย Slipstream NOS และ Tandem Reel Sync พร้อมเสียงเครื่องยนต์เทอร์โบคำรามและจังหวะดริฟต์โฟงค์ 134/144 BPM',
   },
   {
+    id: 'dragon-bass',
+    code: 'PLS-006',
+    status: 'live',
+    category: 'festival',
+    isWebgl3d: true,
+    title: 'DRAGON BASS TEMPLE',
+    subtitle: 'PixiJS v8 GPU Celestial Dragon 5×3 Slot',
+    subtitleTh: 'สล็อตมังกรสวรรค์ 5×3 เอนจิน PixiJS v8 GPU',
+    rtp: '96.7%',
+    volatility: 'Medium-High',
+    volatilityTh: 'ปานกลาง-สูง',
+    grid: '5×3',
+    paylines: '25 Dragon Lines',
+    maxMultiplier: 'x20 Dragon',
+    accentColor: '#FFB830',
+    thumbnail: '/assets/thumbnails/dragon-bass.jpg',
+    bpm: 130,
+    routePath: '/play/dragon-bass',
+    features: [
+      'PixiJS v8 GPU Engine with Studio Key-Art Jewel Symbols & motion-blur reels',
+      '2.5D breathing Celestial Dragon mesh with live GLSL shockwave distortion',
+      'Dragon Rage charging Dragon Breath Wilds across 25 Dragon Lines',
+      'Temple Free Spins (140 BPM Overdrive with x2–x20 Dragon Multipliers)',
+      '130/140 BPM Taiko War-Drum & Pentatonic Guzheng EDM Audio Engine',
+    ],
+    featuresTh: [
+      'เอนจิน PixiJS v8 GPU พร้อมสัญลักษณ์อัญมณีคีย์อาร์ตระดับสตูดิโอและโมชันเบลอจริง',
+      'มังกรสวรรค์ 2.5D หายใจตามจังหวะพร้อมเชเดอร์ GLSL ช็อกเวฟบิดเบือนแสง',
+      'เกจ Dragon Rage ชาร์จมังกรพ่นไฟไวลด์บน 25 เส้นมังกร',
+      'รอบฟรีสปิน Temple Free Spins (โหมดโอเวอร์ไดรฟ์ 140 BPM ตัวคูณ x2–x20)',
+      'เสียงกลองไทโกะและกู่เจิง EDM 130/140 BPM ซิงค์จังหวะ Beat Clock',
+    ],
+    descriptionEn:
+      'Command the PixiJS v8 GPU Dragon Temple with Studio Key-Art jewel symbols, a 2.5D breathing Celestial Dragon, custom GLSL shockwave distortion, Dragon Breath Wilds, and thunderous 130/140 BPM Taiko-Guzheng EDM audio.',
+    descriptionTh:
+      'ปลุกพลังวิหารมังกรด้วยเอนจิน PixiJS v8 GPU อัญมณีคีย์อาร์ตระดับสตูดิโอ มังกรสวรรค์ 2.5D หายใจตามจังหวะ เชเดอร์ GLSL ช็อกเวฟ มังกรพ่นไฟไวลด์ และซาวด์กลองไทโกะผสานกู่เจิง EDM 130/140 BPM',
+  },
+  {
     id: 'solaris-relic',
     code: 'PLS-004',
     status: 'coming_soon',
@@ -176,38 +214,6 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'Upcoming holographic lantern sanctuary Game Module crafted for portrait mobile sessions. Showcases 243-Ways math and fluid aquatic neon choreography inside the shared PULSE ARCADE platform shell.',
     descriptionTh:
       'เกมโมดูลธีมบ่อปลาคาร์ฟโคมไฟโฮโลแกรมที่ออกแบบมาเพื่อหน้าจอมือถือแนวตั้ง แสดงศักยภาพระบบ 243 วิธีชนะและวิชวลนีออนสุดพลิ้วไหวบนโครงสร้าง PULSE ARCADE',
-  },
-  {
-    id: 'dragon-bass',
-    code: 'PLS-006',
-    status: 'coming_soon',
-    category: 'festival',
-    title: 'DRAGON BASS TEMPLE',
-    subtitle: 'Celestial Pyro-Festival 4,096-Ways Module',
-    subtitleTh: 'เกมโมดูลวิหารมังกรเบสเทศกาล 4,096 วิธีชนะ',
-    rtp: '96.7% (Target)',
-    volatility: 'High',
-    volatilityTh: 'สูง',
-    grid: '6×4',
-    paylines: '4,096 Ways',
-    maxMultiplier: 'x40 Dragon',
-    accentColor: '#FFB830',
-    thumbnail: '/assets/thumbnails/dragon-bass.jpg',
-    bpm: 130,
-    features: [
-      '6×4 4,096-Ways cascades synced to 130 BPM tribal-bass drops',
-      'Ascending Dragon Flame Wilds sweeping across center reels',
-      'Temple Pyro Free Spins with escalating x40 Dragon multiplier meter',
-    ],
-    featuresTh: [
-      'กระดาน 6×4 แบบ 4,096 วิธีชนะซิงค์จังหวะเบสเทศกาล 130 BPM',
-      'มังกรเพลิงไวลด์กวาดผ่านรีลกลางพร้อมเอฟเฟกต์พลุ',
-      'รอบฟรีสปินวิหารเพลิงพร้อมตัวคูณมังกรสูงสุด x40',
-    ],
-    descriptionEn:
-      'Upcoming 6×4 festival temple spectacle pairing mythical golden dragon pyrotechnics with 4,096-Ways cascading reel math and beat-synced 130 BPM stage acoustics.',
-    descriptionTh:
-      'เกมโมดูลกระดาน 6×4 แนวเทศกาลมังกรทองคำ ผสานพลุไฟวิหารศักดิ์สิทธิ์เข้ากับระบบ 4,096 วิธีชนะและจังหวะดนตรีเบส 130 BPM',
   },
   {
     id: 'cosmic-vault',
@@ -280,6 +286,8 @@ export const FLAGSHIP_GAME: GameCatalogEntry = GAME_CATALOG[0];
 export const SANTA_COUNTDOWN_GAME: GameCatalogEntry = GAME_CATALOG[1];
 
 export const NEON_DRIFT_GAME: GameCatalogEntry = GAME_CATALOG[2];
+
+export const DRAGON_BASS_GAME: GameCatalogEntry = GAME_CATALOG[3];
 
 export const LIVE_GAMES: readonly GameCatalogEntry[] = GAME_CATALOG.filter(
   (entry) => entry.status === 'live',
