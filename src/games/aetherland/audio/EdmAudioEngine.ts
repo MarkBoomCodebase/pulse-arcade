@@ -1,5 +1,12 @@
 import type { BeatTick, WinTier } from '../types';
 import {
+  isAudioContextRunning,
+  kickAudioContextSync,
+  needsAudioContextResume,
+  primeIosAudioSession,
+  registerGlobalGestureUnlock,
+} from './iosUnlock';
+import {
   type AudioOverrideSlot,
   type FireworkBurstSize,
   type SfxContext,
@@ -172,44 +179,103 @@ export class EdmAudioEngine {
 
   private beatListeners = new Set<BeatTickListener>();
   private stateListeners = new Set<AudioStateListener>();
+  private detachGlobalUnlock: (() => void) | null = null;
+  private readonly onContextStateChange = () => {
+    this.handleContextStateChange();
+  };
   private disposed = false;
 
   /**
-   * Unlock and initialize the Web Audio graph on first user gesture.
-   * Safe to call multiple times or in non-audio/headless environments.
+   * Attach capture-phase global gesture & visibility listeners so iOS Safari unlocks
+   * on the very first touch anywhere and recovers after backgrounding/interruptions.
+   */
+  public attachGlobalGestureUnlock(): void {
+    if (this.disposed || this.detachGlobalUnlock) return;
+    this.detachGlobalUnlock = registerGlobalGestureUnlock(
+      () => {
+        if (this.disposed) return;
+        if (
+          this.musicWanted &&
+          (!this.ctx || !this.isUnlocked || needsAudioContextResume(this.ctx))
+        ) {
+          void this.unlock();
+        } else if (this.ctx && needsAudioContextResume(this.ctx)) {
+          void this.unlock();
+        }
+      },
+      () => {
+        if (this.disposed) return;
+        if (this.ctx && needsAudioContextResume(this.ctx) && this.musicWanted) {
+          void this.unlock();
+        }
+      },
+    );
+  }
+
+  /**
+   * Unlock and initialize the Web Audio graph synchronously inside a user gesture.
+   * Handles iPhone hardware Silent Mode (`playback` session + silent WAV) and
+   * iOS Safari `'interrupted'` / `'suspended'` AudioContext states.
    */
   public async unlock(): Promise<boolean> {
     if (this.disposed) return false;
     if (typeof window === 'undefined') return false;
 
     try {
+      // 1. Prime iOS audio session synchronously BEFORE any await
+      primeIosAudioSession();
+
+      // 2. Create AudioContext & audio graph synchronously inside the gesture tick
       if (!this.ctx) {
         const AudioCtxCtor =
           window.AudioContext || (window as WebkitWindow).webkitAudioContext;
         if (!AudioCtxCtor) return false;
         this.ctx = new AudioCtxCtor();
+        this.ctx.addEventListener('statechange', this.onContextStateChange);
         this.buildAudioGraph(this.ctx);
       }
 
-      if (this.ctx.state === 'suspended') {
-        await this.ctx.resume();
-      }
-
-      const wasUnlocked = this.isUnlocked;
-      this.isUnlocked = this.ctx.state === 'running';
-
-      if (this.isUnlocked && !wasUnlocked) {
-        await this.decodePendingOverrides();
-        this.applyMixVolumes(true);
-        if (this.musicWanted && !this.isPlaying) {
-          this.beginSequencer();
+      // 3. Synchronously kick with a 1-sample silent buffer + invoke resume()
+      //    Checks !== 'running' so BOTH 'suspended' AND iOS 'interrupted' recover!
+      if (needsAudioContextResume(this.ctx)) {
+        const resumePromise = kickAudioContextSync(this.ctx);
+        if (resumePromise) {
+          await resumePromise;
         }
-        this.emitState();
       }
 
+      this.handleContextStateChange();
       return this.isUnlocked;
     } catch {
       return false;
+    }
+  }
+
+  private handleContextStateChange(): void {
+    if (this.disposed || !this.ctx) return;
+
+    const running = isAudioContextRunning(this.ctx);
+    const wasUnlocked = this.isUnlocked;
+    this.isUnlocked = running;
+
+    if (running) {
+      this.applyMixVolumes(true);
+      if (!wasUnlocked) {
+        void this.decodePendingOverrides();
+      }
+      if (this.musicWanted) {
+        if (!this.isPlaying) {
+          this.beginSequencer();
+        } else if (this.nextStepTime < this.ctx.currentTime - 0.25) {
+          // Resync cleanly after iOS background interruption without burst-catching up
+          this.nextStepTime = this.ctx.currentTime + 0.04;
+        }
+      }
+      if (!wasUnlocked) {
+        this.emitState();
+      }
+    } else if (wasUnlocked) {
+      this.emitState();
     }
   }
 
@@ -221,12 +287,15 @@ export class EdmAudioEngine {
     if (this.disposed) return;
     this.musicWanted = true;
 
-    if (this.ctx && this.ctx.state === 'running') {
+    if (isAudioContextRunning(this.ctx)) {
       if (!this.isPlaying) {
         this.beginSequencer();
         this.emitState();
       }
     } else {
+      if (this.ctx && needsAudioContextResume(this.ctx)) {
+        void this.unlock();
+      }
       // Ensure visual beat clock runs even before audio unlock
       this.ensureVisualLoop();
       this.emitState();
@@ -425,7 +494,7 @@ export class EdmAudioEngine {
   // ---------------------------------------------------------------------------
 
   public playSpinStart(): void {
-    const sfx = this.getReadySfxContext();
+    const sfx = this.getReadySfxContext(true);
     if (!sfx) return;
     this.stopAnticipationRiser();
     playSpinStartSfx(sfx);
@@ -494,7 +563,7 @@ export class EdmAudioEngine {
   }
 
   public playUiClick(): void {
-    const sfx = this.getReadySfxContext();
+    const sfx = this.getReadySfxContext(true);
     if (!sfx) return;
     playUiClickSfx(sfx);
   }
@@ -529,6 +598,8 @@ export class EdmAudioEngine {
   public dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.detachGlobalUnlock?.();
+    this.detachGlobalUnlock = null;
     this.stopAnticipationRiser();
     this.stopMusic();
     this.stopVisualLoop();
@@ -540,6 +611,7 @@ export class EdmAudioEngine {
     if (this.ctx) {
       const ctxToClose = this.ctx;
       this.ctx = null;
+      ctxToClose.removeEventListener('statechange', this.onContextStateChange);
       ctxToClose.close().catch(() => undefined);
     }
   }
@@ -648,7 +720,12 @@ export class EdmAudioEngine {
    * slightly ahead into the Web Audio hardware timeline so timing NEVER jitters.
    */
   private schedulerTick(): void {
-    if (!this.ctx || !this.isPlaying || this.ctx.state !== 'running') return;
+    if (!this.ctx || !this.isPlaying || !isAudioContextRunning(this.ctx)) return;
+
+    // Guard against time jumps after iOS Safari background/lockscreen interruption
+    if (this.nextStepTime < this.ctx.currentTime - 0.35) {
+      this.nextStepTime = this.ctx.currentTime + 0.04;
+    }
 
     const horizon = this.ctx.currentTime + SCHEDULE_AHEAD_SEC;
     let guard = 0;
@@ -850,12 +927,19 @@ export class EdmAudioEngine {
     }
   }
 
-  private getReadySfxContext(): SfxContext | null {
+  private getReadySfxContext(allowLazyUnlock = false): SfxContext | null {
     if (this.disposed || this.isMuted) return null;
-    if (!this.ctx || !this.sfxGain || !this.reverbInput || !this.noiseBuffer) {
-      return null;
+    if (!this.ctx) {
+      if (allowLazyUnlock) {
+        void this.unlock();
+      }
+      if (!this.ctx) return null;
     }
-    if (this.ctx.state !== 'running') {
+    if (needsAudioContextResume(this.ctx)) {
+      void this.unlock();
+    }
+    if ((this.ctx.state as string) === 'closed') return null;
+    if (!this.sfxGain || !this.reverbInput || !this.noiseBuffer) {
       return null;
     }
     return {
@@ -979,3 +1063,4 @@ export class EdmAudioEngine {
  * Shared singleton EDM Beat Clock & SFX engine for PULSE ARCADE / AETHERLAND.
  */
 export const edmAudio = new EdmAudioEngine();
+edmAudio.attachGlobalGestureUnlock();

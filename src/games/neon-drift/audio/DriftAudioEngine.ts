@@ -1,5 +1,12 @@
 import type { DriftBeatTick, DriftWinTier } from '../types';
 import {
+  isAudioContextRunning,
+  kickAudioContextSync,
+  needsAudioContextResume,
+  primeIosAudioSession,
+  registerGlobalGestureUnlock,
+} from '../../aetherland/audio/iosUnlock';
+import {
   createMainstageImpulse,
   createNoiseBuffer,
   midiToFreq,
@@ -156,43 +163,98 @@ export class DriftAudioEngine {
 
   private beatListeners = new Set<DriftBeatListener>();
   private stateListeners = new Set<DriftAudioStateListener>();
+  private detachGlobalUnlock: (() => void) | null = null;
+  private readonly onContextStateChange = () => {
+    this.handleContextStateChange();
+  };
   private disposed = false;
+
+  /**
+   * Attach capture-phase global gesture & visibility listeners so iOS Safari unlocks
+   * on first tap inside Neon Drift Turbo and recovers cleanly after app switching.
+   */
+  public attachGlobalGestureUnlock(): void {
+    if (this.disposed || this.detachGlobalUnlock) return;
+    this.detachGlobalUnlock = registerGlobalGestureUnlock(
+      () => {
+        if (this.disposed) return;
+        if (
+          this.musicWanted &&
+          (!this.ctx || !this.isUnlocked || needsAudioContextResume(this.ctx))
+        ) {
+          void this.unlock();
+        } else if (this.ctx && needsAudioContextResume(this.ctx)) {
+          void this.unlock();
+        }
+      },
+      () => {
+        if (this.disposed) return;
+        if (this.ctx && needsAudioContextResume(this.ctx) && this.musicWanted) {
+          void this.unlock();
+        }
+      },
+    );
+  }
 
   public async unlock(): Promise<boolean> {
     if (this.disposed || typeof window === 'undefined') return false;
 
     try {
+      // 1. Prime iOS Safari playback session synchronously BEFORE any await
+      primeIosAudioSession();
+
+      // 2. Create AudioContext & graph synchronously inside the active user gesture
       if (!this.ctx) {
         const AudioCtxCtor =
           window.AudioContext || (window as WebkitWindow).webkitAudioContext;
         if (!AudioCtxCtor) return false;
         this.ctx = new AudioCtxCtor();
+        this.ctx.addEventListener('statechange', this.onContextStateChange);
         this.buildAudioGraph(this.ctx);
       }
 
-      if (this.ctx.state === 'suspended') {
-        await this.ctx.resume();
+      // 3. Synchronously kick with 1-sample silent buffer + invoke resume()
+      //    Handles BOTH 'suspended' AND iOS Safari's 'interrupted' state!
+      if (needsAudioContextResume(this.ctx)) {
+        const resumePromise = kickAudioContextSync(this.ctx);
+        if (resumePromise) {
+          await resumePromise;
+        }
       }
 
-      const wasUnlocked = this.isUnlocked;
-      this.isUnlocked = this.ctx.state === 'running';
-
-      if (this.isUnlocked && !wasUnlocked) {
-        this.applyMixVolumes(true);
-        if (this.engineSynth) {
-          this.engineSynth.start();
-          this.engineSynth.setRpm(this.desiredRpm, this.desiredThrottle);
-          this.engineSynth.setActiveLevel(this.musicWanted && !this.isMuted);
-        }
-        if (this.musicWanted && !this.isPlaying) {
-          this.beginSequencer();
-        }
-        this.emitState();
-      }
-
+      this.handleContextStateChange();
       return this.isUnlocked;
     } catch {
       return false;
+    }
+  }
+
+  private handleContextStateChange(): void {
+    if (this.disposed || !this.ctx) return;
+
+    const running = isAudioContextRunning(this.ctx);
+    const wasUnlocked = this.isUnlocked;
+    this.isUnlocked = running;
+
+    if (running) {
+      this.applyMixVolumes(true);
+      if (this.engineSynth) {
+        this.engineSynth.start();
+        this.engineSynth.setRpm(this.desiredRpm, this.desiredThrottle);
+        this.engineSynth.setActiveLevel(this.musicWanted && !this.isMuted);
+      }
+      if (this.musicWanted) {
+        if (!this.isPlaying) {
+          this.beginSequencer();
+        } else if (this.nextStepTime < this.ctx.currentTime - 0.25) {
+          this.nextStepTime = this.ctx.currentTime + 0.04;
+        }
+      }
+      if (!wasUnlocked) {
+        this.emitState();
+      }
+    } else if (wasUnlocked) {
+      this.emitState();
     }
   }
 
@@ -200,7 +262,7 @@ export class DriftAudioEngine {
     if (this.disposed) return;
     this.musicWanted = true;
 
-    if (this.ctx && this.ctx.state === 'running') {
+    if (isAudioContextRunning(this.ctx)) {
       if (this.engineSynth) {
         this.engineSynth.start();
         this.engineSynth.setActiveLevel(!this.isMuted);
@@ -210,6 +272,9 @@ export class DriftAudioEngine {
         this.emitState();
       }
     } else {
+      if (this.ctx && needsAudioContextResume(this.ctx)) {
+        void this.unlock();
+      }
       this.ensureVisualLoop();
       this.emitState();
     }
@@ -357,7 +422,7 @@ export class DriftAudioEngine {
 
   public playEngineLaunch(): void {
     this.revEngineBurst(7800, 620);
-    const sfx = this.getReadySfxContext();
+    const sfx = this.getReadySfxContext(true);
     if (!sfx) return;
     playEngineLaunchSfx(sfx);
   }
@@ -416,7 +481,7 @@ export class DriftAudioEngine {
   }
 
   public playUiClick(): void {
-    const sfx = this.getReadySfxContext();
+    const sfx = this.getReadySfxContext(true);
     if (!sfx) return;
     playDriftUiClickSfx(sfx);
   }
@@ -424,6 +489,8 @@ export class DriftAudioEngine {
   public dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.detachGlobalUnlock?.();
+    this.detachGlobalUnlock = null;
     this.stopMusic();
     this.stopVisualLoop();
     this.engineSynth?.dispose();
@@ -434,6 +501,7 @@ export class DriftAudioEngine {
     if (this.ctx) {
       const ctxToClose = this.ctx;
       this.ctx = null;
+      ctxToClose.removeEventListener('statechange', this.onContextStateChange);
       ctxToClose.close().catch(() => undefined);
     }
   }
@@ -528,7 +596,11 @@ export class DriftAudioEngine {
   }
 
   private schedulerTick(): void {
-    if (!this.ctx || !this.isPlaying || this.ctx.state !== 'running') return;
+    if (!this.ctx || !this.isPlaying || !isAudioContextRunning(this.ctx)) return;
+
+    if (this.nextStepTime < this.ctx.currentTime - 0.35) {
+      this.nextStepTime = this.ctx.currentTime + 0.04;
+    }
 
     const horizon = this.ctx.currentTime + SCHEDULE_AHEAD_SEC;
     let guard = 0;
@@ -812,12 +884,21 @@ export class DriftAudioEngine {
     osc.stop(time + dur + 0.05);
   }
 
-  private getReadySfxContext(): DriftSfxContext | null {
+  private getReadySfxContext(allowLazyUnlock = false): DriftSfxContext | null {
     if (this.disposed || this.isMuted) return null;
-    if (!this.ctx || !this.sfxGain || !this.reverbInput || !this.noiseBuffer) {
+    if (!this.ctx) {
+      if (allowLazyUnlock) {
+        void this.unlock();
+      }
+      if (!this.ctx) return null;
+    }
+    if (needsAudioContextResume(this.ctx)) {
+      void this.unlock();
+    }
+    if ((this.ctx.state as string) === 'closed') return null;
+    if (!this.sfxGain || !this.reverbInput || !this.noiseBuffer) {
       return null;
     }
-    if (this.ctx.state !== 'running') return null;
     return {
       ctx: this.ctx,
       sfxInput: this.sfxGain,
@@ -928,3 +1009,4 @@ export class DriftAudioEngine {
  * Shared singleton Drift-Phonk Beat Clock, Roaring Exhaust & SFX engine for NEON DRIFT TURBO.
  */
 export const driftAudio = new DriftAudioEngine();
+driftAudio.attachGlobalGestureUnlock();

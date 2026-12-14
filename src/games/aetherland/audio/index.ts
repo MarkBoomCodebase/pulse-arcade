@@ -33,3 +33,12 @@ export {
   createMainstageImpulse,
   midiToFreq,
 } from './synthVoices';
+
+export {
+  getSilentWavDataUri,
+  isAudioContextRunning,
+  needsAudioContextResume,
+  primeIosAudioSession,
+  kickAudioContextSync,
+  registerGlobalGestureUnlock,
+} from './iosUnlock';
