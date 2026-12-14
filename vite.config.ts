@@ -18,6 +18,7 @@ export default defineConfig({
     target: 'es2022',
     chunkSizeWarningLimit: 700,
     rollupOptions: {
+      input: { main: 'index.html', solaris: 'src/games/solaris-relic/stage.html' },
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],

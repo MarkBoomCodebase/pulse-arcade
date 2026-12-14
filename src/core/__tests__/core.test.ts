@@ -97,7 +97,7 @@ describe('LocalDemoWalletProvider', () => {
 });
 
 describe('GAME_CATALOG', () => {
-  it('lists 8 games (3 live playable + 5 coming soon) with categories and valid cover thumbnails', () => {
+  it('lists 8 games (4 live playable + 4 coming soon) with categories and valid cover thumbnails', () => {
     expect(GAME_CATALOG).toHaveLength(8);
     expect(GAME_CATALOG.map((g) => g.code)).toEqual([
       'PLS-001',
@@ -125,10 +125,10 @@ describe('GAME_CATALOG', () => {
     expect(NEON_DRIFT_GAME.category).toBe('racing');
     expect(NEON_DRIFT_GAME.routePath).toBe('/play/neon-drift');
 
-    expect(LIVE_GAMES.map((g) => g.id)).toEqual(['aetherland', 'santa-countdown', 'neon-drift']);
-    expect(WEBGL_GAMES.map((g) => g.id)).toEqual(['aetherland', 'santa-countdown', 'neon-drift']);
+    expect(LIVE_GAMES.map((g) => g.id)).toEqual(['aetherland', 'santa-countdown', 'neon-drift', 'solaris-relic']);
+    expect(WEBGL_GAMES.map((g) => g.id)).toEqual(['aetherland', 'santa-countdown', 'neon-drift', 'solaris-relic']);
     expect(HUB_SHELF_GAMES).toHaveLength(7);
-    expect(UPCOMING_GAMES).toHaveLength(5);
+    expect(UPCOMING_GAMES).toHaveLength(4);
     expect(UPCOMING_GAMES.every((g) => g.status === 'coming_soon')).toBe(true);
     expect(getCatalogEntry('aetherland')?.title).toBe('AETHERLAND: MAIN STAGE');
     expect(getCatalogEntry('santa-countdown')?.title).toBe('SANTA COUNTDOWN 2027');
@@ -169,7 +169,7 @@ describe('i18n', () => {
     expect(th.santa.openNewTab.length).toBeGreaterThan(0);
     expect(en.hub.playNow).toBe('PLAY NOW');
     expect(th.hub.playNow.length).toBeGreaterThan(0);
-    expect(en.hub.shelfCountLabel).toBe('03 LIVE / 05 UPCOMING');
+    expect(en.hub.shelfCountLabel).toBe('04 LIVE / 04 UPCOMING');
     expect(en.hub.lobbyTitle).toBe('ARCADE GAME HALL');
     expect(en.hub.filterAll).toBe('ALL GAMES');
     expect(en.hub.lobbyBgmOn).toBe('LOBBY BGM');
@@ -216,7 +216,8 @@ describe('router', () => {
     expect(isLiveGameId('aetherland')).toBe(true);
     expect(isLiveGameId('santa-countdown')).toBe(true);
     expect(isLiveGameId('neon-drift')).toBe(true);
-    expect(isLiveGameId('solaris-relic')).toBe(false);
+    expect(isLiveGameId('solaris-relic')).toBe(true);
+    expect(getCatalogEntry('solaris-relic')?.routePath).toBe('/play/solaris-relic');
     expect(getRouteHref({ name: 'hub' })).toBe('/');
     expect(getRouteHref({ name: 'play', gameId: 'aetherland' })).toBe('/play/aetherland');
     expect(getRouteHref({ name: 'play', gameId: 'santa-countdown' })).toBe('/play/santa-countdown');

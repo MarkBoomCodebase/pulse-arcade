@@ -202,7 +202,7 @@ export function ArcadeHub({
                 ? 'var(--magenta-text)'
                 : entry.accentColor;
 
-            const rtpLabel = isSanta
+            const rtpLabel = isSanta || entry.id === 'solaris-relic'
               ? entry.rtp
               : `${entry.rtp.replace(' (Target)', '')} sample`;
 

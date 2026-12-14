@@ -43,7 +43,7 @@ const en = {
     catalogSectionTitle: 'PLATFORM GAME MODULES',
     catalogSectionSub:
       'Shared GameModule architecture hosting live playable modules and upcoming white-label releases.',
-    shelfCountLabel: '03 LIVE / 05 UPCOMING',
+    shelfCountLabel: '04 LIVE / 04 UPCOMING',
     lobbyTitle: 'ARCADE GAME HALL',
     filterAll: 'ALL GAMES',
     filterLive: 'PLAYABLE NOW',
@@ -711,7 +711,7 @@ const th: TranslationDictionary = {
     catalogSectionTitle: 'คลังเกมบนแพลตฟอร์ม',
     catalogSectionSub:
       'โครงสร้าง GameModule มาตรฐานเดียว รองรับเกมที่เปิดเล่นจริงและเกมโมดูลใหม่บนแพลตฟอร์ม',
-    shelfCountLabel: 'พร้อมเล่น 3 / เร็วๆ นี้ 5',
+    shelfCountLabel: 'พร้อมเล่น 4 / เร็วๆ นี้ 4',
     lobbyTitle: 'เลือกเกมบนแพลตฟอร์ม',
     filterAll: 'ทุกเกม',
     filterLive: 'เล่นได้ทันที',

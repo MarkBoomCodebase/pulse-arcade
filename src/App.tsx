@@ -29,6 +29,8 @@ const NeonDriftGame = lazy(() =>
   })),
 );
 
+const SolarisRelicGame = lazy(() => import('./games/solaris-relic/SolarisRelicGame'));
+
 const SantaCountdownGame = lazy(() =>
   import('./games/santa-countdown/SantaCountdownGame').then((m) => ({
     default: m.SantaCountdownGame,
@@ -89,6 +91,14 @@ export default function App() {
   const handleTopUp = () => {
     void demoWallet.topUpDemo(5000);
   };
+
+  if (route.name === 'play' && route.gameId === 'solaris-relic') {
+    return (
+      <Suspense fallback={<StageLoadingFallback />}>
+        <SolarisRelicGame locale={locale} onExitToHub={navigateToHub} />
+      </Suspense>
+    );
+  }
 
   if (route.name === 'play' && route.gameId === 'santa-countdown') {
     return (
