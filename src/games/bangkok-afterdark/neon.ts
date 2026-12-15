@@ -25,6 +25,7 @@ export function neon() {
     uWave: float(1),
     uPulse: float(0),
     uNight: float(0),
+    uRush: float(0),
   });
   const filter = new Filter({
     glProgram: GlProgram.from({ vertex, fragment, name: 'afterdark-rain' }),

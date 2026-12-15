@@ -2,60 +2,12 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Action } from './performer';
 
-const up = new T.Vector3(0, 1, 0);
-const smooth = (t: number) => T.MathUtils.smoothstep(t, 0, 1);
+import { rival } from './rival';
+import { cue, smooth, bell } from './choreography';
+import { effects } from './fightFx';
+import { strike } from './sound';
+import { cycleLength, walkPose, walkYaw } from './walk';
 const mix = T.MathUtils.lerp;
-function heartGem() {
-  const path = new T.Shape();
-  path.moveTo(0, 0.4);
-  path.bezierCurveTo(-0.74, 1.4, -1.78, 0.24, 0, -0.95);
-  path.bezierCurveTo(1.78, 0.24, 0.74, 1.4, 0, 0.4);
-  const shape = new T.ExtrudeGeometry(path, {
-    depth: 0.2,
-    bevelThickness: 0.13,
-    bevelSize: 0.1,
-    bevelSegments: 3,
-    curveSegments: 20,
-  });
-  shape.center();
-  return new T.Mesh(shape, [
-    new T.MeshStandardMaterial({ color: 0xff1161, emissive: 0xa90539, roughness: 0.18 }),
-    new T.MeshStandardMaterial({ color: 0xffbe3b, emissive: 0xaf4b02, roughness: 0.25 }),
-  ]);
-}
-function burstRing() {
-  const geo = new T.BufferGeometry();
-  const points = [];
-  for (let i = 0; i < 92; i++) points.push(i * 2.4, (i % 17) / 17, (i % 13) / 13);
-  geo.setAttribute('position', new T.Float32BufferAttribute(points, 3));
-  const mat = new T.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uColor: { value: new T.Color(0xffb43a) } },
-    vertexShader: `
-   uniform float uTime;varying float life;
-   void main(){
-     float a=position.x;
-     float t=fract(uTime*1.8+position.y);
-     life=sin(t*3.14159);
-     float r=.025+t*(.10+.21*position.z);
-     vec3 p=vec3(cos(a)*r,sin(a)*r+.08*t*t,.01);
-     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-     gl_PointSize=life*(5.+position.z*18.);
-   }`,
-    fragmentShader: `
-   varying float life;uniform vec3 uColor;
-   void main(){
-     vec2 p=abs(gl_PointCoord-.5);
-     float l=max(0.,1.-(p.x+p.y+22.*p.x*p.y)*2.);
-     gl_FragColor=vec4(mix(uColor,vec3(1.),l*l),l*life);
-   }`,
-    blending: T.AdditiveBlending,
-    depthWrite: false,
-    transparent: true,
-  });
-  const cloud = new T.Points(geo, mat);
-  cloud.frustumCulled = false;
-  return cloud;
-}
 // Rest-space facial landmarks for the Bangkok GLB, in metres. The supplied
 // skeleton ends at the head. Apply eyelids before lighting and jaw before skinning.
 function facialMotion(model: T.Object3D) {
@@ -161,136 +113,236 @@ export async function createDriver() {
     b.quaternion.premultiply(inverse.multiply(adjust).multiply(parentQ));
     b.updateWorldMatrix(true, false);
   }
-  const arms = (['Right', 'Left'] as const).map((name, i) => ({
-    sign: i === 0 ? -1 : 1,
-    arm: bone(name + 'Arm'),
-    fore: bone(name + 'ForeArm'),
-    hand: bone(name + 'Hand'),
-    a: new T.Vector3(),
-    f: new T.Vector3(),
+  const parts=(['Right','Left'] as const).map((name,i)=>({
+    s:i===0?-1:1, arm:bone(name+'Arm'), fore:bone(name+'ForeArm'), hand:bone(name+'Hand'),
+    thigh:bone(name+'UpLeg'), shin:bone(name+'Leg'), foot:bone(name+'Foot'), toe:bone(name+'ToeBase'),
   }));
-  const hemi = new T.HemisphereLight(0xffeafa, 0xffd1c1, 1.45);
-  function sun(hex: number, power: number, x: number, y: number, z: number) {
-    const l = new T.DirectionalLight(hex, power);
-    l.position.set(x, y, z);
-    scene.add(l);
-    return l;
-  }
-  scene.add(hemi);
-  sun(0xffede5, 2.15, 2, 4, 4);
-  sun(0x36e3ff, 3.4, 3, 1, -2);
-  sun(0xff1068, 4.1, -3, 2, -1);
-  const flash = new T.PointLight(0xff9620, 0, 1.5);
-  scene.add(flash);
-  const heart = heartGem(),
-    stars = burstRing();
-  scene.add(heart, stars);
-  let mobile = false,
-    w = 0,
-    h = 0,
-    elapsed = 0,
-    scaleY = 1.08,
-    top = 1.77;
-  function layout() {
-    const box = document.querySelector('#reels')!.getBoundingClientRect();
-    mobile = innerWidth / innerHeight <= 1.2;
-    w = mobile ? Math.round(box.width * 0.55) : Math.floor(box.x);
-    h = mobile ? Math.floor(box.y - 2) : innerHeight;
-    canvas.style.left = (mobile ? Math.round(box.x) : 0) + 'px';
-    renderer.setSize(Math.max(1, w), Math.max(1, h));
-  }
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let t = 0,
-    watch = 0,
-    cheer = 0,
-    reaching = 0,
-    join = 0,
-    wave = 0,
-    bounce = 0;
-  function update(dt: number, action: Action, progress: number, fx: boolean) {
-    if (canvas.hidden) return;
-    elapsed += dt;
-    if (elapsed < 1000 / 46) return;
-    dt = elapsed;
-    elapsed = 0;
-    if (!reduced) t += dt * 0.001;
-    const p = reduced ? 0.33 : progress;
-    const k = reduced ? 1 : 1 - Math.exp(-dt * 0.014);
-    const idle = action === 'idle',
-      spin = action === 'spin' || action === 'anticipate';
-    const energy = idle || spin ? 0 : smooth(p * 7) * (1 - smooth((p - 0.83) * 6));
-    const lift = action === 'afterdark' || action === 'bonus';
-    const affection = action === 'mega';
-    const beat = lift ? Math.sin(p * 5 * Math.PI) : Math.sin(p * 4 * Math.PI);
-    watch = mix(watch, spin ? 1 : 0, k);
-    cheer = mix(cheer, energy, k);
-    join = mix(join, affection ? energy : 0, k);
-    reaching = mix(reaching, lift ? energy * (0.79 + 0.21 * beat) : 0, k);
-    wave = mix(wave, action === 'big' || action === 'bonus' ? energy : 0, k);
-    bounce = mix(bounce, energy * beat, k);
-    const breath = Math.sin(2.65 * t),
-      sway = Math.sin(1.62 * t);
-    root.position.set(0.009 * sway, 0.005 * breath + 0.024 * cheer + 0.019 * bounce - 0.024 * watch, 0);
-    const heading = 0.35 + 0.11 * sway + 0.16 * watch - 0.32 * cheer;
-    localTurn(waist, 0.055 * watch, heading * 0.54, 0.035 * sway + 0.04 * bounce);
-    localTurn(chest, 0.16 * watch - 0.09 * cheer, heading * 0.46, 0.022 * breath - 0.08 * reaching);
-    localTurn(
-      skull,
-      -0.06 + 0.025 * breath + 0.13 * watch - 0.15 * cheer + 0.1 * bounce,
-      0.065 * Math.sin(t * 1.32) - 0.15 + 0.43 * watch,
-      0.045 * sway - 0.14 * join + 0.075 * wave,
-    );
-    for (const { sign: s, arm, fore, hand, a, f } of arms) {
-      const primary = s < 0;
-      const high = primary ? reaching : action === 'bonus' ? reaching : 0;
-      const punch = (primary ? cheer : wave) * (1 - join);
-      const close = Math.max(join, watch);
-      const upperX = mix(0.12 - 0.04 * punch, 0.1, close) - 0.12 * high;
-      const upperY = mix(-1 + 0.47 * punch, 1.05, high);
-      const upperZ = mix(0.09 + 0.65 * punch, 0.5, close) + 0.58 * Math.sin(high * Math.PI);
-      const foreX =
-        mix(mix(primary ? -0.34 : -0.26, -0.19, punch), -0.47, close) +
-        wave * 0.23 * Math.sin(t * 13) * (1 - high);
-      const foreY = mix(primary ? -0.59 : -0.2, 0.94, Math.max(close, punch));
-      const foreZ = mix(mix(0.7, 0.32, punch), 0.5, close);
-      target.set(s * upperX, upperY, upperZ).normalize();
-      a.lerp(target, k).normalize();
-      target.set(s * foreX, foreY, foreZ).normalize();
-      f.lerp(target, k).normalize();
-      aim(arm, fore, a.x, a.y, a.z);
-      aim(fore, hand, f.x, f.y, f.z);
-      localTurn(hand, 0.12 * watch, 0, s * (0.06 + 0.22 * wave * Math.sin(t * 12)));
+  const legLengths = parts.map(({ thigh, shin, foot }) => ({
+    thigh: thigh.getWorldPosition(origin).distanceTo(shin.getWorldPosition(end)),
+    shin: shin.getWorldPosition(origin).distanceTo(foot.getWorldPosition(end)),
+  }));
+  // The auto-rig ends at the wrists. Fit padded gloves over the enclosed hand silhouette.
+  const leather=new T.MeshStandardMaterial({color:0xbe1124,roughness:.35});
+  const trim=new T.MeshStandardMaterial({color:0xffbe57,metalness:.56,roughness:.27});
+  const padding=new T.SphereGeometry(1,16,12);
+  const gloves=parts.map(({fore,hand,s})=>{
+    const glove=new T.Group();
+    fore.add(glove);
+    glove.position.copy(hand.position);
+    const pad=new T.Mesh(padding,leather);
+    pad.scale.set(6.6,8.4,7.4);
+    pad.position.y=5.6;
+    glove.add(pad);
+    const thumb=new T.Mesh(padding,leather);
+    thumb.scale.set(3.4,5,3.8);
+    thumb.position.set(s*4.6,3.6,2.8);
+    glove.add(thumb);
+    const cuff=new T.Mesh(new T.CylinderGeometry(5.6,5.1,6,18),leather);
+    cuff.position.y=-1;
+    glove.add(cuff);
+    for(const y of [-3.2,1.1]){
+      const band=new T.Mesh(new T.CylinderGeometry(5.65,5.65,.98,18),trim);
+      band.position.y=y;
+      glove.add(band);
     }
-    const right = arms[0].hand.getWorldPosition(origin);
-    const left = arms[1].hand.getWorldPosition(end);
-    heart.visible = join > 0.09;
-    heart.position.lerpVectors(right, left, 0.5);
-    heart.position.y += 0.083;
-    heart.position.z += 0.12;
-    heart.rotation.y = 0.25 * Math.sin(t * 5);
-    heart.scale.setScalar(join * (0.072 + 0.007 * Math.sin(t * 10)));
-    stars.visible = fx && cheer > 0.08;
-    stars.position.copy(heart.visible ? heart.position : right);
-    stars.position.z += 0.08;
-    stars.material.uniforms.uTime.value = t;
-    stars.material.uniforms.uColor.value.set(heart.visible ? 0xff1580 : 0xffc217);
-    flash.position.copy(stars.position);
-    flash.position.z += 0.25;
-    flash.intensity = fx ? 0.115 * cheer : 0;
-    const headroom = mobile ? Math.min(0.35, 62 / h) : 0.086;
-    const minWidth = (mobile ? 0.56 : 0.54) + wave * 0.145 + 0.055 * reaching;
-    scaleY = mix(scaleY, Math.max((minWidth * h) / w, (mobile ? 0.86 : 1.03) + 0.23 * reaching), k);
-    top = mix(top, 1.73 + headroom * scaleY + 0.21 * reaching + 0.075 * wave, k);
-    face(t, action, p, cheer);
-    const half = (scaleY * w) / h / 2;
-    camera.top = top;
-    camera.bottom = top - scaleY;
-    camera.left = -half;
-    camera.right = half;
-    camera.position.set(0, 0, 3);
-    camera.up.copy(up);
-    camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
+    return glove;
+  });
+  const foe=rival();
+  scene.add(foe.group, new T.HemisphereLight(0xffe4ef,0xffaa95,1.61));
+  function sun(hex:number, power:number, x:number,y:number,z:number) {
+    const l=new T.DirectionalLight(hex,power);
+    l.position.set(x,y,z);
+    scene.add(l);
+  }
+  sun(0xffede5,2.1,1,3,4);
+  sun(0x30dfff,4.8,3,1,-2);
+  sun(0xff1740,4,-3,2,-1);
+  const flash=new T.PointLight(0xffaa32,0,2.4);
+  scene.add(flash);
+  function shadow() {
+    const disc=new T.Mesh(new T.PlaneGeometry(1.06,.156),new T.ShaderMaterial({
+      transparent:true, depthWrite:false, vertexShader:`
+        varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec2 v;void main(){
+        float r=length((v-.5)*2.);
+        gl_FragColor=vec4(.012,.005,.055,.88*(1.-smoothstep(.2,1.,r)));}`
+    }));
+    scene.add(disc);
+    return disc;
+  }
+  const shade=shadow(), otherShade=shadow();
+  const box=document.querySelector<HTMLElement>('#fight')!;
+  const street=document.querySelector<HTMLElement>('#street')!;
+  const title=document.querySelector<HTMLElement>('#technique')!;
+  const rush=document.querySelector<HTMLElement>('#rush')!;
+  const trail=effects(document.querySelector<HTMLCanvasElement>('#traces')!);
+  let w=1,h=1;
+  function layout(){
+    if(box.hidden) return;
+    const wide=matchMedia('(min-aspect-ratio:6/5)').matches;
+    const rect=rush.getBoundingClientRect();
+    const topRow=Math.max(...['#lobby','#tools'].map(id=>document.querySelector(id)!.getBoundingClientRect().bottom));
+    const margin=Math.max(7,innerWidth*.017);
+    const top=topRow+Math.max(9,innerHeight*.012);
+    w=Math.max(1,Math.round(wide?rect.x-2*margin-rect.width*.018:rect.width));
+    h=Math.max(1, Math.floor(wide?Math.min(innerHeight-top-10,w*.725):rect.y-top-5));
+    box.style.left=(wide?margin:rect.x)+'px';
+    box.style.top=(wide?Math.max(top,(innerHeight-h)/2):top)+'px';
+    box.style.width=w+'px';
+    box.style.height=h+'px';
+    renderer.setSize(w,h);
+    trail.resize(w,h);
+  }
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const v=new T.Vector3();
+  const point=(x:number,y:number,z=0)=>{
+    v.set(x,y,z).project(camera);
+    return [(v.x+1)*w*.5,(1-v.y)*h*.5] as const;
+  };
+  let t=0, elapsed=0, travel=0, guard=0, heroX=-.41, foeX=4, zoom=0;
+  let last:Action='idle', prev=-1, retreat=0;
+  let hitClock=10, force=0;
+  function update(dt:number, action:Action, progress:number, enabled:boolean) {
+    if (canvas.hidden || box.hidden) return;
+    elapsed+=dt;
+    if (elapsed<1000/50 && action===last && progress<1) return;
+    dt=elapsed;
+    elapsed=0;
+    const fx=enabled&&!reduced;
+    const advance=reduced?0:dt*.001;
+    t+=advance;
+    const p=reduced ? (cue(action,0).seq?.hits.at(-1)?.[0] ?? .4) : progress;
+    const c=cue(action,p);
+    const {seq,level,move,kick,knee,arc,amount,prep,phase,recoil}=c;
+    const idle=action==='idle', enter=action==='spin', escape=action==='escape';
+    const changed=action!==last||p<prev;
+    if(changed){
+      prev=-1;
+      if(idle) {retreat=1; trail.clear();hitClock=10;}
+      if(enter) {foeX=3.25;retreat=0;}
+      title.hidden=!seq;
+      title.textContent=seq?.label??'';
+    }
+    const impact=seq && seq.hits.some(([at])=>prev<at&&p>=at);
+    if(impact && !reduced && p<1) {
+      hitClock=0;
+      force=level+1;
+      strike(level, kick||knee||move==='elbow');
+    }
+    last=action;prev=p;
+    const flinch=Math.max(0,1-hitClock/.19);
+    const spring=reduced?1:1-Math.exp(-dt*.014);
+    guard=mix(guard,idle?0:enter?smooth((p-.1)*2.2):1,spring);
+    retreat=Math.max(0,retreat-advance*2.8);
+    const walk=1-guard;
+    travel+=advance*.99*walk;
+    const sway=Math.cos(2*Math.PI*(travel/cycleLength-.035)), bounce=Math.sin(t*9);
+    const duck=enter?bell(p,.53,.74,.8,1):escape?bell(p,0,.19,.31,.77):0;
+    const incoming=enter?bell(p,.49,.72,.76,1):0;
+    const finish=c.end?smooth(phase*1.72):0;
+    const fade=c.end?smooth(phase*1.7-.25):0;
+    const reach=kick ? .90 : knee ? .48 : move==='elbow' ? .45 : move==='jab' ? .55 : .65;
+    const baseHeight=Math.max(2.37,3.14*h/w);
+    box.classList.toggle('in-action',!!seq||enter||escape);
+    const levelZoom=fx ? .042*amount+.012*level*amount+.012*force*flinch:0;
+    zoom=mix(zoom,levelZoom,spring);
+    const height=baseHeight*(1-zoom), width=height*w/h;
+    const approach=enter?smooth((p-.045)/.655):1;
+    heroX=mix(heroX,idle?-.41:escape?-.51-.12*Math.sin(p*Math.PI):-.54-.13*duck+.165*amount-.064*prep,spring);
+    const enemyTarget=enter?mix(width*.54+.42,.35,approach):escape?.31+p*p*width*.66:
+      -.54+.92+amount*(reach-.72)+.15*recoil+finish*(width*.41+.3);
+    if(idle)foeX+=advance*5.2;
+    else foeX=enter||escape?enemyTarget:mix(foeX,enemyTarget,reduced?1:1-Math.exp(-dt*.027));
+    foe.group.visible=!idle || (retreat>0 && foeX<width*.55);
+    otherShade.visible=foe.group.visible;
+    foe.pose(t,enter?1-approach:escape?1:0,incoming,recoil,fade);
+    foe.group.position.x=foeX;
+    foe.group.position.z=-.09;
+    foe.group.rotation.z=-.11*recoil-.37*fade;
+    shade.position.set(heroX,.02,-.31);
+    shade.scale.x=.9-.39*arc;
+    otherShade.position.set(foeX,.02,-.33);
+    const spin=move==='spin'?smooth((phase+1)/.96)*2*Math.PI:0;
+    const yaw=mix(walkYaw,1.12,guard)+.22*amount-.28*prep+spin;
+    const hop=arc*(move==='fly'?.365:.255);
+    const lift=hop+.085*amount*(move==='knee'?1:0);
+    root.position.set(heroX, lift-.032*guard-.12*duck-.073*prep+.013*guard*bounce,0);
+    root.rotation.y=yaw;
+    const lean=.055*walk+.45*duck+.16*prep+(kick?-.48:knee?-.14:.19)*amount;
+    localTurn(waist,lean*.39,-.18*prep+.08*amount,0);
+    localTurn(chest,lean*.6,.08*walk*sway+.12*prep+(move==='jab'?-.19:.21)*amount,-.05*amount);
+    localTurn(skull,-lean*.72-.03, .05+.08*guard,.03*bounce);
+    face(t,action,p,0);
+    // Pose both limbs relative to the character's heading, retaining the GLB's bind transforms.
+    const cy=Math.cos(yaw),sy=Math.sin(yaw);
+    function swing(b:T.Bone, end:T.Bone, angle:number, out:number) {
+      const z=Math.sin(angle);
+      aim(b,end,cy*out+sy*z,-Math.cos(angle),cy*z-sy*out);
+    }
+    const gloveScale=smooth(guard*3);
+    for(const glove of gloves) glove.scale.setScalar(gloveScale);
+    for(const {s,arm,fore,hand,thigh,shin,foot,toe} of parts) {
+      hand.scale.setScalar(1-.58*gloveScale);
+      const drive=s<0;
+      const sizes=legLengths[drive ? 0 : 1];
+      const gait=walkPose(travel,s,sizes.thigh,sizes.shin);
+      const stride=gait.arm;
+      const lead=drive?1:-1;
+      let upper=mix(-stride*.36,.5+lead*.13+.06*bounce,guard);
+      let lower=mix(.33-stride*.34,2.99-lead*.21,guard);
+      const punch=(move==='jab'?!drive:drive) && !kick&&!knee;
+      if (punch) {
+        upper=mix(upper,move==='elbow'?1.61:1.63,amount);
+        lower=mix(lower,move==='elbow'?3.66:1.7,amount);
+      } else if(kick||knee) {
+        upper=mix(upper,drive?-.95:1.16,amount);
+        lower=mix(lower,drive?-.38:2.54,amount);
+      }
+      swing(arm,fore,upper,s*(.14+.12*guard+.12*prep));
+      swing(fore,hand,lower,-s*.16*guard);
+      localTurn(hand,0,0,0);
+      const crouch=.56*duck+.39*prep;
+      let top=mix(gait.upper,.32+.31*lead,guard)+crouch;
+      let bottom=mix(gait.lower,-.31+.31*lead,guard)-crouch;
+      if (drive && (kick || knee)) {
+        top=mix(top,1.57+.19*prep,prep);
+        bottom=mix(bottom,.06,prep);
+        top=mix(top,kick?2.1:1.98,amount);
+        bottom=mix(bottom,kick?1.91:.06,amount);
+      } else if(!drive) {
+        top=mix(top,-.02,amount);
+        bottom=mix(bottom,-.2,amount)-arc*.86;
+      }
+      swing(thigh,shin,top,mix(gait.out,s*.137,guard));
+      swing(shin,foot,bottom,mix(gait.out,s*.045,guard));
+      swing(foot,toe,mix(gait.toe,.74+Math.max(0,bottom)*.69,guard),s*.11);
+    }
+    let ground=Infinity;
+    for(const {toe,foot} of parts) {
+      ground=Math.min(ground,toe.getWorldPosition(origin).y-.045,foot.getWorldPosition(origin).y-.12);
+    }
+    root.position.y += (1-arc)*(-ground + hop) - duck*.02;
+    const jig=fx?flinch*force*.009:0;
+    const cx=idle?0:Math.sin(hitClock*134)*jig;
+    const floor=height*.155-hop*.62+Math.cos(hitClock*111)*jig;
+    camera.position.set(cx,0,4);
+    camera.left=-width/2;camera.right=width/2;
+    camera.bottom=-floor;camera.top=height-floor;
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    const scale=h/height;
+    street.style.backgroundPositionX=(-travel*h/baseHeight+Math.sin(hitClock*134)*jig*scale)+'px';
+    street.style.transform='scale('+(1+zoom*.43)+')';
+    flash.intensity=fx?flinch*force*.64:0;
+    flash.position.set(foeX-.22,1.23,.51);
+    flash.color.set(level===2?0x32faff:0xffad44);
+    const limb=parts[move==='jab'?1:0];
+    const contact=knee?limb.shin:kick?limb.toe:move==='elbow'?limb.fore:limb.hand;
+    contact.getWorldPosition(origin);
+    const tip=point(origin.x+(kick ? .025 : .078),origin.y,origin.z);
+    if (impact && fx)trail.hit(tip[0],tip[1],level);
+    trail.draw(advance,fx,scale,tip,seq&&amount>.24?level:-1);
+    renderer.render(scene,camera);
+    hitClock+=advance;
   }
   function destroy() {
     canvas.remove();

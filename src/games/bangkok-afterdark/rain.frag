@@ -10,6 +10,7 @@ uniform float uWave;
 uniform float uAspect;
 uniform float uCenter;
 uniform float uNight;
+uniform float uRush;
 float noise21(vec2 p){
   vec3 p3=fract(p.xyx*vec3(.1031,.11369,.13787));
   p3+=dot(p3,p3.yzx+19.19);
@@ -37,6 +38,7 @@ void main(){
   float ripple=sin(xy.y*289.+3.*t+sin(xy.x*27.))*sin(xy.y*72.-2.*t);
   uv.x+=(ripple*road*2.9)*uInputSize.z;
   uv-=delta*.06*shock;
+  uv = mix(uv, vec2(.5,.46), .038*uRush);
   vec3 c=texture(uTexture,uv).rgb;
   vec2 off=uInputSize.zw*vec2(3.5,2.0);
   vec3 glow=(texture(uTexture,uv+off).rgb+texture(uTexture,uv-off).rgb+texture(uTexture,uv+vec2(-off.x,off.y)).rgb+texture(uTexture,uv+vec2(off.x,-off.y)).rgb)*.25;
@@ -48,5 +50,12 @@ void main(){
   c+=shock*vec3(1.,.34,.13);
   c+=vec3(.3,.045,.14)*uPulse;
   c*=1.-.65*smoothstep(.25,.75,length(xy-.5));
+  // Moving edge streaks follow the acceleration and the recoil of each drop.
+  float angle = atan(delta.y,delta.x+0.00001);
+  float lane = floor((angle+3.15)*32.);
+  float seed = noise21(vec2(lane,13.));
+  float dash = fract(rad*1.9 - t*(1.4+seed) + seed*8.);
+  float beam = pow(max(0.,sin((angle+3.15)*201.06)),12.) * smoothstep(.45,.98,dash);
+  c += mix(vec3(.12,.8,1.),vec3(1.,.15,.33),seed)*beam*uRush*smoothstep(.23,.52,rad)*.86;
   finalColor=vec4(c,1.);
 }

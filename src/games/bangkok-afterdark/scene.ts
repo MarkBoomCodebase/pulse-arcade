@@ -1,7 +1,7 @@
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import { createPerformer } from './performer';
 import { neon } from './neon';
-import type { Round } from './engine';
+import type { Round, Stage } from './engine';
 function paint(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
   const cvs = document.createElement('canvas');
   cvs.width = w;
@@ -188,6 +188,10 @@ export async function createScene() {
     return { wrap, item, set };
   });
   grid.addChild(line);
+  const tuk = new Sprite(icons[2]);
+  tuk.anchor.set(0.5);
+  tuk.visible = false;
+  grid.addChild(tuk);
   const coinArt = coin();
   const starArt = paint(64, 64, (c) => {
     c.fillStyle = '#fffadf';
@@ -296,6 +300,7 @@ export async function createScene() {
     values.uTime = now % 2048;
     values.uWave = Math.min(1, burst / 1.2);
     values.uPulse = power;
+    values.uRush *= Math.exp(-dt * 0.003);
     power *= Math.exp(-dt * 0.004);
     const jolt = power * (1 + tier) * 1.5;
     machine.position.set(boardX + Math.cos(burst * 130) * jolt, boardY + Math.sin(burst * 80) * jolt);
@@ -319,6 +324,7 @@ export async function createScene() {
   const x = (i: number) => 100 + 200 * Math.floor(i / 3),
     y = (i: number) => cell * (0.5 + (i % 3));
   function show(board: number[]) {
+    tuk.visible = false;
     lights.enabled = false;
     beams.uSpin = -1;
     glow.clear();
@@ -353,6 +359,7 @@ export async function createScene() {
     lights.enabled = enabled;
     return run(ms, (p) => {
       actor.react('spin', p);
+      values.uRush = Math.sin(Math.PI * p) * 0.92;
       beams.uSpin = p;
       for (const [col, reel] of strips.entries()) {
         const t = Math.min(1, p / (0.56 + col * 0.11));
@@ -374,8 +381,8 @@ export async function createScene() {
       }
     });
   }
-  function light(result: Round, p: number) {
-    actor.react(result.bonus || result.tier ? 'anticipate' : 'small', p);
+  function light(result: Round, p: number, step = 0) {
+    actor.react(!result.win ? 'anticipate' : (['small','cross','knee','sweep'] as const)[step], p);
     const groups = result.hits;
     const wins = new Set(groups.flatMap((h) => h.cells));
     if (result.bonus) result.masks.forEach((i) => wins.add(i));
@@ -406,6 +413,82 @@ export async function createScene() {
       }
     }
   }
+  function tumble(stage: Stage, next: Stage, p: number) {
+    const cut = 0.3;
+    line.clear();
+    glow.clear();
+    actor.react('anticipate', p);
+    values.uRush = Math.sin(p * Math.PI);
+    if (p < cut) {
+      const t = p / cut;
+      for (const i of stage.removed) {
+        const wrap = slots[i].wrap;
+        wrap.scale.set(1 + 0.17 * Math.sin(t * Math.PI) - t ** 3);
+        wrap.alpha = 1 - t * t;
+        glow.circle(x(i), y(i), 35 + 72 * t).stroke({ width: 15 * (1 - t), color: 0xffde76 });
+      }
+      return;
+    }
+    for (let i = 0; i < 15; i++) {
+      const { wrap, set } = slots[i];
+      set(next.round.board[i]);
+      const origin = next.origins[i], distance = i % 3 - origin;
+      const t = Math.min(1, Math.max(0, (p - cut - 0.026 * Math.floor(i / 3)) / 0.58));
+      const fall = t < 0.76 ? (t / 0.76) ** 2 : 1 + 0.054 * Math.sin((t - 0.76) * Math.PI / 0.24);
+      wrap.alpha = 1;
+      wrap.position.set(x(i), y(i) - cell * distance * (1 - fall));
+      wrap.scale.set(1, 1 + (distance ? 0.14 * Math.sin(t * Math.PI * 2) : 0));
+    }
+  }
+  function collect(stops: number[], p: number) {
+    glow.clear();
+    line.clear();
+    actor.react('anticipate', p);
+    for (const i of stops) {
+      slots[i].wrap.scale.set(1 + 0.14 * Math.sin(p * Math.PI));
+      glow.roundRect(x(i)-91, y(i)-90, 182, 180, 18).stroke({ width: 5, color: 0xffcf53 });
+      if (!enabled) continue;
+      for (let j = 0; j < 9; j++) {
+        const a = Math.max(0, p - j * .018);
+        const px = x(i) * (1-a) + 191*a;
+        const py = y(i) * (1-a) - 31*a - 104*Math.sin(a*Math.PI);
+        line.circle(px, py, 13 - j).fill({ color: j ? 0xffad1d : 0xfffee1, alpha: 1-j*.1 });
+      }
+    }
+  }
+  function wild(row: number, p: number) {
+    const center = 6 + row;
+    actor.react('spin', p);
+    values.uRush = Math.sin(p * Math.PI);
+    glow.clear();
+    line.clear();
+    const track = y(center);
+    const pos = -130 + 1260 * p;
+    tuk.visible = enabled && p < 1;
+    tuk.position.set(pos, track - 9 * Math.sin(p * Math.PI * 8));
+    tuk.rotation = -.05 + .07 * Math.cos(10 * p);
+    tuk.width = 166 + 38 * Math.sin(p * Math.PI);
+    tuk.height = tuk.width * .94;
+    for (let i = 0; i < 15; i++) {
+      slots[i].wrap.alpha = i % 3 === row ? 1 : 0.29;
+    }
+    glow.roundRect(0, track - 93, 1000, 186, 15).fill({color: 0xff8619, alpha: 0.35});
+    for (const offset of [-73, 73]) {
+      line.moveTo(0, track + offset).lineTo(pos, track + offset).stroke({ color: 0xffdd65, width: 7 });
+      line.circle(pos, track + offset, 12).fill(0xfff2bf);
+    }
+    if (enabled) {
+      for (let j=0; j<11; j++) {
+        const start = pos - 40 - j * 19;
+        const h = track + 57 * Math.sin(j * 16);
+        line.moveTo(start - 56, h).lineTo(start, h)
+          .stroke({ width: 7, alpha: 1 - j / 12, color: j % 2 ? 0xff458a : 0x7ffaff });
+      }
+    }
+    const scale = Math.abs(Math.cos(Math.PI * p));
+    slots[center].wrap.scale.set(scale, 1 + 0.12 * (1 - scale));
+    if (p >= 0.5) slots[center].set(0);
+  }
   function fire(level: number, hit: number[]) {
     if (!enabled) return;
     tier = level;
@@ -431,7 +514,9 @@ export async function createScene() {
     }
   }
   function clear() {
+    tuk.visible = false;
     actor.rest();
+    values.uRush = 0;
     for (const p of particles) p.s.visible = false;
     power = 0;
     burst = 2;
@@ -449,6 +534,9 @@ export async function createScene() {
     show,
     spin,
     light,
+    tumble,
+    collect,
+    wild,
     fire,
     clear,
     fx,
