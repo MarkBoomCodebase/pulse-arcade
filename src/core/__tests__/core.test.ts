@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CYBER_KOI_GAME,
   DRAGON_BASS_GAME,
   FLAGSHIP_GAME,
   GAME_CATALOG,
@@ -98,15 +99,15 @@ describe('LocalDemoWalletProvider', () => {
 });
 
 describe('GAME_CATALOG', () => {
-  it('lists 8 games (4 live playable on row 1 + 4 coming soon) with categories and valid cover thumbnails', () => {
+  it('lists 8 games (5 live playable + 3 coming soon) with categories and valid cover thumbnails', () => {
     expect(GAME_CATALOG).toHaveLength(8);
     expect(GAME_CATALOG.map((g) => g.code)).toEqual([
       'PLS-001',
       'PLS-002',
       'PLS-003',
       'PLS-006',
-      'PLS-004',
       'PLS-005',
+      'PLS-004',
       'PLS-007',
       'PLS-008',
     ]);
@@ -132,20 +133,28 @@ describe('GAME_CATALOG', () => {
     expect(DRAGON_BASS_GAME.category).toBe('festival');
     expect(DRAGON_BASS_GAME.routePath).toBe('/play/dragon-bass');
 
+    expect(CYBER_KOI_GAME.id).toBe('cyber-koi');
+    expect(CYBER_KOI_GAME.code).toBe('PLS-005');
+    expect(CYBER_KOI_GAME.status).toBe('live');
+    expect(CYBER_KOI_GAME.category).toBe('fantasy');
+    expect(CYBER_KOI_GAME.routePath).toBe('/play/cyber-koi');
+
     expect(LIVE_GAMES.map((g) => g.id)).toEqual([
       'aetherland',
       'santa-countdown',
       'neon-drift',
       'dragon-bass',
+      'cyber-koi',
     ]);
     expect(WEBGL_GAMES.map((g) => g.id)).toEqual([
       'aetherland',
       'santa-countdown',
       'neon-drift',
       'dragon-bass',
+      'cyber-koi',
     ]);
     expect(HUB_SHELF_GAMES).toHaveLength(7);
-    expect(UPCOMING_GAMES).toHaveLength(4);
+    expect(UPCOMING_GAMES).toHaveLength(3);
     expect(UPCOMING_GAMES.every((g) => g.status === 'coming_soon')).toBe(true);
     expect(getCatalogEntry('aetherland')?.title).toBe('AETHERLAND: MAIN STAGE');
     expect(getCatalogEntry('santa-countdown')?.title).toBe('SANTA COUNTDOWN 2027');
@@ -159,8 +168,8 @@ describe('GAME_CATALOG', () => {
       '/assets/thumbnails/santa-countdown.jpg',
       '/assets/thumbnails/neon-drift.jpg',
       '/assets/thumbnails/dragon-bass.jpg',
-      '/assets/thumbnails/solaris-relic.jpg',
       '/assets/thumbnails/cyber-koi.jpg',
+      '/assets/thumbnails/solaris-relic.jpg',
       '/assets/thumbnails/cosmic-vault.jpg',
       '/assets/thumbnails/phantom-heist.jpg',
     ]);
@@ -186,7 +195,7 @@ describe('i18n', () => {
     expect(th.santa.openNewTab.length).toBeGreaterThan(0);
     expect(en.hub.playNow).toBe('PLAY NOW');
     expect(th.hub.playNow.length).toBeGreaterThan(0);
-    expect(en.hub.shelfCountLabel).toBe('04 LIVE / 04 UPCOMING');
+    expect(en.hub.shelfCountLabel).toBe('05 LIVE / 03 UPCOMING');
     expect(en.hub.lobbyTitle).toBe('ARCADE GAME HALL');
     expect(en.hub.filterAll).toBe('ALL GAMES');
     expect(en.hub.lobbyBgmOn).toBe('LOBBY BGM');

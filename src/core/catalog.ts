@@ -152,6 +152,44 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'ปลุกพลังวิหารมังกรด้วยเอนจิน PixiJS v8 GPU อัญมณีคีย์อาร์ตระดับสตูดิโอ มังกรสวรรค์ 2.5D หายใจตามจังหวะ เชเดอร์ GLSL ช็อกเวฟ มังกรพ่นไฟไวลด์ และซาวด์กลองไทโกะผสานกู่เจิง EDM 130/140 BPM',
   },
   {
+    id: 'cyber-koi',
+    code: 'PLS-005',
+    status: 'live',
+    category: 'fantasy',
+    isWebgl3d: true,
+    title: 'CYBER KOI FORTUNE',
+    subtitle: 'PixiJS v8 5×4 · 1,024 Ways Gold-Wild Slot',
+    subtitleTh: 'สล็อตปลาคาร์ฟไซเบอร์ 5×4 · 1,024 วิธี กรอบทองแปลง Wild',
+    rtp: '96.8%',
+    volatility: 'Medium-High',
+    volatilityTh: 'ปานกลาง-สูง',
+    grid: '5×4',
+    paylines: '1,024 Ways',
+    maxMultiplier: 'x10 Gold Wild',
+    accentColor: '#00F0FF',
+    thumbnail: '/assets/thumbnails/cyber-koi.jpg',
+    bpm: 124,
+    routePath: '/play/cyber-koi',
+    features: [
+      '5×4 1,024 Ways-to-Win on PixiJS v8 GPU with Studio Key-Art Mahjong tiles',
+      'Gold-Plated tiles on Reels 2–4 morph IN PLACE into Cyber Lotus WILDs on win',
+      'Progressive Cascade Multiplier Ribbon (x1–x5 Base / x2–x10 Free Spins)',
+      'Neon Pond Free Spins with 100% Gold-Plated Center Reel 3 + KOI BOOST +25% Ante Bet',
+      '2.5D Swimming Twin Cyber Koi MeshPlane, GLSL Water-Ripple Shader & 124/134 BPM Koto-Synthwave Audio',
+    ],
+    featuresTh: [
+      'กระดาน 5×4 ระบบ 1,024 วิธีชนะบนเอนจิน PixiJS v8 GPU พร้อมไพ่นกกระจอกคีย์อาร์ต',
+      'สัญลักษณ์กรอบทองบนรีล 2–4 ชนะแล้วไม่หาย แปลงร่างเป็น CYBER LOTUS WILD ทันที',
+      'แถบตัวคูณคอมโบสะสม (x1–x5 รอบปกติ / x2–x10 รอบฟรีสปิน)',
+      'ฟรีสปินบ่อน้ำนีออนการันตีรีล 3 กรอบทอง 100% พร้อมปุ่ม KOI BOOST +25% เพิ่มโอกาสเข้าโบนัส 2×',
+      'ปลาคาร์ฟคู่โฮโลแกรม 2.5D ว่ายตามจังหวะ เชเดอร์คลื่นน้ำ GLSL และซาวด์โกโตะ-ซินธ์เวฟ 124/134 BPM',
+    ],
+    descriptionEn:
+      'Dive into the midnight Neo-Kyoto Cyber Koi Sanctuary powered by PixiJS v8. Trigger 1,024-Ways cascades where Gold-Plated tiles on Reels 2–4 morph into Cyber Lotus Wilds, boost scatter odds with KOI BOOST +25%, and unlock 100% Gold Reel 3 in Neon Pond Free Spins.',
+    descriptionTh:
+      'ดำดิ่งสู่บ่อปลาคาร์ฟโฮโลแกรมนีโอเกียวโตบนเอนจิน PixiJS v8 ลุ้นคอมโบ 1,024 วิธีชนะที่ไพ่กรอบทองบนรีล 2–4 แปลงเป็น Cyber Lotus Wild ทันที พร้อมปุ่ม KOI BOOST +25% และรีล 3 กรอบทอง 100% ในรอบฟรีสปิน',
+  },
+  {
     id: 'solaris-relic',
     code: 'PLS-004',
     status: 'coming_soon',
@@ -182,38 +220,6 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'Upcoming celestial clockwork Game Module demonstrating how PULSE ARCADE scales beyond line slots into 6×5 cluster mechanics while sharing the unified Virtual Wallet, bilingual i18n layer, and white-label Operator shell.',
     descriptionTh:
       'เกมโมดูลธีมวิหารนาฬิกาสุริยะที่แสดงศักยภาพการขยายสู่ระบบคลัสเตอร์ 6×5 บนแพลตฟอร์ม PULSE ARCADE โดยใช้ Virtual Wallet กลาง ระบบสองภาษา และโครงสร้างไวท์เลเบลชุดเดียวกัน',
-  },
-  {
-    id: 'cyber-koi',
-    code: 'PLS-005',
-    status: 'coming_soon',
-    category: 'fantasy',
-    title: 'CYBER KOI FORTUNE',
-    subtitle: 'Holographic Neo-Lantern 243-Ways Module',
-    subtitleTh: 'เกมโมดูลปลาคาร์ฟไซเบอร์โคมไฟโฮโลแกรม 243 วิธีชนะ',
-    rtp: '96.8% (Target)',
-    volatility: 'Medium',
-    volatilityTh: 'ปานกลาง',
-    grid: '5×3',
-    paylines: '243 Ways',
-    maxMultiplier: 'x30 Lotus',
-    accentColor: '#00F0FF',
-    thumbnail: '/assets/thumbnails/cyber-koi.jpg',
-    bpm: 124,
-    features: [
-      '243 Ways Holographic Koi collector orbs charging lotus multipliers',
-      'Twin Lantern Respin Lock holding golden koi frames',
-      'Neon Pond Free Spins with synchronized rippling wild trails',
-    ],
-    featuresTh: [
-      'ระบบ 243 วิธีชนะพร้อมลูกแก้วปลาคาร์ฟสะสมตัวคูณดอกบัว',
-      'โคมไฟคู่ล็อกรีสปินเมื่อปรากฏกรอบปลาคาร์ฟทองคำ',
-      'รอบฟรีสปินบ่อน้ำนีออนพร้อมเส้นแสงไวลด์ต่อเนื่อง',
-    ],
-    descriptionEn:
-      'Upcoming holographic lantern sanctuary Game Module crafted for portrait mobile sessions. Showcases 243-Ways math and fluid aquatic neon choreography inside the shared PULSE ARCADE platform shell.',
-    descriptionTh:
-      'เกมโมดูลธีมบ่อปลาคาร์ฟโคมไฟโฮโลแกรมที่ออกแบบมาเพื่อหน้าจอมือถือแนวตั้ง แสดงศักยภาพระบบ 243 วิธีชนะและวิชวลนีออนสุดพลิ้วไหวบนโครงสร้าง PULSE ARCADE',
   },
   {
     id: 'cosmic-vault',
@@ -288,6 +294,8 @@ export const SANTA_COUNTDOWN_GAME: GameCatalogEntry = GAME_CATALOG[1];
 export const NEON_DRIFT_GAME: GameCatalogEntry = GAME_CATALOG[2];
 
 export const DRAGON_BASS_GAME: GameCatalogEntry = GAME_CATALOG[3];
+
+export const CYBER_KOI_GAME: GameCatalogEntry = GAME_CATALOG[4];
 
 export const LIVE_GAMES: readonly GameCatalogEntry[] = GAME_CATALOG.filter(
   (entry) => entry.status === 'live',

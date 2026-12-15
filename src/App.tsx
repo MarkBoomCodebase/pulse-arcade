@@ -4,6 +4,7 @@ import './styles/hub.css';
 import './styles/cabinet.css';
 import './styles/drift.css';
 import './styles/dragon.css';
+import './styles/koi.css';
 
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Locale, WalletSnapshot } from './core/contracts';
@@ -33,6 +34,12 @@ const NeonDriftGame = lazy(() =>
 const DragonBassGame = lazy(() =>
   import('./games/dragon-bass/ui/DragonBassGame').then((m) => ({
     default: m.DragonBassGame,
+  })),
+);
+
+const CyberKoiGame = lazy(() =>
+  import('./games/cyber-koi/ui/CyberKoiGame').then((m) => ({
+    default: m.CyberKoiGame,
   })),
 );
 
@@ -142,6 +149,31 @@ export default function App() {
       <>
         <Suspense fallback={<StageLoadingFallback />}>
           <DragonBassGame
+            wallet={demoWallet}
+            locale={locale}
+            mode="standalone"
+            onExitToHub={() => navigateToHub()}
+            onLocaleChange={setLocale}
+            onOpenHistory={() => setStandaloneHistoryOpen(true)}
+          />
+        </Suspense>
+        <SpinHistoryDrawer
+          open={standaloneHistoryOpen}
+          balance={walletSnap.balance}
+          history={walletSnap.history}
+          locale={locale}
+          onClose={() => setStandaloneHistoryOpen(false)}
+          onTopUp={handleTopUp}
+        />
+      </>
+    );
+  }
+
+  if (route.name === 'play' && route.gameId === 'cyber-koi') {
+    return (
+      <>
+        <Suspense fallback={<StageLoadingFallback />}>
+          <CyberKoiGame
             wallet={demoWallet}
             locale={locale}
             mode="standalone"
