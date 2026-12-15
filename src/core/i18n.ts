@@ -60,6 +60,16 @@ const en = {
     playNow: 'PLAY NOW',
     statusComingSoon: 'COMING SOON',
     inspectModule: 'VIEW MODULE SPECS',
+    sortPriority: 'TOP HITS',
+    sortRtp: 'HIGH RTP',
+    priorityManage: 'PRIORITY',
+    priorityDone: 'DONE',
+    priorityReset: 'RESET',
+    priorityPinTop: 'TOP #1',
+    priorityMoveLeft: 'Move earlier',
+    priorityMoveRight: 'Move later',
+    priorityHotBadge: 'HOT',
+    priorityBannerHint: 'Rank your top-hit games — saved automatically',
     demoNotice:
       'Interactive white-label demonstration using local Virtual Wallet demo credits. No real-money wagering; connect an Operator Remote Game Server (RGS) for regulated production deployments.',
   },
@@ -546,6 +556,16 @@ export type TranslationDictionary = {
     playNow: string;
     statusComingSoon: string;
     inspectModule: string;
+    sortPriority: string;
+    sortRtp: string;
+    priorityManage: string;
+    priorityDone: string;
+    priorityReset: string;
+    priorityPinTop: string;
+    priorityMoveLeft: string;
+    priorityMoveRight: string;
+    priorityHotBadge: string;
+    priorityBannerHint: string;
     demoNotice: string;
   };
   previewModal: {
@@ -911,6 +931,16 @@ const th: TranslationDictionary = {
     playNow: 'เล่นเลย',
     statusComingSoon: 'เร็วๆ นี้',
     inspectModule: 'ดูรายละเอียดโมดูล',
+    sortPriority: 'ยอดฮิต',
+    sortRtp: 'RTP สูงสุด',
+    priorityManage: 'จัดลำดับ',
+    priorityDone: 'เสร็จสิ้น',
+    priorityReset: 'รีเซ็ต',
+    priorityPinTop: 'ดันขึ้น #1',
+    priorityMoveLeft: 'เลื่อนขึ้น',
+    priorityMoveRight: 'เลื่อนลง',
+    priorityHotBadge: 'ฮิต',
+    priorityBannerHint: 'จัดลำดับเกมยอดฮิตตามใจชอบ — บันทึกอัตโนมัติ',
     demoNotice:
       'เดโมแพลตฟอร์มไวท์เลเบลที่ใช้เครดิตทดลองใน Virtual Wallet บนเบราว์เซอร์เท่านั้น ไม่มีการเดิมพันเงินจริง สามารถเชื่อมต่อ Remote Game Server (RGS) ของโอเปอเรเตอร์เพื่อใช้งานจริงได้ทันที',
   },
