@@ -1,0 +1,1099 @@
+/* GOLDEN TRINITY FORTUNE (PLS-008) — Imperial Celestial Gold · Jade · Crimson 9:16 Cabinet */
+
+@keyframes trinityFiligreeSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes trinityDeltaRise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.82);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.08);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -20px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -30px) scale(0.92);
+  }
+}
+
+@keyframes trinityOneAwayPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes trinityShakeSm {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-3px, 2px, 0); }
+  50% { transform: translate3d(3px, -2px, 0); }
+  75% { transform: translate3d(-2px, -1px, 0); }
+}
+
+@keyframes trinityShakeLg {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18% { transform: translate3d(-6px, 4px, 0); }
+  36% { transform: translate3d(6px, -4px, 0); }
+  54% { transform: translate3d(-4px, -3px, 0); }
+  72% { transform: translate3d(4px, 3px, 0); }
+}
+
+.trinity-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #0A0810;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Unobstructed studio sky-temple backdrop (opacity 1, zero burying scrim) */
+.trinity-backdrop-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.trinity-fireworks-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Centered 9:16 Imperial Celestial Cabinet (single-elevation bronze-gold bezel) */
+.trinity-cabinet-slot {
+  position: relative;
+  z-index: 10;
+  width: min(464px, calc((100dvh - 20px) * 0.5625));
+  height: min(880px, calc(100dvh - 20px));
+  min-width: 348px;
+  border-radius: var(--radius-lg);
+  border: 2px solid #B5872E;
+  overflow: hidden;
+  background: #0A0810;
+}
+
+.trinity-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #0A0810;
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.trinity-shell.is-freespins {
+  background: #140914;
+}
+
+.trinity-shell.is-shake-sm {
+  animation: trinityShakeSm 240ms ease-out;
+}
+
+.trinity-shell.is-shake-lg {
+  animation: trinityShakeLg 380ms ease-out;
+}
+
+.trinity-shell :focus-visible {
+  outline: 2px solid #FFB830;
+  outline-offset: 2px;
+}
+
+/* Top Imperial Bar */
+.trinity-topbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #4A3519;
+  background: linear-gradient(180deg, #170F1B 0%, #0D0914 100%);
+  flex-shrink: 0;
+  min-height: 36px;
+}
+
+.trinity-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #FFD269;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.trinity-title-full,
+.trinity-title-short {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trinity-title-short {
+  display: none;
+}
+
+.trinity-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.trinity-top-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  border: 1px solid #4F3A22;
+  background: linear-gradient(180deg, #211622 0%, #130C16 100%);
+  color: #F4E6C8;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.65);
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.trinity-top-btn:hover {
+  border-color: #FFB830;
+  color: #FFE49E;
+}
+
+.trinity-top-btn.is-gold {
+  border-color: #C89328;
+  color: #FFD269;
+}
+
+.trinity-top-btn.is-queued {
+  border-color: #10E8A0;
+  color: #10E8A0;
+}
+
+/* 4-Tier Fixed-Multiplier Jackpot Bar (flat hairline strip, generous vertical inset) */
+.trinity-jackpot-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 7px 6px;
+  background: #120B17;
+  border-bottom: 1px solid #4A3519;
+  flex-shrink: 0;
+}
+
+.trinity-jp-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  border-right: 1px solid #2C1E2E;
+  min-width: 0;
+}
+
+.trinity-jp-cell:last-child {
+  border-right: 0;
+}
+
+.trinity-jp-label {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.trinity-jp-val {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #F4F6FF;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.trinity-jp-cell--MINI .trinity-jp-label { color: #7EE8FF; }
+.trinity-jp-cell--MINOR .trinity-jp-label { color: #10E8A0; }
+.trinity-jp-cell--MAJOR .trinity-jp-label { color: #FF7A94; }
+.trinity-jp-cell--GRAND .trinity-jp-label { color: #FFB830; }
+.trinity-jp-cell--GRAND .trinity-jp-val { color: #FFE394; }
+
+/* TOP SECTION: Live PixiJS 3-Guardian Stage + Overlaid 3-Guardian Vault HUD */
+.trinity-arena {
+  position: relative;
+  height: clamp(168px, 27dvh, 236px);
+  min-height: 168px;
+  flex-shrink: 0;
+  background: #0A0810;
+  border-bottom: 1px solid #593E1E;
+  overflow: hidden;
+}
+
+.trinity-arena-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.trinity-arena-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* 3-Guardian Vault HUD (Color + Shape Dual-Coded seamless bottom dock, zero nested cards) */
+.trinity-guardian-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 6px 4px 6px;
+  background: rgba(10, 8, 16, 0.92);
+  border-top: 1px solid #593E1E;
+  pointer-events: none;
+}
+
+.guardian-hud-pod {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 1px 7px;
+  border-right: 1px solid #2E2034;
+  background: transparent;
+  min-width: 0;
+}
+
+.guardian-hud-pod:last-child {
+  border-right: 0;
+}
+
+.guardian-hud-pod.is-one-away {
+  animation: trinityOneAwayPulse 900ms ease-in-out infinite;
+}
+
+.guardian-hud-pod.is-triggered .guardian-count {
+  color: #FFE49E;
+}
+
+.guardian-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.guardian-shape-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guardian-hud-pod--gold .guardian-shape-tag { color: #FFD269; }
+.guardian-hud-pod--jade .guardian-shape-tag { color: #2CF5B3; }
+.guardian-hud-pod--crimson .guardian-shape-tag { color: #FF7A94; }
+
+.guardian-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.guardian-meter-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #1D1728;
+  overflow: hidden;
+}
+
+.guardian-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 240ms ease-out;
+}
+
+.guardian-hud-pod--gold .guardian-meter-fill { background: #FFB830; }
+.guardian-hud-pod--jade .guardian-meter-fill { background: #10E8A0; }
+.guardian-hud-pod--crimson .guardian-meter-fill { background: #FF2A55; }
+
+.guardian-hud-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #C7D0E8;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.guardian-alert-pill {
+  padding: 0 5px;
+  border-radius: 3px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.guardian-alert-pill--gold { background: #FFB830; color: #09070F; }
+.guardian-alert-pill--jade { background: #10E8A0; color: #051610; }
+.guardian-alert-pill--crimson { background: #FF2A55; color: #FFFFFF; }
+
+.guardian-delta-pop {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 12;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: trinityDeltaRise 920ms ease-out forwards;
+}
+
+.guardian-delta-pop--gold { background: #FFB830; color: #09070F; }
+.guardian-delta-pop--jade { background: #10E8A0; color: #051610; }
+.guardian-delta-pop--crimson { background: #FF2A55; color: #FFFFFF; }
+
+/* Separate BASE WIN vs COLLECTION Telemetry Strip (flat hairline, zero nested cards) */
+.trinity-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 10px;
+  background: #130D1B;
+  border-bottom: 1px solid #4A3519;
+  min-height: 32px;
+  flex-shrink: 0;
+}
+
+.trinity-status-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.trinity-stat-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.trinity-stat-key {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #AEB8D4;
+}
+
+.trinity-stat-val {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #FFD269;
+}
+
+.trinity-stat-val--jade { color: #2CF5B3; }
+.trinity-stat-val--crimson { color: #FF7A94; }
+
+.trinity-mod-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.trinity-mod-chip {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.trinity-mod-chip--gold { background: #FFB830; color: #09070F; }
+.trinity-mod-chip--jade { background: #10E8A0; color: #051610; }
+.trinity-mod-chip--crimson { background: #FF2A55; color: #FFFFFF; }
+.trinity-mod-chip--sync {
+  border: 1px solid #6E5225;
+  background: #1B1316;
+  color: #FFE49E;
+}
+
+/* CENTER SECTION: 5x3 243-Ways PixiJS GPU Reel Board */
+.trinity-reels-stage {
+  position: relative;
+  flex: 1;
+  min-height: 224px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  background: #0C0813;
+}
+
+.trinity-reels-bezel {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  border-radius: 10px;
+  border: 1.5px solid #966D24;
+  background: #08060E;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.75);
+}
+
+.trinity-reels-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.trinity-reels-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Free Spins Active Ribbon inside Reel Stage */
+.trinity-fs-banner {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid #FFB830;
+  background: rgba(16, 8, 22, 0.94);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #FFE49E;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* BOTTOM SECTION: Imperial Celestial Gold-Crimson-Jade Control Deck */
+.trinity-deck {
+  position: relative;
+  padding: 6px 10px 10px;
+  background: linear-gradient(180deg, #160E1D 0%, #0B0712 100%);
+  border-top: 1px solid #593E1E;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.trinity-deck-readouts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #2E2034;
+}
+
+.trinity-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.trinity-metric--center {
+  align-items: center;
+}
+
+.trinity-metric--right {
+  align-items: flex-end;
+}
+
+.trinity-metric-label {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #AEB8D4;
+  letter-spacing: 0.03em;
+}
+
+.trinity-metric-val {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #F4F6FF;
+  white-space: nowrap;
+}
+
+.trinity-metric-val--win {
+  color: #FFB830;
+}
+
+.trinity-bet-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Octagonal Carved Imperial Coin Bet Steppers */
+.trinity-step-btn {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  background: linear-gradient(180deg, #3A2918 0%, #1F150E 100%);
+  color: #FFD269;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 -2px 0 rgba(0, 0, 0, 0.72);
+  transition: background 140ms ease, color 140ms ease, transform 110ms ease;
+}
+
+.trinity-step-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #FFB830 0%, #D98C12 100%);
+  color: #09070F;
+}
+
+.trinity-step-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.trinity-step-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Deck Feature Pills Row (Ante Boost + Buy Trinity + Rules) */
+.trinity-deck-controls {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+/* Notched Imperial Lacquer Sub Buttons */
+.trinity-sub-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 46px;
+  padding: 5px 4px;
+  border: 0;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+  background: linear-gradient(180deg, #241529 0%, #130B18 100%);
+  color: #F2E5C9;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -3px 0 rgba(0, 0, 0, 0.78);
+  transition: background 140ms ease, color 140ms ease, transform 110ms ease;
+}
+
+.trinity-sub-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #331D3A 0%, #1B1022 100%);
+  color: #FFE49E;
+}
+
+.trinity-sub-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.trinity-sub-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.trinity-sub-btn.is-ante-active {
+  background: linear-gradient(180deg, #10E8A0 0%, #09A570 100%);
+  color: #051610;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.4);
+}
+
+.trinity-sub-btn.is-buy {
+  background: linear-gradient(180deg, #8B2038 0%, #4E0E1F 100%);
+  color: #FFE6A3;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 -3px 0 rgba(0, 0, 0, 0.75);
+}
+
+.trinity-sub-btn.is-buy:hover:not(:disabled) {
+  background: linear-gradient(180deg, #B52A48 0%, #6D142B 100%);
+  color: #FFFFFF;
+}
+
+.trinity-sub-btn.is-active {
+  background: #142C24;
+  color: #2CF5B3;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 -3px 0 rgba(0, 0, 0, 0.72);
+}
+
+/* Carved Imperial Octagonal Crimson-Gold SPIN Medallion */
+.trinity-spin-btn {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: radial-gradient(circle at 50% 34%, #FFE18A 0%, #FFB830 48%, #B8640A 100%);
+  color: #09070F;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.48),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.45),
+    0 4px 10px rgba(0, 0, 0, 0.65);
+  transition: transform 120ms ease, background 160ms ease;
+}
+
+.trinity-spin-btn::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(9, 7, 15, 0.48);
+  pointer-events: none;
+}
+
+.trinity-spin-btn::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 14px;
+  right: 14px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.trinity-spin-btn:hover {
+  transform: scale(1.03);
+}
+
+.trinity-spin-btn:active {
+  transform: translateY(2px) scale(0.95);
+}
+
+.trinity-spin-btn.is-spinning {
+  background: radial-gradient(circle at 50% 34%, #82FFE0 0%, #10E8A0 50%, #077E58 100%);
+  color: #051610;
+}
+
+.trinity-spin-btn.is-spinning::before {
+  animation: trinityFiligreeSpin 1.1s linear infinite;
+}
+
+.trinity-spin-btn.is-freespins {
+  background: radial-gradient(circle at 50% 34%, #FF96AD 0%, #E0244D 52%, #7D0B24 100%);
+  color: #FFFFFF;
+}
+
+.trinity-spin-btn.is-freespins::before {
+  border-color: rgba(255, 255, 255, 0.62);
+  animation: trinityFiligreeSpin 1.8s linear infinite;
+}
+
+/* Secondary Quick Bar (Ante + Buy + Auto/Turbo neatly split without crowding) */
+.trinity-deck-secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.trinity-feature-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 0;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  background: linear-gradient(180deg, #211527 0%, #130B18 100%);
+  color: #F2E5C9;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -2px 0 rgba(0, 0, 0, 0.72);
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.trinity-feature-pill:hover:not(:disabled) {
+  background: linear-gradient(180deg, #321F3B 0%, #1B1022 100%);
+  color: #FFE49E;
+}
+
+.trinity-feature-pill.is-ante-active {
+  background: linear-gradient(180deg, #10E8A0 0%, #099A69 100%);
+  color: #051610;
+}
+
+.trinity-feature-pill.is-buy {
+  background: linear-gradient(180deg, #7B1E35 0%, #450D1C 100%);
+  color: #FFE49E;
+}
+
+.trinity-feature-pill.is-buy:hover:not(:disabled) {
+  background: linear-gradient(180deg, #A32746 0%, #5F1126 100%);
+  color: #FFFFFF;
+}
+
+.trinity-feature-pill:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.trinity-pill-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.trinity-pill-cost {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Alert Banner */
+.trinity-alert-toast {
+  position: absolute;
+  bottom: 138px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #FF2A55;
+  background: rgba(24, 9, 18, 0.96);
+  color: #FFE5EC;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Win Celebration Overlay */
+.trinity-win-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(8, 5, 14, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 18px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.trinity-win-fw {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.trinity-win-card {
+  position: relative;
+  z-index: 2;
+  width: min(370px, 100%);
+  padding: 22px 18px;
+  border-radius: 14px;
+  border: 2px solid #FFB830;
+  background: linear-gradient(180deg, #211226 0%, #100916 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.trinity-win-overlay--MEGA .trinity-win-card { border-color: #10E8A0; }
+.trinity-win-overlay--EUPHORIA .trinity-win-card { border-color: #FF2A55; }
+
+.trinity-win-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 4.5vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #FFB830;
+}
+
+.trinity-win-overlay--MEGA .trinity-win-title { color: #2CF5B3; }
+.trinity-win-overlay--EUPHORIA .trinity-win-title { color: #FF7A94; }
+
+.trinity-win-sub {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #E8EEFF;
+}
+
+.trinity-win-amount {
+  font-family: var(--font-mono);
+  font-size: clamp(1.75rem, 6vw, 2.35rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #FFE49E;
+}
+
+.trinity-win-hint {
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #AEB8D4;
+}
+
+/* Rules & Director Modal Styling inside Trinity */
+.trinity-rules-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--truss-hairline);
+}
+
+.trinity-rules-tab {
+  padding: 6px 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--truss-strong);
+  background: var(--bg-bay);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.trinity-rules-tab:hover {
+  border-color: #FFB830;
+  color: var(--text-primary);
+}
+
+.trinity-rules-tab.is-active {
+  border-color: #FFB830;
+  background: #FFB830;
+  color: #09070F;
+}
+
+.trinity-paytable-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  opacity: 1;
+  border: 1px solid #7A5A24;
+  flex-shrink: 0;
+}
+
+.trinity-paytable-rune {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  border: 1px solid #6E5225;
+  background: #171022;
+  color: #FFD269;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.trinity-odds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.trinity-odds-table th,
+.trinity-odds-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--truss-hairline);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.trinity-odds-table th {
+  font-family: var(--font-body);
+  color: #FFD269;
+  font-weight: 700;
+}
+
+.trinity-guardian-rule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.trinity-guardian-rule-card {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--truss-strong);
+  background: #130D1B;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trinity-guardian-rule-card--gold { border-color: #B5872E; }
+.trinity-guardian-rule-card--jade { border-color: #169C70; }
+.trinity-guardian-rule-card--crimson { border-color: #B32645; }
+
+.trinity-guardian-rule-card h3 {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.trinity-guardian-rule-card p {
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+/* Mobile 390x844 Full-Screen Edge-to-Edge Portrait Trinity Cabinet */
+@media (max-width: 680px) {
+  .trinity-backdrop-img,
+  .trinity-fireworks-layer {
+    display: none;
+  }
+
+  .trinity-title-full {
+    display: none;
+  }
+
+  .trinity-title-short {
+    display: inline;
+  }
+
+  .trinity-director-text {
+    display: none;
+  }
+
+  .trinity-cabinet-slot {
+    width: 100vw;
+    height: 100dvh;
+    min-width: 0;
+    border: none;
+    border-radius: 0;
+  }
+
+  .trinity-arena {
+    height: clamp(168px, 26dvh, 212px);
+  }
+
+  .trinity-spin-btn {
+    width: 66px;
+    height: 66px;
+  }
+
+  .trinity-deck {
+    padding: 5px 8px 8px;
+    gap: 5px;
+  }
+
+  .trinity-sub-btn {
+    min-height: 44px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trinity-spin-btn::before,
+  .guardian-hud-pod.is-one-away,
+  .guardian-delta-pop,
+  .trinity-shell.is-shake-sm,
+  .trinity-shell.is-shake-lg {
+    animation: none;
+  }
+}

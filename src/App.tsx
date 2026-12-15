@@ -6,6 +6,7 @@ import './styles/drift.css';
 import './styles/dragon.css';
 import './styles/koi.css';
 import './styles/solaris.css';
+import './styles/trinity.css';
 import './styles/anticipation.css';
 import './styles/voiceBanner.css';
 
@@ -51,6 +52,12 @@ const CosmicVaultGame = lazy(() => import('./games/cosmic-vault/CosmicVaultGame'
 const SolarisRelicGame = lazy(() =>
   import('./games/solaris-relic/ui/SolarisRelicGame').then((m) => ({
     default: m.SolarisRelicGame,
+  })),
+);
+
+const TrinityGame = lazy(() =>
+  import('./games/golden-trinity/ui/TrinityGame').then((m) => ({
+    default: m.TrinityGame,
   })),
 );
 
@@ -234,6 +241,31 @@ export default function App() {
       <>
         <Suspense fallback={<StageLoadingFallback />}>
           <SolarisRelicGame
+            wallet={demoWallet}
+            locale={locale}
+            mode="standalone"
+            onExitToHub={() => navigateToHub()}
+            onLocaleChange={setLocale}
+            onOpenHistory={() => setStandaloneHistoryOpen(true)}
+          />
+        </Suspense>
+        <SpinHistoryDrawer
+          open={standaloneHistoryOpen}
+          balance={walletSnap.balance}
+          history={walletSnap.history}
+          locale={locale}
+          onClose={() => setStandaloneHistoryOpen(false)}
+          onTopUp={handleTopUp}
+        />
+      </>
+    );
+  }
+
+  if (route.name === 'play' && route.gameId === 'golden-trinity') {
+    return (
+      <>
+        <Suspense fallback={<StageLoadingFallback />}>
+          <TrinityGame
             wallet={demoWallet}
             locale={locale}
             mode="standalone"

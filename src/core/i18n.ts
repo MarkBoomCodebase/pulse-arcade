@@ -43,7 +43,7 @@ const en = {
     catalogSectionTitle: 'PLATFORM GAME MODULES',
     catalogSectionSub:
       'Shared GameModule architecture hosting live playable modules and upcoming white-label releases.',
-    shelfCountLabel: '08 LIVE / 01 UPCOMING',
+    shelfCountLabel: '09 LIVE / 01 UPCOMING',
     lobbyTitle: 'ARCADE GAME HALL',
     filterAll: 'ALL GAMES',
     filterLive: 'PLAYABLE NOW',
@@ -70,6 +70,7 @@ const en = {
     priorityMoveRight: 'Move later',
     priorityHotBadge: 'HOT',
     priorityBannerHint: 'Rank your top-hit games — saved automatically',
+    specsAction: 'SPECS',
     demoNotice:
       'Interactive white-label demonstration using local Virtual Wallet demo credits. No real-money wagering; connect an Operator Remote Game Server (RGS) for regulated production deployments.',
   },
@@ -495,6 +496,72 @@ const en = {
       },
     },
   },
+  detailStage: {
+    backToGames: 'Back To Games',
+    fullScreen: 'Full Screen',
+    exitFullscreen: 'Exit Full Screen',
+    maxWin: 'MAX WIN',
+    volatility: 'VOLATILITY',
+    specsTitle: 'GAME SPECIFICATIONS',
+    highlightsTitle: 'KEY FEATURES',
+    specFeature: 'Feature',
+    specPanel: 'Panel',
+    specPaylines: 'Paylines',
+    specRtp: 'RTP',
+    specDisplay: 'Display',
+  },
+  trinity: {
+    title: 'GOLDEN TRINITY FORTUNE',
+    shortTitle: 'GOLDEN TRINITY',
+    engineBadge: 'PIXIJS v8 · 243 WAYS',
+    engineBadgeShort: 'PIXIJS v8',
+    baseWinLabel: 'BASE WIN',
+    collectLabel: 'COLLECTED',
+    vaultSwitchHint: 'Vault synced to bet',
+    oneLeftBadge: '1 LEFT!',
+    awakenedBadge: 'AWAKENED!',
+    freeSpinsLeft: 'FREE SPINS',
+    bonusTotalWin: 'BONUS WIN',
+    anteLabel: 'BOOST +25%',
+    anteTitle: 'TRINITY BOOST (+25% BET)',
+    buyLabel: 'BUY 100×',
+    buyTitle: 'BUY TRINITY BONUS (100× BET)',
+    buyDesc:
+      'Enter the Guardian Awakening immediately at 100× Total Bet — guaranteed Dual Synergy or Triple Trinity Free Spins showcase.',
+    buyConfirm: 'ACTIVATE TRINITY PASS',
+    guardians: {
+      guardian_gold: { name: 'Aurelius', rewardShort: 'COIN VAULT' },
+      guardian_jade: { name: 'Jadeia', rewardShort: '10 FREE SPINS' },
+      guardian_crimson: { name: 'Ignis', rewardShort: '×3–×10 MULT' },
+    },
+    jackpots: {
+      MINI: 'MINI',
+      MINOR: 'MINOR',
+      MAJOR: 'MAJOR',
+      GRAND: 'GRAND',
+    },
+    winTiers: {
+      BIG: 'IMPERIAL BIG WIN',
+      MEGA: 'CELESTIAL MEGA WIN',
+      EUPHORIA: 'TRIPLE TRINITY GRAND',
+    },
+    rules: {
+      title: 'GOLDEN TRINITY RULES & PAYTABLE',
+      subtitle: '5×3 · 243 Ways · Honest Per-Bet Guardian Collection · Max Win 10,000×',
+      tabPaytable: '243 Ways Paytable',
+      tabGuardians: '3 Guardians & Carryover',
+      tabOdds: 'Vault Odds & Synergies',
+      carryoverTitle: 'Honest Fixed-Threshold & Surplus Carryover',
+      carryoverBody:
+        'Each Guardian has an exact fixed target (Gold 15, Jade 12, Crimson 18). Progress is saved independently per Bet Level. Overflow carries into the next cycle (e.g. 14 + 3 = Trigger + 2 carried over), and only triggered Guardians reset.',
+      vaultOddsTitle: 'Gold Sovereign Coin Vault Payout Distribution',
+      synergyTitle: 'Dual Synergy & Triple Trinity Combinations',
+    },
+    director: {
+      title: 'TRINITY DIRECTOR CONSOLE',
+      subtitle: 'Deterministic sales triggers across CASE 01–07',
+    },
+  },
 } as const;
 
 export type TranslationDictionary = {
@@ -566,6 +633,7 @@ export type TranslationDictionary = {
     priorityMoveRight: string;
     priorityHotBadge: string;
     priorityBannerHint: string;
+    specsAction: string;
     demoNotice: string;
   };
   previewModal: {
@@ -869,6 +937,60 @@ export type TranslationDictionary = {
       };
     };
   };
+  detailStage: {
+    backToGames: string;
+    fullScreen: string;
+    exitFullscreen: string;
+    maxWin: string;
+    volatility: string;
+    specsTitle: string;
+    highlightsTitle: string;
+    specFeature: string;
+    specPanel: string;
+    specPaylines: string;
+    specRtp: string;
+    specDisplay: string;
+  };
+  trinity: {
+    title: string;
+    shortTitle: string;
+    engineBadge: string;
+    engineBadgeShort: string;
+    baseWinLabel: string;
+    collectLabel: string;
+    vaultSwitchHint: string;
+    oneLeftBadge: string;
+    awakenedBadge: string;
+    freeSpinsLeft: string;
+    bonusTotalWin: string;
+    anteLabel: string;
+    anteTitle: string;
+    buyLabel: string;
+    buyTitle: string;
+    buyDesc: string;
+    buyConfirm: string;
+    guardians: Record<
+      'guardian_gold' | 'guardian_jade' | 'guardian_crimson',
+      { name: string; rewardShort: string }
+    >;
+    jackpots: Record<'MINI' | 'MINOR' | 'MAJOR' | 'GRAND', string>;
+    winTiers: Record<'BIG' | 'MEGA' | 'EUPHORIA', string>;
+    rules: {
+      title: string;
+      subtitle: string;
+      tabPaytable: string;
+      tabGuardians: string;
+      tabOdds: string;
+      carryoverTitle: string;
+      carryoverBody: string;
+      vaultOddsTitle: string;
+      synergyTitle: string;
+    };
+    director: {
+      title: string;
+      subtitle: string;
+    };
+  };
 };
 
 const th: TranslationDictionary = {
@@ -914,7 +1036,7 @@ const th: TranslationDictionary = {
     catalogSectionTitle: 'คลังเกมบนแพลตฟอร์ม',
     catalogSectionSub:
       'โครงสร้าง GameModule มาตรฐานเดียว รองรับเกมที่เปิดเล่นจริงและเกมโมดูลใหม่บนแพลตฟอร์ม',
-    shelfCountLabel: 'พร้อมเล่น 8 / เร็วๆ นี้ 1',
+    shelfCountLabel: 'พร้อมเล่น 9 / เร็วๆ นี้ 1',
     lobbyTitle: 'เลือกเกมบนแพลตฟอร์ม',
     filterAll: 'ทุกเกม',
     filterLive: 'เล่นได้ทันที',
@@ -941,6 +1063,7 @@ const th: TranslationDictionary = {
     priorityMoveRight: 'เลื่อนลง',
     priorityHotBadge: 'ฮิต',
     priorityBannerHint: 'จัดลำดับเกมยอดฮิตตามใจชอบ — บันทึกอัตโนมัติ',
+    specsAction: 'รายละเอียด',
     demoNotice:
       'เดโมแพลตฟอร์มไวท์เลเบลที่ใช้เครดิตทดลองใน Virtual Wallet บนเบราว์เซอร์เท่านั้น ไม่มีการเดิมพันเงินจริง สามารถเชื่อมต่อ Remote Game Server (RGS) ของโอเปอเรเตอร์เพื่อใช้งานจริงได้ทันที',
   },
@@ -1363,6 +1486,72 @@ const th: TranslationDictionary = {
         tiersDesc:
           'Dragon Combo (< 5× เดิมพัน) • Imperial Win (≥ 5× เดิมพัน) • Celestial Mega (≥ 15× เดิมพัน) • Dragon Overdrive (≥ 35× เดิมพัน)',
       },
+    },
+  },
+  detailStage: {
+    backToGames: 'กลับหน้ารวมเกม',
+    fullScreen: 'เต็มหน้าจอ',
+    exitFullscreen: 'ออกเต็มจอ',
+    maxWin: 'รางวัลสูงสุด',
+    volatility: 'ความผันผวน',
+    specsTitle: 'ข้อมูลจำเพาะของเกม',
+    highlightsTitle: 'จุดเด่นและฟีเจอร์หลัก',
+    specFeature: 'ฟีเจอร์เด่น',
+    specPanel: 'ขนาดกระดาน',
+    specPaylines: 'วิธีชนะ / เพย์ไลน์',
+    specRtp: 'ค่า RTP',
+    specDisplay: 'การแสดงผล',
+  },
+  trinity: {
+    title: 'GOLDEN TRINITY FORTUNE',
+    shortTitle: 'GOLDEN TRINITY',
+    engineBadge: 'PIXIJS v8 · 243 วิธีชนะ',
+    engineBadgeShort: 'PIXIJS v8',
+    baseWinLabel: 'รางวัลพื้นฐาน',
+    collectLabel: 'สะสมพลัง',
+    vaultSwitchHint: 'ซิงค์คลังตามยอดเดิมพัน',
+    oneLeftBadge: 'อีก 1 เดียว!',
+    awakenedBadge: 'ปลุกพลัง!',
+    freeSpinsLeft: 'ฟรีสปินคงเหลือ',
+    bonusTotalWin: 'รางวัลโบนัสรวม',
+    anteLabel: 'บูสต์ +25%',
+    anteTitle: 'TRINITY BOOST (+25% เดิมพัน)',
+    buyLabel: 'ซื้อ 100×',
+    buyTitle: 'ซื้อโบนัส TRINITY (100× เดิมพัน)',
+    buyDesc:
+      'เข้าสู่โหมดปลุกพลังเทพผู้พิทักษ์ทันทีที่ 100× เดิมพันรวม การันตีพลังประสานคู่หรือฟรีสปินไตรเทพ',
+    buyConfirm: 'เปิดโบนัสไตรเทพทันที',
+    guardians: {
+      guardian_gold: { name: 'จักรพรรดิทองคำ', rewardShort: 'คลังเหรียญทอง' },
+      guardian_jade: { name: 'เทพธิดาหยกมรกต', rewardShort: '10 ฟรีสปิน' },
+      guardian_crimson: { name: 'มังกรเพลิงทับทิม', rewardShort: 'คูณ ×3–×10' },
+    },
+    jackpots: {
+      MINI: 'มินิ',
+      MINOR: 'ไมเนอร์',
+      MAJOR: 'เมเจอร์',
+      GRAND: 'แกรนด์',
+    },
+    winTiers: {
+      BIG: 'รางวัลใหญ่จักรพรรดิ',
+      MEGA: 'เมก้าวินสวรรค์',
+      EUPHORIA: 'แกรนด์ไตรเทพทองคำ',
+    },
+    rules: {
+      title: 'กติกาและตารางจ่าย GOLDEN TRINITY',
+      subtitle: '5×3 · 243 วิธีชนะ · สะสมเทพแยกตามระดับเบทอย่างโปร่งใส · สูงสุด 10,000×',
+      tabPaytable: 'ตารางจ่าย 243 วิธี',
+      tabGuardians: '3 เทพและการทบแต้ม',
+      tabOdds: 'โอกาสคลังทองและประสานพลัง',
+      carryoverTitle: 'ระบบเป้าหมายคงที่และทบแต้มส่วนเกินอย่างยุติธรรม',
+      carryoverBody:
+        'เทพแต่ละองค์มีเป้าหมายคงที่ชัดเจน (ทอง 15, หยก 12, ทับทิม 18) เก็บแยกตามระดับเดิมพัน หากสะสมเกินเป้า ส่วนเกินจะถูกทบไปรอบถัดไป (เช่น 14 + 3 = ปลุกพลัง + ทบ 2 แต้ม) และรีเซ็ตเฉพาะองค์ที่ทำงานเท่านั้น',
+      vaultOddsTitle: 'อัตราส่วนรางวัลคลังเหรียญทองจักรพรรดิ',
+      synergyTitle: 'โบนัสพลังประสานคู่และไตรเทพ (TRIPLE TRINITY)',
+    },
+    director: {
+      title: 'แผงพรีเซนต์ GOLDEN TRINITY',
+      subtitle: 'คิวผลลัพธ์แม่นยำครบทุกเคส CASE 01–07',
     },
   },
 };

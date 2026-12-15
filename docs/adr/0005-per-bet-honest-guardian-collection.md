@@ -1,0 +1,9 @@
+# Use Per-Bet Isolated Guardian Vaults with Honest Fixed-Threshold Collection
+
+**GOLDEN TRINITY FORTUNE** (`PLS-008`) isolates each stake tier's three **Guardian Vaults** inside `vaultsByBet[betLevel]` and triggers **Guardian Awakening** strictly through honest, fixed-threshold **Collection Symbol** counts (**Gold Sovereign** `15`, **Jade Oracle** `12`, **Crimson Dragonlord** `18`) with exact surplus carryover (`current - target`) and selective reset so untriggered sibling **Guardians** retain their progress. All collection increments, **Triple Trinity Bonus** synergies, and **Virtual Wallet** settlements execute atomically behind an async, server-authoritative `OutcomeProvider` guarded by `idempotencyKey`, preventing bet-switch arbitrage, guaranteeing crash-safe replay protection, and allowing an **Operator** to swap in a certified **Remote Game Server (RGS)** without refactoring the **Game Module** UI or PixiJS presentation layer.
+
+## Considered Options
+
+- **Shared cross-bet vaults across stake levels:** Rejected because a **Player** could accumulate progress cheaply at minimum stake and jump to maximum stake immediately before **Guardian Awakening** (bet-switch arbitrage), breaking certified RTP math and **Operator** compliance.
+- **Perceived-persistence ("fake filling pot") meters with hidden random triggers:** Rejected because visual progress bars decoupled from actual trigger odds mislead the **Player** and complicate jurisdictional audits, whereas fixed thresholds with surplus carryover make every landed **Collection Symbol** mathematically verifiable.
+- **Unkeyed client-side vault mutations outside `OutcomeProvider`:** Rejected because duplicate clicks, network retries, or mid-bonus reloads would corrupt **Guardian Vault** totals or double-settle wagers and block seamless migration to a production **Remote Game Server (RGS)**.

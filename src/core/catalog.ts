@@ -293,8 +293,46 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'สะสมแกนดาว 6 ดวงหรือกุญแจ 3 ดอกในรอบเดียวเพื่อเปิดตู้ ทุกครั้งที่ล็อกเพิ่มจะได้รีสปินฟรีกลับมา 3 ครั้ง',
   },
   {
-    id: 'phantom-heist',
+    id: 'golden-trinity',
     code: 'PLS-008',
+    status: 'live',
+    category: 'fantasy',
+    isWebgl3d: true,
+    title: 'GOLDEN TRINITY FORTUNE',
+    subtitle: 'PixiJS v8 · 3-Guardian Honest Collection · 243 Ways',
+    subtitleTh: 'สล็อตไตรเทพทองคำ PixiJS v8 · สะสม 3 เทพโปร่งใส · 243 วิธีชนะ',
+    rtp: '96.3%',
+    volatility: 'Medium-High',
+    volatilityTh: 'ปานกลาง-สูง',
+    grid: '5×3',
+    paylines: '243 Ways',
+    maxMultiplier: '10,000× Max',
+    accentColor: '#FFB830',
+    thumbnail: '/assets/thumbnails/golden-trinity.jpg',
+    bpm: 126,
+    routePath: '/play/golden-trinity',
+    features: [
+      '3-Guardian Honest Fixed-Threshold Collection (Gold 15 · Jade 12 · Crimson 18) with Surplus Carryover',
+      'Per-Bet Isolated Vault Persistence saving each Bet Level independently across reloads',
+      'Dual Synergy & Triple Trinity Awakening combining Coin Vault, Expanding Jade Wilds & ×3–×15 Overdrive',
+      '4-Tier Imperial Jackpots (MINI 20× · MINOR 50× · MAJOR 250× · GRAND 5,000×) up to 10,000× Cap',
+      'PixiJS v8 Living 3-Guardian Arena, Quadratic Bezier Collection Trails, ElevenLabs VOs & 126/138 BPM Audio',
+    ],
+    featuresTh: [
+      'ระบบสะสมพลัง 3 เทพเป้าหมายคงที่ (ทอง 15 · หยก 12 · ทับทิม 18) พร้อมทบแต้มส่วนเกินอย่างโปร่งใส',
+      'แยกคลังสะสมตามระดับเดิมพันและบันทึกอัตโนมัติ ไม่สูญหายเมื่อสลับเบทหรือรีเฟรชหน้า',
+      'โบนัสพลังประสานคู่และไตรเทพ (Triple Trinity) รวมคลังเหรียญทอง, ไวลด์ขยายหยก และตัวคูณ ×3–×15',
+      'แจ็คพอตจักรพรรดิ 4 ระดับ (MINI 20× · MINOR 50× · MAJOR 250× · GRAND 5,000×) เพดานสูงสุด 10,000×',
+      'เวที 3 เทพ PixiJS v8 เคลื่อนไหวสด พร้อมลำแสงโค้งสะสมพลัง เสียงพากย์ ElevenLabs และดนตรี 126/138 BPM',
+    ],
+    descriptionEn:
+      'Awaken Aurelius, Jadeia, and Ignis in GOLDEN TRINITY FORTUNE — a 5×3 243-Ways PixiJS v8 flagship combining honest fixed-threshold per-bet collection, surplus carryover, Dual & Triple Trinity synergies, 4-tier imperial jackpots up to 5,000×, and studio ElevenLabs voiceovers.',
+    descriptionTh:
+      'ปลุกพลังสามเทพผู้พิทักษ์ใน GOLDEN TRINITY FORTUNE สล็อต 5×3 243 วิธีชนะบนเอนจิน PixiJS v8 ที่ผสานระบบสะสมเป้าหมายคงที่แยกตามระดับเดิมพัน ทบแต้มส่วนเกินอัตโนมัติ พลังประสานคู่และไตรเทพ แจ็คพอต 4 ระดับสูงสุด 5,000× และเสียงพากย์สตูดิโอ ElevenLabs',
+  },
+  {
+    id: 'phantom-heist',
+    code: 'PLS-010',
     status: 'coming_soon',
     category: 'cyber',
     title: 'PHANTOM TOKYO HEIST',
@@ -337,6 +375,8 @@ export const DRAGON_BASS_GAME: GameCatalogEntry = GAME_CATALOG[3];
 export const CYBER_KOI_GAME: GameCatalogEntry = GAME_CATALOG[4];
 
 export const SOLARIS_RELIC_GAME: GameCatalogEntry = GAME_CATALOG[6];
+
+export const GOLDEN_TRINITY_GAME: GameCatalogEntry = GAME_CATALOG[8];
 
 export const LIVE_GAMES: readonly GameCatalogEntry[] = GAME_CATALOG.filter(
   (entry) => entry.status === 'live',

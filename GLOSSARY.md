@@ -115,3 +115,29 @@ _Avoid_: Feature buy, VIP pass
 **Tandem Drift**:
 The synchronized dual-car 3D choreography pairing `APEX-ZERO` and `PHANTOM-GT` door-to-door during Scatter teases, high-tier wins, and **Apex Checkpoint Free Spins**.
 _Avoid_: Chase animation, dual car mode
+
+### Multi-Character Collection Mechanics (`GOLDEN TRINITY FORTUNE`)
+
+**Guardian**:
+One of three independent celestial characters positioned above the reels (**Gold Sovereign**, **Jade Oracle**, or **Crimson Dragonlord**), each owning a distinct color identity, **Collection Symbol**, **Guardian Vault**, and bonus ability.
+_Avoid_: Pot, mascot, avatar, top character
+
+**Collection Symbol**:
+A color-coded emblem landing on the reels that transfers verifiable progress exclusively to its matching **Guardian** without altering the base paytable result.
+_Avoid_: Coin token, scatter orb, trigger icon
+
+**Guardian Vault**:
+The independent persistent accumulator tracking a **Guardian**'s current progress, target threshold, and pending reward state for the active stake level.
+_Avoid_: Pot meter, progress bar, bank
+
+**Guardian Awakening**:
+The deterministic completion event triggered when a **Guardian Vault** reaches its target threshold, queueing that **Guardian**'s signature bonus or **Triple Trinity Bonus** and resetting only the triggered **Guardian** while preserving carryover surplus and sibling **Guardian** states.
+_Avoid_: Pot burst, random crack, pop bonus
+
+**Triple Trinity Bonus**:
+The combined super-bonus round activated when two or all three **Guardians** achieve **Guardian Awakening** on the same spin, stacking their modifiers simultaneously.
+_Avoid_: Super free spins, triple pot mode
+
+**Game Detail Stage**:
+The optional pre-launch showcase view on the **Arcade Hub** displaying a **Game Module**'s specifications (`Max Win`, `Volatility`, `RTP`, `Pay Structure`, `Features`), fullscreen toggle, and direct launch trigger.
+_Avoid_: Info page, splash wrapper, preview card

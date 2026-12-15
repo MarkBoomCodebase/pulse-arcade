@@ -28,12 +28,14 @@ import {
   CodeIcon,
   CrownIcon,
   FlameIcon,
+  InfoIcon,
   LockIcon,
   PlayIcon,
   RepeatIcon,
   SlidersIcon,
   VolumeIcon,
 } from '../games/aetherland/vfx';
+import { GameDetailStage } from './GameDetailStage';
 import { GamePreviewModal } from './GamePreviewModal';
 import { OperatorSpecsModal } from './OperatorSpecsModal';
 import { SpinHistoryDrawer } from './SpinHistoryDrawer';
@@ -70,6 +72,7 @@ export function ArcadeHub({
   const [specsOpen, setSpecsOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [previewEntry, setPreviewEntry] = useState<GameCatalogEntry | null>(null);
+  const [detailEntry, setDetailEntry] = useState<GameCatalogEntry | null>(null);
   const [lobbyState, setLobbyState] = useState<LobbyAudioState>(() => lobbyAudio.getState());
 
   // Arm iOS-safe 124 BPM Lobby BGM on lobby mount; stop cleanly on unmount/game launch
@@ -391,7 +394,7 @@ export function ArcadeHub({
 
             const leadSpec = isSanta
               ? entry.grid
-              : entry.id === 'dragon-bass'
+              : entry.id === 'dragon-bass' || entry.id === 'golden-trinity'
                 ? dict.dragon.engineBadgeShort
                 : entry.isWebgl3d
                   ? 'WEBGL 3D'
@@ -400,6 +403,22 @@ export function ArcadeHub({
             const footSpec = isSanta
               ? 'HOLIDAY 3D'
               : `${entry.grid.replace('×', 'x')} / ${entry.maxMultiplier}`;
+
+            const handleOpenPrimary = () => {
+              if (isLive) {
+                handleLaunchGame(entry.id);
+              } else {
+                void lobbyAudio.unlock();
+                lobbyAudio.playSelectClick();
+                setPreviewEntry(entry);
+              }
+            };
+
+            const handleOpenDetail = () => {
+              void lobbyAudio.unlock();
+              lobbyAudio.playSelectClick();
+              setDetailEntry(entry);
+            };
 
             return (
               <article
@@ -415,15 +434,7 @@ export function ArcadeHub({
                   type="button"
                   className="game-tile-launch"
                   data-action={isFlagship ? 'launch-main-stage' : undefined}
-                  onClick={() => {
-                    if (isLive) {
-                      handleLaunchGame(entry.id);
-                    } else {
-                      void lobbyAudio.unlock();
-                      lobbyAudio.playSelectClick();
-                      setPreviewEntry(entry);
-                    }
-                  }}
+                  onClick={handleOpenPrimary}
                 >
                   <div className="game-tile-thumb">
                     <img
@@ -474,23 +485,47 @@ export function ArcadeHub({
                         {rtpLabel}
                       </span>
                     </div>
-
-                    <div className="game-tile-foot">
-                      <span className="game-tile-extra tnum">{footSpec}</span>
-                      {isLive ? (
-                        <span className="tile-action tile-action--live">
-                          <PlayIcon size={11} />
-                          <span>{dict.hub.playNow}</span>
-                        </span>
-                      ) : (
-                        <span className="tile-action tile-action--soon">
-                          <LockIcon size={11} />
-                          <span>{dict.hub.previewAction}</span>
-                        </span>
-                      )}
-                    </div>
                   </div>
                 </button>
+
+                <div className="game-tile-foot">
+                  <span className="game-tile-extra tnum">{footSpec}</span>
+                  <div className="tile-foot-actions">
+                    {isLive ? (
+                      <>
+                        <button
+                          type="button"
+                          className="tile-specs-btn"
+                          data-action="open-game-detail"
+                          data-game-id={entry.id}
+                          aria-label={`${dict.hub.specsAction}: ${entry.title}`}
+                          onClick={handleOpenDetail}
+                        >
+                          <InfoIcon size={12} />
+                          <span>{dict.hub.specsAction}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="tile-action tile-action--live"
+                          aria-label={`${dict.hub.playNow}: ${entry.title}`}
+                          onClick={() => handleLaunchGame(entry.id)}
+                        >
+                          <PlayIcon size={11} />
+                          <span>{dict.hub.playNow}</span>
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="tile-action tile-action--soon"
+                        onClick={handleOpenPrimary}
+                      >
+                        <LockIcon size={11} />
+                        <span>{dict.hub.previewAction}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
 
                 {priorityEditing && (
                   <footer
@@ -553,6 +588,13 @@ export function ArcadeHub({
         locale={locale}
         onClose={() => setPreviewEntry(null)}
         onLaunchFlagship={() => handleLaunchGame(FLAGSHIP_GAME.id)}
+      />
+
+      <GameDetailStage
+        entry={detailEntry}
+        locale={locale}
+        onClose={() => setDetailEntry(null)}
+        onPlayNow={handleLaunchGame}
       />
 
       <SpinHistoryDrawer
