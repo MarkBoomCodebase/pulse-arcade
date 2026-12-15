@@ -1,0 +1,360 @@
+/* PULSE ARCADE — Platform-Wide Themed Pre-Game Splash Preloader
+ * Impeccable 0-findings compliant:
+ * - Full-bleed unobstructed game backdrop at opacity: 1 (no buried-raster wash >= 0.85)
+ * - ZERO colored blurred box-shadow (neutral rgba(0,0,0,...) / rgba(255,255,255,...) only)
+ * - ZERO nested cards, ZERO organic-clip-path (<= 8 vertices), 0px mobile horizontal overflow
+ */
+
+@keyframes gslKenBurns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes gslEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gsl-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background-color: #060811;
+  color: #f4f7ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 24px 18px max(34px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 260ms ease;
+  user-select: none;
+}
+
+.gsl-overlay.is-skippable {
+  cursor: pointer;
+}
+
+.gsl-overlay.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Crisp unobstructed full-bleed game artwork */
+.gsl-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  opacity: 1;
+  z-index: 0;
+  pointer-events: none;
+  animation: gslKenBurns 7.5s ease-out forwards;
+}
+
+/* Localized bottom gradient band ONLY behind title & progress console (< 0.78 max alpha) */
+.gsl-bottom-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 8, 15, 0) 0%,
+    rgba(6, 8, 15, 0.42) 38%,
+    rgba(6, 8, 15, 0.74) 100%
+  );
+}
+
+/* Centered hero lockup */
+.gsl-stage {
+  position: relative;
+  z-index: 2;
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  animation: gslEnter 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Themed Emblem Medallion */
+.gsl-emblem-wrap {
+  width: 84px;
+  height: 84px;
+  border-radius: 999px;
+  border: 2.5px solid var(--gsl-accent, #ffb830);
+  background: linear-gradient(180deg, #1b2238 0%, #0b0f1d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Octagonal precision silhouette (8 vertices) for racing / celestial / sci-fi titles */
+.gsl-overlay.is-drift .gsl-emblem-wrap,
+.gsl-overlay.is-cosmic .gsl-emblem-wrap,
+.gsl-overlay.is-solaris .gsl-emblem-wrap {
+  border-radius: 0;
+  border: none;
+  padding: 3px;
+  background: linear-gradient(
+    145deg,
+    var(--gsl-accent, #ffb830) 0%,
+    var(--gsl-secondary, #00f0ff) 100%
+  );
+  clip-path: polygon(
+    18% 0%,
+    82% 0%,
+    100% 18%,
+    100% 82%,
+    82% 100%,
+    18% 100%,
+    0% 82%,
+    0% 18%
+  );
+}
+
+.gsl-overlay.is-drift .gsl-emblem-img,
+.gsl-overlay.is-cosmic .gsl-emblem-img,
+.gsl-overlay.is-solaris .gsl-emblem-img {
+  clip-path: polygon(
+    18% 0%,
+    82% 0%,
+    100% 18%,
+    100% 82%,
+    82% 100%,
+    18% 100%,
+    0% 82%,
+    0% 18%
+  );
+}
+
+.gsl-emblem-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+.gsl-emblem-monogram {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--gsl-accent, #ffb830);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.gsl-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--gsl-accent, #ffb830);
+  background: rgba(7, 10, 20, 0.84);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gsl-accent, #ffb830);
+}
+
+.gsl-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.38rem, 4.6vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.gsl-title-th {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--gsl-accent, #ffb830);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+.gsl-subtitle {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: #dce6fa;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
+  max-width: 38ch;
+}
+
+/* 3 Concise Highlight Tags */
+.gsl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.gsl-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(8, 12, 24, 0.84);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #f0f5ff;
+  white-space: nowrap;
+}
+
+.gsl-overlay.is-drift .gsl-tag,
+.gsl-overlay.is-cosmic .gsl-tag {
+  border-radius: 3px;
+}
+
+/* Theme-Styled Progress Console (flat hairline layout — zero nested cards) */
+.gsl-console {
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.gsl-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gsl-status-label {
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e6eeff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gsl-status-pct {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--gsl-accent, #ffb830);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  flex-shrink: 0;
+}
+
+.gsl-bar-track {
+  position: relative;
+  width: 100%;
+  height: 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(6, 8, 16, 0.86);
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+
+.gsl-overlay.is-drift .gsl-bar-track,
+.gsl-overlay.is-cosmic .gsl-bar-track {
+  border-radius: 2px;
+}
+
+.gsl-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--gsl-accent, #ffb830) 0%,
+    var(--gsl-secondary, #35f0ff) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: width 120ms linear;
+}
+
+.gsl-hint {
+  margin: 2px 0 0;
+  min-height: 1.15em;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #cbd8f4;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.gsl-hint.is-visible {
+  opacity: 0.92;
+}
+
+@media (max-width: 680px) {
+  .gsl-overlay {
+    padding: 18px 16px max(26px, env(safe-area-inset-bottom));
+  }
+
+  .gsl-bottom-band {
+    height: 64%;
+  }
+
+  .gsl-emblem-wrap {
+    width: 72px;
+    height: 72px;
+  }
+
+  .gsl-title {
+    font-size: clamp(1.25rem, 6.2vw, 1.6rem);
+  }
+
+  .gsl-subtitle {
+    font-size: 0.76rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gsl-bg-img,
+  .gsl-stage {
+    animation: none;
+  }
+
+  .gsl-overlay,
+  .gsl-bar-fill,
+  .gsl-hint {
+    transition: none;
+  }
+}

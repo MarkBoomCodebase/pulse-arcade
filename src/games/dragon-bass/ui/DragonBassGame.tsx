@@ -27,18 +27,9 @@ import type {
   SalesTriggerType,
   SpinOutcome,
 } from '../../aetherland/types';
-import { DropMultiplierLadder } from '../../aetherland/ui/HypeMeterBar';
 import {
-  ArrowLeftIcon,
   CloseIcon,
   FireworksCanvas,
-  FlameIcon,
-  GlobeIcon,
-  HistoryIcon,
-  MuteIcon,
-  PlusIcon,
-  SlidersIcon,
-  VolumeIcon,
   triggerHaptic,
   type FireworksCanvasHandle,
 } from '../../aetherland/vfx';
@@ -46,8 +37,21 @@ import { dragonAudio, type DragonAudioState } from '../audio';
 import { DragonArenaController, DragonReelsController } from '../pixi';
 import { DragonControlDeck } from './DragonControlDeck';
 import { DragonDirectorPanel } from './DragonDirectorPanel';
+import {
+  DragonBackArrowIcon,
+  DragonCoinPlusIcon,
+  DragonDirectorKeyIcon,
+  DragonFlameSealIcon,
+  DragonGlobeIcon,
+  DragonHistoryIcon,
+  DragonSoundOffIcon,
+  DragonSoundOnIcon,
+} from './DragonIcons';
+import { DragonMultiplierBar } from './DragonMultiplierBar';
 import { DragonPaytableModal } from './DragonPaytableModal';
 import { DragonWinOverlay, type MajorDragonWinTier } from './DragonWinOverlay';
+
+const UI_CORNER_GOLD_SRC = '/assets/dragon-bass/ui-corner-gold.png';
 
 const INITIAL_DRAGON_GRID: GridMatrix = [
   ['OWL', 'CROWN', 'A'],
@@ -893,6 +897,9 @@ export function DragonBassGame({
   const canAffordPass = balance >= passCost;
   const clampedRage = Math.max(0, Math.min(100, Math.round(rage)));
 
+  const templeTitleFull = locale === 'th' ? 'วิหารมังกรเบส' : dict.dragon.title;
+  const templeTitleShort = locale === 'th' ? 'วิหารมังกรเบส' : dict.dragon.shortTitle;
+
   return (
     <div className="dragon-stage">
       {/* Unobstructed Studio Nocturnal Temple Backdrop + Live Sky Fireworks */}
@@ -912,17 +919,17 @@ export function DragonBassGame({
         />
       </div>
 
-      {/* Desktop Floating Temple Chrome */}
+      {/* Desktop Floating Imperial Bronze-Lacquer Utility Plaques */}
       <div className="standalone-chrome-left">
         <button
           type="button"
-          className="btn-truss"
+          className="dragon-cue-btn"
           onClick={() => {
             dragonAudio.playUiClick();
             onExitToHub();
           }}
         >
-          <ArrowLeftIcon size={15} />
+          <DragonBackArrowIcon size={14} />
           <span>{dict.cueBar.backToHub}</span>
         </button>
       </div>
@@ -930,24 +937,28 @@ export function DragonBassGame({
       <div className="standalone-chrome-right">
         <button
           type="button"
-          className="btn-truss"
+          className="dragon-cue-btn"
           onClick={handleToggleMute}
           aria-label={audioState.isMuted ? dict.audio.unmuteAll : dict.audio.muteAll}
         >
-          {audioState.isMuted ? <MuteIcon size={15} /> : <VolumeIcon size={15} />}
+          {audioState.isMuted ? (
+            <DragonSoundOffIcon size={14} />
+          ) : (
+            <DragonSoundOnIcon size={14} />
+          )}
           <span className="tnum">{audioState.bpm.toFixed(0)} BPM</span>
         </button>
 
         {onLocaleChange && (
           <button
             type="button"
-            className="btn-truss"
+            className="dragon-cue-btn"
             onClick={() => {
               dragonAudio.playUiClick();
               onLocaleChange(locale === 'en' ? 'th' : 'en');
             }}
           >
-            <GlobeIcon size={14} />
+            <DragonGlobeIcon size={14} />
             <span>{locale === 'en' ? 'EN / TH' : 'TH / EN'}</span>
           </button>
         )}
@@ -955,26 +966,26 @@ export function DragonBassGame({
         {onOpenHistory && (
           <button
             type="button"
-            className="btn-truss"
+            className="dragon-cue-btn"
             onClick={() => {
               dragonAudio.playUiClick();
               onOpenHistory();
             }}
           >
-            <HistoryIcon size={15} />
+            <DragonHistoryIcon size={14} />
             <span>{dict.cueBar.history}</span>
           </button>
         )}
 
         <button
           type="button"
-          className={`btn-truss${directorOpen || queuedTrigger ? ' is-active' : ''}`}
+          className={`dragon-cue-btn${directorOpen || queuedTrigger ? ' is-active' : ''}`}
           onClick={() => {
             dragonAudio.playUiClick();
             setDirectorOpen((prev) => !prev);
           }}
         >
-          <SlidersIcon size={14} />
+          <DragonDirectorKeyIcon size={14} />
           <span>{dict.cueBar.director}</span>
         </button>
       </div>
@@ -985,37 +996,50 @@ export function DragonBassGame({
             shakeClass ? ` ${shakeClass}` : ''
           }`}
         >
+          {/* Carved Imperial Temple Pagoda Beam Header */}
           <div className="dragon-topbar">
-            <div className="dragon-brand">
+            <div className="dragon-topbar-left">
               <button
                 type="button"
-                className="cab-icon-btn mobile-only-ctrl"
+                className="dragon-top-medallion mobile-only-ctrl"
                 onClick={() => {
                   dragonAudio.playUiClick();
                   onExitToHub();
                 }}
                 aria-label={dict.cueBar.backToHub}
               >
-                <ArrowLeftIcon size={13} />
+                <DragonBackArrowIcon size={13} />
               </button>
-              <span className="dragon-title-full">{dict.dragon.title}</span>
-              <span className="dragon-title-short">{dict.dragon.shortTitle}</span>
-              <span className="dragon-engine-pill">{dict.dragon.engineBadgeShort}</span>
+            </div>
+
+            <div className="dragon-brand">
+              <span className="dragon-title-flourish" aria-hidden="true">
+                ◆
+              </span>
+              <span className="dragon-title-full">{templeTitleFull}</span>
+              <span className="dragon-title-short">{templeTitleShort}</span>
+              <span className="dragon-title-flourish" aria-hidden="true">
+                ◆
+              </span>
             </div>
 
             <div className="dragon-topbar-actions">
               <button
                 type="button"
-                className="cab-icon-btn mobile-only-ctrl"
+                className="dragon-top-medallion mobile-only-ctrl"
                 onClick={handleToggleMute}
                 aria-label={audioState.isMuted ? dict.audio.unmuteAll : dict.audio.muteAll}
               >
-                {audioState.isMuted ? <MuteIcon size={13} /> : <VolumeIcon size={13} />}
+                {audioState.isMuted ? (
+                  <DragonSoundOffIcon size={13} />
+                ) : (
+                  <DragonSoundOnIcon size={13} />
+                )}
               </button>
               {onLocaleChange && (
                 <button
                   type="button"
-                  className="cab-icon-btn mobile-only-ctrl"
+                  className="dragon-top-medallion dragon-top-medallion--text mobile-only-ctrl"
                   onClick={() => {
                     dragonAudio.playUiClick();
                     onLocaleChange(locale === 'en' ? 'th' : 'en');
@@ -1027,19 +1051,19 @@ export function DragonBassGame({
               {onOpenHistory && (
                 <button
                   type="button"
-                  className="cab-icon-btn mobile-only-ctrl"
+                  className="dragon-top-medallion mobile-only-ctrl"
                   onClick={() => {
                     dragonAudio.playUiClick();
                     onOpenHistory();
                   }}
                   aria-label={dict.cueBar.history}
                 >
-                  <HistoryIcon size={13} />
+                  <DragonHistoryIcon size={13} />
                 </button>
               )}
               <button
                 type="button"
-                className={`cab-icon-btn mobile-only-ctrl${
+                className={`dragon-top-medallion dragon-top-medallion--director mobile-only-ctrl${
                   queuedTrigger ? ' is-queued' : directorOpen ? ' is-gold' : ''
                 }`}
                 onClick={() => {
@@ -1048,7 +1072,7 @@ export function DragonBassGame({
                 }}
                 aria-expanded={directorOpen}
               >
-                <SlidersIcon size={12} />
+                <DragonDirectorKeyIcon size={12} />
                 <span>{dict.cueBar.director}</span>
               </button>
             </div>
@@ -1058,7 +1082,7 @@ export function DragonBassGame({
           <div className="dragon-arena">
             <div ref={arenaContainerRef} className="dragon-arena-canvas" />
 
-            {isFreeSpins ? (
+            {isFreeSpins && (
               <div className="dragon-fs-banner" role="status">
                 <span className="dragon-fs-title">{dict.dragon.templeFreeSpins}</span>
                 <div className="dragon-fs-stats">
@@ -1070,13 +1094,6 @@ export function DragonBassGame({
                     <strong>{formatCredits(freeSpinsBonusWin, locale)}</strong>
                   </span>
                 </div>
-              </div>
-            ) : (
-              <div className="arena-hud-top">
-                <span className="arena-mode-badge">
-                  {audioState.bpm.toFixed(0)} BPM / 25 LINES
-                </span>
-                <span className="arena-mode-badge">96.7% sample</span>
               </div>
             )}
 
@@ -1111,47 +1128,17 @@ export function DragonBassGame({
             themeAccent="#B4822F"
           />
 
-          {/* Middle Imperial Multiplier Ladder + Dragon Rage Gauge */}
-          <div className="dragon-telemetry-bar">
-            <span
-              key={multPopKey}
-              className={`dragon-mult-val${isFreeSpins || dropMultiplier >= 5 ? ' is-hot' : ''}${
-                multPopKey > 0 ? ' is-pop' : ''
-              }`}
-              aria-label={`${dict.cabinet.dropMultiplier} x${dropMultiplier}`}
-            >
-              x{dropMultiplier}
-            </span>
-
-            <div className="stage-telemetry-right">
-              <DropMultiplierLadder
-                activeMultiplier={dropMultiplier}
-                isFreeSpins={isFreeSpins}
-              />
-
-              <div
-                className={`dragon-rage-meter${breathActive ? ' is-breath' : ''}`}
-                role="progressbar"
-                aria-label={dict.dragon.dragonRage}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={clampedRage}
-              >
-                <div className="dragon-rage-head">
-                  <span className="dragon-rage-title">
-                    {breathActive ? dict.dragon.dragonBreathReady : dict.dragon.dragonRage}
-                  </span>
-                  <span className="dragon-rage-pct">{clampedRage}%</span>
-                </div>
-                <div className="dragon-rage-track">
-                  <div
-                    className="dragon-rage-fill"
-                    style={{ width: `${breathActive ? 100 : clampedRage}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+          {/* Bespoke Imperial Temple Multiplier Lanterns & Dragon-Fire Spirit Furnace */}
+          <DragonMultiplierBar
+            activeMultiplier={dropMultiplier}
+            multPopKey={multPopKey}
+            isFreeSpins={isFreeSpins}
+            rage={clampedRage}
+            breathActive={breathActive}
+            dropLabel={dict.cabinet.dropMultiplier}
+            rageLabel={dict.dragon.dragonRage}
+            breathReadyLabel={dict.dragon.dragonBreathReady}
+          />
 
           {/* Lower 100% PixiJS v8 GPU 5x3 Reel Matrix */}
           <div className="dragon-reel-stage">
@@ -1161,6 +1148,40 @@ export function DragonBassGame({
               aria-label="PixiJS v8 5 by 3 Dragon Bass reel board"
             >
               <div ref={reelsContainerRef} className="dragon-reels-canvas" />
+
+              {/* 4 Mirrored Sculpted Gold Filigree Reel Corner Ornaments */}
+              <img
+                src={UI_CORNER_GOLD_SRC}
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                decoding="sync"
+                className="dragon-reel-corner dragon-reel-corner--tl"
+              />
+              <img
+                src={UI_CORNER_GOLD_SRC}
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                decoding="sync"
+                className="dragon-reel-corner dragon-reel-corner--tr"
+              />
+              <img
+                src={UI_CORNER_GOLD_SRC}
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                decoding="sync"
+                className="dragon-reel-corner dragon-reel-corner--bl"
+              />
+              <img
+                src={UI_CORNER_GOLD_SRC}
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                decoding="sync"
+                className="dragon-reel-corner dragon-reel-corner--br"
+              />
 
               {anticipationKind && (
                 <div
@@ -1237,7 +1258,7 @@ export function DragonBassGame({
             <div className="cabinet-alert" role="alert">
               <span>{alertMessage}</span>
               <button type="button" className="cue-topup-btn" onClick={handleTopUpWallet}>
-                <PlusIcon size={11} />
+                <DragonCoinPlusIcon size={11} />
                 <span>+5,000</span>
               </button>
             </div>
@@ -1331,7 +1352,7 @@ export function DragonBassGame({
                   void executeSpin({ buyFeature: true });
                 }}
               >
-                <FlameIcon size={16} />
+                <DragonFlameSealIcon size={16} />
                 <span>
                   {dict.dragon.dragonPassConfirm} ({VIP_STAGE_PASS_MULTIPLIER}x)
                 </span>
@@ -1339,6 +1360,40 @@ export function DragonBassGame({
             </div>
           </dialog>
         </div>
+
+        {/* 4 Mirrored 24K Antique Gold Dragon Corner Filigree Ornaments */}
+        <img
+          src={UI_CORNER_GOLD_SRC}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="sync"
+          className="dragon-corner-ornament dragon-corner-ornament--tl"
+        />
+        <img
+          src={UI_CORNER_GOLD_SRC}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="sync"
+          className="dragon-corner-ornament dragon-corner-ornament--tr"
+        />
+        <img
+          src={UI_CORNER_GOLD_SRC}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="sync"
+          className="dragon-corner-ornament dragon-corner-ornament--bl"
+        />
+        <img
+          src={UI_CORNER_GOLD_SRC}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="sync"
+          className="dragon-corner-ornament dragon-corner-ornament--br"
+        />
       </main>
     </div>
   );

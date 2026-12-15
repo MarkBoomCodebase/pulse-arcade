@@ -3,17 +3,21 @@ import type { Locale } from '../../../core/contracts';
 import { formatCredits, getDictionary } from '../../../core/i18n';
 import { BET_LEVELS, VIP_STAGE_PASS_MULTIPLIER } from '../../aetherland/math';
 import {
-  BoltIcon,
-  FlameIcon,
-  InfoIcon,
-  MinusIcon,
-  PlusIcon,
-  RepeatIcon,
-  SpinIcon,
-  StopIcon,
-} from '../../aetherland/vfx';
+  DragonCoinMinusIcon,
+  DragonCoinPlusIcon,
+  DragonCrestSpinIcon,
+  DragonCycleIcon,
+  DragonFlameSealIcon,
+  DragonScrollIcon,
+  DragonSealStopIcon,
+  DragonThunderIcon,
+} from './DragonIcons';
 
 const AUTO_OPTIONS = [10, 30, 50, 100] as const;
+
+const UI_SPIN_GONG_SRC = '/assets/dragon-bass/ui-spin-gong.png';
+const UI_BTN_PASS_SRC = '/assets/dragon-bass/ui-btn-pass.png';
+const UI_BTN_TEMPLE_SRC = '/assets/dragon-bass/ui-btn-temple.png';
 
 export interface DragonControlDeckProps {
   balance: number;
@@ -83,65 +87,87 @@ export function DragonControlDeck({
 
   return (
     <div className="dragon-deck">
-      <div className="deck-readouts">
-        <div className="deck-metric">
-          <span className="deck-metric-label">{dict.cabinet.balance}</span>
-          <span className="deck-metric-val">{formatCredits(balance, locale)}</span>
+      {/* Carved Imperial Gold Cornice & Gilded Readout Inlays */}
+      <div className="dragon-altar-readouts">
+        <div className="dragon-inlay-metric">
+          <span className="dragon-inlay-label">{dict.cabinet.balance}</span>
+          <span className="dragon-inlay-val">{formatCredits(balance, locale)}</span>
         </div>
 
-        <div className="deck-metric deck-metric--center">
-          <span className="deck-metric-label">{dict.cabinet.bet}</span>
-          <div className="bet-stepper">
+        <div className="dragon-inlay-metric dragon-inlay-metric--center">
+          <span className="dragon-inlay-label">{dict.cabinet.bet}</span>
+          <div className="dragon-bet-stepper">
             <button
               type="button"
-              className="bet-step-btn"
+              className="dragon-coin-step"
               onClick={onBetDecrease}
               disabled={controlsLocked || betIndex <= 0}
               aria-label="Decrease bet"
             >
-              <MinusIcon size={12} />
+              <DragonCoinMinusIcon size={12} />
             </button>
-            <span className="deck-metric-val">{formatCredits(bet, locale)}</span>
+            <span className="dragon-inlay-val">{formatCredits(bet, locale)}</span>
             <button
               type="button"
-              className="bet-step-btn"
+              className="dragon-coin-step"
               onClick={onBetIncrease}
               disabled={controlsLocked || betIndex >= BET_LEVELS.length - 1}
               aria-label="Increase bet"
             >
-              <PlusIcon size={12} />
+              <DragonCoinPlusIcon size={12} />
             </button>
           </div>
         </div>
 
-        <div className="deck-metric deck-metric--right">
-          <span className="deck-metric-label">{dict.cabinet.win}</span>
-          <span className="deck-metric-val deck-metric-val--win">
+        <div className="dragon-inlay-metric dragon-inlay-metric--right">
+          <span className="dragon-inlay-label">{dict.cabinet.win}</span>
+          <span className="dragon-inlay-val dragon-inlay-val--win">
             {formatCredits(winDisplay, locale)}
           </span>
         </div>
       </div>
 
-      <div className="deck-controls" ref={autoWrapRef}>
+      {/* Bespoke 3D Magnific Plaque Side Buttons + Hero 3D Gold Dragon Gong Spin */}
+      <div className="dragon-altar-controls" ref={autoWrapRef}>
         <button
           type="button"
-          className="dragon-sub-btn is-pass"
+          className="dragon-plaque-btn is-pass"
           onClick={onRequestDragonPass}
           disabled={controlsLocked}
           title={`${dict.dragon.dragonPassTitle} (${VIP_STAGE_PASS_MULTIPLIER}x)`}
         >
-          <FlameIcon size={15} />
-          <span>{dict.dragon.dragonPass}</span>
+          <img
+            src={UI_BTN_PASS_SRC}
+            alt=""
+            aria-hidden="true"
+            className="dragon-plaque-bg"
+            loading="eager"
+            decoding="sync"
+          />
+          <span className="dragon-plaque-content">
+            <DragonFlameSealIcon size={16} className="dragon-plaque-icon" />
+            <span className="dragon-plaque-label">{dict.dragon.dragonPass}</span>
+          </span>
         </button>
 
         <button
           type="button"
-          className={`dragon-sub-btn${turbo ? ' is-active' : ''}`}
+          className={`dragon-plaque-btn${turbo ? ' is-active' : ''}`}
           onClick={onToggleTurbo}
           aria-pressed={turbo}
         >
-          <BoltIcon size={15} />
-          <span>{dict.cabinet.turbo}</span>
+          <img
+            src={UI_BTN_TEMPLE_SRC}
+            alt=""
+            aria-hidden="true"
+            className="dragon-plaque-bg"
+            loading="eager"
+            decoding="sync"
+          />
+          <span className="dragon-plaque-content">
+            <DragonThunderIcon size={16} className="dragon-plaque-icon" />
+            <span className="dragon-plaque-label">{dict.cabinet.turbo}</span>
+          </span>
         </button>
 
         <button
@@ -152,13 +178,27 @@ export function DragonControlDeck({
           onClick={onSpinOrStop}
           aria-label={showStop ? dict.cabinet.stop : dict.cabinet.spin}
         >
-          {showStop ? <StopIcon size={20} /> : <SpinIcon size={24} />}
-          <span>
-            {showStop
-              ? dict.cabinet.stop
-              : isFreeSpins
-                ? dict.cabinet.freeSpinAction
-                : dict.cabinet.spin}
+          <img
+            src={UI_SPIN_GONG_SRC}
+            alt=""
+            aria-hidden="true"
+            className="dragon-spin-gong-bg"
+            loading="eager"
+            decoding="sync"
+          />
+          <span className="dragon-spin-content">
+            {showStop ? (
+              <DragonSealStopIcon size={20} className="dragon-spin-glyph" />
+            ) : (
+              <DragonCrestSpinIcon size={24} className="dragon-spin-glyph" />
+            )}
+            <span className="dragon-spin-label">
+              {showStop
+                ? dict.cabinet.stop
+                : isFreeSpins
+                  ? dict.cabinet.freeSpinAction
+                  : dict.cabinet.spin}
+            </span>
           </span>
           {autoRemaining > 0 && (
             <span className="spin-auto-badge" aria-label={`${autoRemaining} auto spins left`}>
@@ -166,7 +206,10 @@ export function DragonControlDeck({
             </span>
           )}
           {autoRemaining === 0 && isFreeSpins && freeSpinsRemaining > 0 && (
-            <span className="spin-auto-badge" aria-label={`${freeSpinsRemaining} free spins left`}>
+            <span
+              className="spin-auto-badge"
+              aria-label={`${freeSpinsRemaining} free spins left`}
+            >
               {freeSpinsRemaining}
             </span>
           )}
@@ -174,7 +217,7 @@ export function DragonControlDeck({
 
         <button
           type="button"
-          className={`dragon-sub-btn${autoRemaining > 0 || autoMenuOpen ? ' is-active' : ''}`}
+          className={`dragon-plaque-btn${autoRemaining > 0 || autoMenuOpen ? ' is-active' : ''}`}
           onClick={() => {
             if (autoRemaining > 0) {
               onCancelAuto();
@@ -186,18 +229,40 @@ export function DragonControlDeck({
           disabled={isFreeSpins}
           aria-expanded={autoMenuOpen}
         >
-          <RepeatIcon size={15} />
-          <span>{autoRemaining > 0 ? dict.cabinet.stop : dict.cabinet.auto}</span>
+          <img
+            src={UI_BTN_TEMPLE_SRC}
+            alt=""
+            aria-hidden="true"
+            className="dragon-plaque-bg"
+            loading="eager"
+            decoding="sync"
+          />
+          <span className="dragon-plaque-content">
+            <DragonCycleIcon size={16} className="dragon-plaque-icon" />
+            <span className="dragon-plaque-label">
+              {autoRemaining > 0 ? dict.cabinet.stop : dict.cabinet.auto}
+            </span>
+          </span>
         </button>
 
         <button
           type="button"
-          className="dragon-sub-btn"
+          className="dragon-plaque-btn"
           onClick={onOpenPaytable}
           aria-label={dict.dragon.paytable.title}
         >
-          <InfoIcon size={15} />
-          <span>{dict.cabinet.paytable}</span>
+          <img
+            src={UI_BTN_TEMPLE_SRC}
+            alt=""
+            aria-hidden="true"
+            className="dragon-plaque-bg"
+            loading="eager"
+            decoding="sync"
+          />
+          <span className="dragon-plaque-content">
+            <DragonScrollIcon size={16} className="dragon-plaque-icon" />
+            <span className="dragon-plaque-label">{dict.cabinet.paytable}</span>
+          </span>
         </button>
 
         {autoMenuOpen && (

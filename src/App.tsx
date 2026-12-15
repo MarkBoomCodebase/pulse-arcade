@@ -11,8 +11,10 @@ import './styles/treasureVault.css';
 import './styles/studioShrine.css';
 import './styles/anticipation.css';
 import './styles/voiceBanner.css';
+import './styles/gameSplash.css';
 
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { getCatalogEntry } from './core/catalog';
 import type { Locale, WalletSnapshot } from './core/contracts';
 import {
   getCurrentRoute,
@@ -21,6 +23,7 @@ import {
   subscribeRoute,
   type AppRoute,
 } from './core/router';
+import { GameSplashFallback, GameSplashLoader } from './core/visual/GameSplashLoader';
 import { demoWallet } from './core/wallet';
 import { ArcadeHub } from './hub/ArcadeHub';
 import { SpinHistoryDrawer } from './hub/SpinHistoryDrawer';
@@ -83,24 +86,7 @@ function readInitialLocale(): Locale {
   return 'en';
 }
 
-function StageLoadingFallback() {
-  return (
-    <div
-      style={{
-        minHeight: '100dvh',
-        background: '#070911',
-        color: '#A6B8DD',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontFamily: 'var(--font-mono)',
-        fontSize: '0.82rem',
-      }}
-    >
-      LOADING STAGE...
-    </div>
-  );
-}
+const HUB_DOCUMENT_TITLE = 'PULSE ARCADE — Real-Time 3D & PixiJS Web Slot Platform';
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(() => getCurrentRoute());
@@ -122,42 +108,57 @@ export default function App() {
     }
   }, [locale]);
 
+  useEffect(() => {
+    if (route.name === 'play') {
+      const entry = getCatalogEntry(route.gameId);
+      document.title = entry ? `${entry.title} — PULSE ARCADE` : 'PULSE ARCADE';
+    } else {
+      document.title = HUB_DOCUMENT_TITLE;
+    }
+  }, [route]);
+
   const handleTopUp = () => {
     void demoWallet.topUpDemo(5000);
   };
 
   if (route.name === 'play' && route.gameId === 'bangkok-afterdark') {
     return (
-      <Suspense fallback={<StageLoadingFallback />}>
-        <BangkokAfterdarkGame
-          wallet={demoWallet}
-          locale={locale}
-          mode="standalone"
-          onExitToHub={() => navigateToHub()}
-        />
-      </Suspense>
+      <>
+        <Suspense fallback={<GameSplashFallback gameId="bangkok-afterdark" locale={locale} />}>
+          <BangkokAfterdarkGame
+            wallet={demoWallet}
+            locale={locale}
+            mode="standalone"
+            onExitToHub={() => navigateToHub()}
+          />
+        </Suspense>
+        <GameSplashLoader key="bangkok-afterdark" gameId="bangkok-afterdark" locale={locale} />
+      </>
     );
   }
 
   if (route.name === 'play' && route.gameId === 'santa-countdown') {
     return (
-      <Suspense fallback={<StageLoadingFallback />}>
-        <SantaCountdownGame
-          locale={locale}
-          wallet={demoWallet}
-          mode="standalone"
-          onExitToHub={() => navigateToHub()}
-          onLocaleChange={setLocale}
-          onToggleLocale={() => setLocale((prev) => (prev === 'en' ? 'th' : 'en'))}
-        />
-      </Suspense>
+      <>
+        <Suspense fallback={<GameSplashFallback gameId="santa-countdown" locale={locale} />}>
+          <SantaCountdownGame
+            locale={locale}
+            wallet={demoWallet}
+            mode="standalone"
+            onExitToHub={() => navigateToHub()}
+            onLocaleChange={setLocale}
+            onToggleLocale={() => setLocale((prev) => (prev === 'en' ? 'th' : 'en'))}
+          />
+        </Suspense>
+        <GameSplashLoader key="santa-countdown" gameId="santa-countdown" locale={locale} />
+      </>
     );
   }
 
   if (route.name === 'play' && route.gameId === 'neon-drift') {
     return (
       <>
-        <Suspense fallback={<StageLoadingFallback />}>
+        <Suspense fallback={<GameSplashFallback gameId="neon-drift" locale={locale} />}>
           <NeonDriftGame
             wallet={demoWallet}
             locale={locale}
@@ -167,6 +168,7 @@ export default function App() {
             onOpenHistory={() => setStandaloneHistoryOpen(true)}
           />
         </Suspense>
+        <GameSplashLoader key="neon-drift" gameId="neon-drift" locale={locale} />
         <SpinHistoryDrawer
           open={standaloneHistoryOpen}
           balance={walletSnap.balance}
@@ -182,7 +184,7 @@ export default function App() {
   if (route.name === 'play' && route.gameId === 'dragon-bass') {
     return (
       <>
-        <Suspense fallback={<StageLoadingFallback />}>
+        <Suspense fallback={<GameSplashFallback gameId="dragon-bass" locale={locale} />}>
           <DragonBassGame
             wallet={demoWallet}
             locale={locale}
@@ -192,6 +194,7 @@ export default function App() {
             onOpenHistory={() => setStandaloneHistoryOpen(true)}
           />
         </Suspense>
+        <GameSplashLoader key="dragon-bass" gameId="dragon-bass" locale={locale} />
         <SpinHistoryDrawer
           open={standaloneHistoryOpen}
           balance={walletSnap.balance}
@@ -207,7 +210,7 @@ export default function App() {
   if (route.name === 'play' && route.gameId === 'cyber-koi') {
     return (
       <>
-        <Suspense fallback={<StageLoadingFallback />}>
+        <Suspense fallback={<GameSplashFallback gameId="cyber-koi" locale={locale} />}>
           <CyberKoiGame
             wallet={demoWallet}
             locale={locale}
@@ -217,6 +220,7 @@ export default function App() {
             onOpenHistory={() => setStandaloneHistoryOpen(true)}
           />
         </Suspense>
+        <GameSplashLoader key="cyber-koi" gameId="cyber-koi" locale={locale} />
         <SpinHistoryDrawer
           open={standaloneHistoryOpen}
           balance={walletSnap.balance}
@@ -231,17 +235,20 @@ export default function App() {
 
   if (route.name === 'play' && route.gameId === 'cosmic-vault') {
     return (
-      <Suspense fallback={<StageLoadingFallback />}>
-        <CosmicVaultGame wallet={demoWallet} locale={locale} mode="standalone"
-          onExitToHub={() => navigateToHub()} onLocaleChange={setLocale} />
-      </Suspense>
+      <>
+        <Suspense fallback={<GameSplashFallback gameId="cosmic-vault" locale={locale} />}>
+          <CosmicVaultGame wallet={demoWallet} locale={locale} mode="standalone"
+            onExitToHub={() => navigateToHub()} onLocaleChange={setLocale} />
+        </Suspense>
+        <GameSplashLoader key="cosmic-vault" gameId="cosmic-vault" locale={locale} />
+      </>
     );
   }
 
   if (route.name === 'play' && route.gameId === 'solaris-relic') {
     return (
       <>
-        <Suspense fallback={<StageLoadingFallback />}>
+        <Suspense fallback={<GameSplashFallback gameId="solaris-relic" locale={locale} />}>
           <SolarisRelicGame
             wallet={demoWallet}
             locale={locale}
@@ -251,6 +258,7 @@ export default function App() {
             onOpenHistory={() => setStandaloneHistoryOpen(true)}
           />
         </Suspense>
+        <GameSplashLoader key="solaris-relic" gameId="solaris-relic" locale={locale} />
         <SpinHistoryDrawer
           open={standaloneHistoryOpen}
           balance={walletSnap.balance}
@@ -266,7 +274,7 @@ export default function App() {
   if (route.name === 'play' && route.gameId === 'golden-trinity') {
     return (
       <>
-        <Suspense fallback={<StageLoadingFallback />}>
+        <Suspense fallback={<GameSplashFallback gameId="golden-trinity" locale={locale} />}>
           <TrinityGame
             wallet={demoWallet}
             locale={locale}
@@ -276,6 +284,7 @@ export default function App() {
             onOpenHistory={() => setStandaloneHistoryOpen(true)}
           />
         </Suspense>
+        <GameSplashLoader key="golden-trinity" gameId="golden-trinity" locale={locale} />
         <SpinHistoryDrawer
           open={standaloneHistoryOpen}
           balance={walletSnap.balance}
@@ -291,7 +300,7 @@ export default function App() {
   if (route.name === 'play') {
     return (
       <>
-        <Suspense fallback={<StageLoadingFallback />}>
+        <Suspense fallback={<GameSplashFallback gameId="aetherland" locale={locale} />}>
           <AetherlandGame
             wallet={demoWallet}
             locale={locale}
@@ -301,6 +310,7 @@ export default function App() {
             onOpenHistory={() => setStandaloneHistoryOpen(true)}
           />
         </Suspense>
+        <GameSplashLoader key="aetherland" gameId="aetherland" locale={locale} />
         <SpinHistoryDrawer
           open={standaloneHistoryOpen}
           balance={walletSnap.balance}
