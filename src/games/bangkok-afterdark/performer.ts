@@ -1,10 +1,14 @@
 import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 
 type Sheet = 'ready' | 'rush' | 'heart';
-export type Action = 'idle' | 'spin' | 'anticipate' | 'small' | 'big' | 'mega' | 'afterdark' | 'bonus';
+export type Action = 'idle' | 'escape' | 'cross' | 'knee' | 'sweep' | 'spin' | 'anticipate' | 'small' | 'big' | 'mega' | 'afterdark' | 'bonus';
 type Cue = [time: number, frame: number];
 const clips: Record<Action, Cue[]> = {
   idle: [[0, 0]],
+  escape: [[0,1],[.6,0]],
+  cross: [[0,1],[.3,2],[.8,4]],
+  knee: [[0,4],[.25,3],[.8,1]],
+  sweep: [[0,1],[.35,5],[.75,4]],
   spin: [
     [0, 0],
     [0.42, 1],
@@ -112,7 +116,10 @@ export function createPerformer(sheets: Record<Sheet, Texture>) {
   function toggle3D(enable: boolean) {
     if (!live) return;
     node.visible = !enable;
+    document.body.classList.toggle('cinema', enable);
+    document.querySelector<HTMLElement>('#fight')!.hidden = !enable;
     live.canvas.hidden = !enable;
+    window.dispatchEvent(new Event('resize'));
     mode.textContent = enable ? '3D' : '2D';
     mode.setAttribute('aria-pressed', String(enable));
     mode.title = enable ? 'เปลี่ยนเป็นตัวละคร 2D' : 'เปลี่ยนเป็นตัวละคร 3D';
@@ -129,7 +136,7 @@ export function createPerformer(sheets: Record<Sheet, Texture>) {
         return;
       }
       live = actor;
-      document.querySelector('main')!.before(actor.canvas);
+      document.querySelector('#fight')!.append(actor.canvas);
       mode.disabled = false;
       mode.onclick = () => toggle3D(actor.canvas.hidden);
       actor.canvas.addEventListener('webglcontextlost', () => {

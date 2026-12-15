@@ -4,6 +4,7 @@ let enabled = false;
 const clips = ['spin', 'stop', 'win', 'crowd', 'coins', 'laugh'] as const;
 type Cue = (typeof clips)[number];
 const buffers = new Map<Cue, AudioBuffer>();
+const notesPlaying = new Set<OscillatorNode>();
 const live = new Map<AudioBufferSourceNode, GainNode>();
 async function preload(context: AudioContext) {
   await Promise.allSettled(
@@ -48,6 +49,8 @@ export function silence() {
     src.stop(now + 0.06);
   }
   live.clear();
+  for (const voice of notesPlaying) voice.stop();
+  notesPlaying.clear();
 }
 export function toggleSound() {
   if (ctx && enabled) {
@@ -89,6 +92,8 @@ function note(
   env.gain.exponentialRampToValueAtTime(vol, t + 0.008);
   env.gain.exponentialRampToValueAtTime(0.0001, t + len);
   o.connect(env).connect(master);
+  notesPlaying.add(o);
+  o.onended = () => { notesPlaying.delete(o); o.disconnect(); env.disconnect(); };
   o.start(t);
   o.stop(t + len);
 }
@@ -113,7 +118,7 @@ export function fanfare(tier: number, turbo = false) {
   sample('win', 0.58, 0.95 + 0.04 * tier, 0, length);
   sample('coins', 0.46, 1.03, 0.1, length * 0.72);
   if (tier === 3) sample('crowd', 0.51, 1, 0.15, length * 0.9);
-  else if (tier === 2) sample('laugh', 0.45, 0.83, 0.34, length * 0.67);
+  else if (tier === 2) sample('crowd', 0.25, 1.15, 0.4, length * 0.65);
   note(178, 35, 0.66, 0, 0.93);
   const notes = [330, 392, 494, 660, 784, 988, 1320, 1568, 1976, 2637, 1976, 2637];
   for (let j = 0; j < 3 + tier * 3; j++) {
@@ -126,4 +131,42 @@ export function fanfare(tier: number, turbo = false) {
 export function release() {
   silence();
   void ctx?.close();
+}
+
+export function combo(index: number) {
+  const f = [330, 440, 554, 660][index];
+  note(95 + 12 * index, 38, .29, 0, .66);
+  [1, 1.5, 2].forEach((r,i) => note(f*r, f*r*1.008, .25, i*.055, .18, 'triangle'));
+  sample('coins', .27, 1 + index * .12, .06, .45);
+}
+export function pickup(full: boolean) {
+  note(660, 990, .14, 0, .12);
+  note(1320, 1480, .2, .09, .09);
+  if (full) {
+    sample('spin', .35, 1.3, 0, .62);
+    note(1760, 1980, .3, .18, .12, 'triangle');
+  }
+}
+
+export function strike(level: number, heavy: boolean) {
+  if (!enabled || !ctx) return;
+  const power = heavy ? 1 : .68;
+  note(155 + 10 * level, 37, .16 + .035 * level, 0, .88 * power);
+  note(78, 32, .25 + level * .05, .025, .49 * power, 'triangle');
+  sample('stop', .16 + .035 * level, 1.48 - level * .15, 0, .16, 5000);
+  const t = ctx.currentTime;
+  const length = .11 + .04 * level;
+  const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * length), ctx.sampleRate);
+  const wave = buffer.getChannelData(0);
+  for (let i = 0; i < wave.length; i++) wave[i] = (Math.random() * 2 - 1) * (1 - i / wave.length) ** 5;
+  const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(6200,t);
+  filter.frequency.exponentialRampToValueAtTime(175,t + length * .6);
+  gain.gain.value = .7 * power;
+  src.buffer = buffer;
+  src.connect(filter).connect(gain).connect(master);
+  live.set(src,gain);
+  src.onended = () => {live.delete(src);src.disconnect();filter.disconnect();gain.disconnect();};
+  src.start(t);
 }
