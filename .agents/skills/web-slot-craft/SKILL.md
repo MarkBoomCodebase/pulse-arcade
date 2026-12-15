@@ -104,10 +104,13 @@ Every playable slot MUST build emotional tension on **2+ landed Scatters** and
 When building multi-character / 3-pot collection slots (e.g., `GOLDEN TRINITY FORTUNE`, `ADR-0005`):
 
 - **Per-Bet Vault Isolation:** Persist independent character vaults keyed by `betLevel` (`vaultsByBet[betLevel]`) so switching stakes never leaks low-bet grind into high-bet triggers, and switching back restores exact prior progress.
-- **Honest Fixed-Threshold + Carryover:** Display exact `current / target` counts paired with Color + Shape dual coding (`⬡ / ✿ / ◆`). Never use fake perceived-persistence progress bars or adapt RNG to player loss history. On trigger, apply **surplus carryover** (`next = current - target`) and **selective reset** (untriggered sibling characters keep their counts untouched).
+- **Honest progress and carryover.** Pair color with shape. Keep exact `current / target` counts accessible in the HUD or a tap-through character view. Derive visual fill from the same snapshot. Preserve surplus and untriggered characters. Never change RNG based on loss history.
 - **Atomic Scenarios & Crash Recovery:** Explicitly support and separate `Base Win` vs `Collection Delta` across all 7 cases (`CASE 01` No-Win+Collect through `CASE 07` Dual/Triple Synergy Bonus), enforce `idempotencyKey` replay guards, and persist active Free Spins / pending rewards so browser refresh resumes cleanly.
 - **Speed Invariance:** Support Normal, Turbo, and tap-to-Skip timelines (`AnimationController`) without ever altering server-resolved payouts, carryover, or vault state.
-- **Studio-Sprite Growing Treasure Mounds (`StudioVaultShrine`):** Never reuse flat 2D Canvas vector bowls or microscopic 26px avatar circles across games. Render each guardian portrait large behind a game-specific 3D vessel (`loading="eager"`, `decoding="sync"`, radial `mask-image` blend), stack a 28-piece depth-sorted pyramid of real transparent `tokenSpriteSrc` PNGs (`Stage 0` seed → `Stage 4` overflowing spillover/tremor/sunbeams → `Stage 5` spinning PNG fountain), and draw the **Front-Lip Overlay** (lower vessel slice drawn over Row 0) so base treasures sit physically *inside* the cauldron/urn/pedestal. Ensure `Shift+F` demo hotkeys sync both the visual Stage-4 mounds and HUD numeric counters without mutating persisted vaults.
+- **Treasure collections.** Use `StudioVaultShrine` for large eager-loaded portraits. Where physical treasure fits the theme, preserve the game-specific transparent 3D vessel, depth-sorted token sprites, front lip, overflow and fountain. Check maximum fill against the moving face.
+- **Energy collections.** Give each character a distinct silhouette and motion signature. Use a low chest socket with growing fins, an orbit or a themed equivalent. Anchor incoming fragments to its live bounding box, limit the arc below the face, show the release, then settle to the true carryover. Keep the exact count in the character details and accessible text. Retain the default renderer for other games.
+- **Character direction.** Keep head, eyes, hair, shoulders and hands on independent timelines where supported. Use anticipation, release and recovery poses. Anchor VFX to animated joints and seek to the same normalized cue in turbo. Check reduced motion and the static fallback. Preserve the editable art source, atlas and reproducible build steps.
+- **Preview checks.** Exercise empty, partially filled, near-full (`Shift+F`), simultaneous release and reset. Verify wallet, history and saved per-bet counts remain unchanged during Director previews. Check masks on mobile and desktop during the animation. Black sprite-sheet backgrounds need real transparency or a fitted mask in isolated compositing layers.
 
 ## 2d. Bespoke Per-Game UX/UI Chrome & Pre-Game Splash Loader
 
@@ -150,6 +153,9 @@ Every game/lobby audio engine MUST:
    never burst.
 
 ## 5. Commercial White-Label & Verification Gate
+
+- For client demos, confirm the destination, artwork rights and runtime licenses before release. Keep evaluation-only dependencies out of public bundles. Verify the deployed page, game cues and asset loading. Keep demo deployments isolated from concurrent production work when the user requests a separate preview.
+- Run the full pre-push and pre-deployment checks in `AGENTS.md`. Check the staged file list against the user's scope before committing.
 
 - Keep RNG math and balances behind async `OutcomeProvider` and
   `WalletProvider` interfaces (client demo out of the box, RGS-ready for B2B).
