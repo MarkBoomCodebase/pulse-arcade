@@ -2,11 +2,25 @@ import {
   startHeartbeatSuspenseRiser,
   type SuspenseRiserHandle,
 } from '../../core/anticipation';
+import { StudioAudioBank } from '../../core/studioAudio';
+import {
+  kickAudioContextSync,
+  needsAudioContextResume,
+  primeIosAudioSession,
+  registerGlobalGestureUnlock,
+} from '../aetherland/audio/iosUnlock';
 
 let ctx: AudioContext | undefined;
 let master: GainNode;
 let enabled = false;
 let activeTease: SuspenseRiserHandle | null = null;
+let detachIosUnlock: (() => void) | null = null;
+const studioBank = new StudioAudioBank({
+  voNightRide: '/assets/bangkok-afterdark/vo-nightride.mp3',
+  voTukTuk: '/assets/bangkok-afterdark/vo-tuktuk.mp3',
+  voMegaWin: '/assets/bangkok-afterdark/vo-megawin.mp3',
+  sfxCelebrate: '/assets/bangkok-afterdark/sfx-bangkok-celebrate.mp3',
+});
 const clips = ['spin', 'stop', 'win', 'crowd', 'coins', 'laugh'] as const;
 type Cue = (typeof clips)[number];
 const buffers = new Map<Cue, AudioBuffer>();
@@ -64,22 +78,64 @@ export function toggleSound() {
   if (ctx && enabled) {
     enabled = false;
     silence();
+    studioBank.stopVoice(ctx);
     master.gain.setTargetAtTime(0, ctx.currentTime, 0.012);
     return false;
   }
+  primeIosAudioSession();
   if (!ctx) {
-    ctx = new AudioContext();
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    ctx = new AudioCtx();
     master = ctx.createGain();
     master.gain.value = 0.58;
     const limiter = ctx.createDynamicsCompressor();
     master.connect(limiter).connect(ctx.destination);
     void preload(ctx);
+    studioBank.preloadAll(ctx);
+    detachIosUnlock = registerGlobalGestureUnlock(
+      () => {
+        if (enabled && ctx && needsAudioContextResume(ctx)) {
+          primeIosAudioSession();
+          void kickAudioContextSync(ctx);
+        }
+      },
+      () => {
+        if (enabled && ctx && needsAudioContextResume(ctx)) {
+          void kickAudioContextSync(ctx);
+        }
+      },
+    );
   }
   enabled = true;
   master.gain.setTargetAtTime(0.65, ctx.currentTime, 0.02);
-  void ctx.resume();
+  void kickAudioContextSync(ctx);
   note(660, 910, 0.18, 0, 0.1);
   return true;
+}
+
+export function voiceNightRide() {
+  if (!enabled || !ctx) return;
+  studioBank.playSfx(ctx, master, 'sfxCelebrate', { volume: 0.78, cooldownMs: 900 });
+  studioBank.playVoice(ctx, master, 'voNightRide', { volume: 1.15, cooldownMs: 1800 });
+}
+
+export function voiceTukTuk() {
+  if (!enabled || !ctx) return;
+  studioBank.playSfx(ctx, master, 'sfxCelebrate', {
+    volume: 0.65,
+    rate: 1.08,
+    cooldownMs: 900,
+    maxDurationSec: 1.8,
+  });
+  studioBank.playVoice(ctx, master, 'voTukTuk', { volume: 1.12, cooldownMs: 1600 });
+}
+
+export function voiceMegaWin() {
+  if (!enabled || !ctx) return;
+  studioBank.playSfx(ctx, master, 'sfxCelebrate', { volume: 0.85, cooldownMs: 1000 });
+  studioBank.playVoice(ctx, master, 'voMegaWin', { volume: 1.15, cooldownMs: 1800 });
 }
 function note(
   from: number,
@@ -149,6 +205,9 @@ export function fanfare(tier: number, turbo = false) {
 }
 export function release() {
   silence();
+  studioBank.dispose();
+  detachIosUnlock?.();
+  detachIosUnlock = null;
   void ctx?.close();
 }
 

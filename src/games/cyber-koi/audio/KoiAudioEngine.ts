@@ -9,6 +9,7 @@ import {
   startHeartbeatSuspenseRiser,
   type SuspenseRiserHandle,
 } from '../../../core/anticipation';
+import { StudioAudioBank } from '../../../core/studioAudio';
 
 export interface KoiAudioState {
   isUnlocked: boolean;
@@ -40,6 +41,14 @@ export class KoiAudioEngine {
   private nextStepTime = 0;
   private detachRecovery: (() => void) | null = null;
   private activeRiser: SuspenseRiserHandle | null = null;
+
+  // Production Magnific ElevenLabs Neo-Kyoto Shrine Spirit VO & Koi Splash SFX
+  private readonly studioBank = new StudioAudioBank({
+    voGoldWild: '/assets/cyber-koi/vo-goldwild.mp3',
+    voFreeSpins: '/assets/cyber-koi/vo-freespins.mp3',
+    voMegaWin: '/assets/cyber-koi/vo-megawin.mp3',
+    sfxKoiSplash: '/assets/cyber-koi/sfx-koi-splash.mp3',
+  });
 
   private readonly stateListeners = new Set<StateListener>();
   private readonly beatListeners = new Set<BeatListener>();
@@ -94,6 +103,7 @@ export class KoiAudioEngine {
     this.masterGain = master;
     this.musicGain = music;
     this.sfxGain = sfx;
+    this.studioBank.preloadAll(ctx);
 
     ctx.addEventListener('statechange', () => {
       if (isAudioContextRunning(ctx)) {
@@ -139,6 +149,9 @@ export class KoiAudioEngine {
 
   public setMuted(muted: boolean): void {
     this.isMuted = muted;
+    if (muted) {
+      this.studioBank.stopVoice(this.ctx);
+    }
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.72, this.ctx.currentTime, 0.03);
     }
@@ -381,6 +394,33 @@ export class KoiAudioEngine {
       osc.start(t);
       osc.stop(t + 0.38);
     });
+    this.studioBank.playSfx(this.ctx, this.sfxGain, 'sfxKoiSplash', {
+      volume: 0.58,
+      rate: 1.08,
+      cooldownMs: 1200,
+      maxDurationSec: 1.8,
+    });
+    this.studioBank.playVoice(this.ctx, this.sfxGain, 'voGoldWild', {
+      volume: 1.05,
+      bgmGain: this.musicGain,
+      duckRatio: 0.35,
+      cooldownMs: 2600,
+    });
+  }
+
+  public playFreeSpinsTrigger(): void {
+    if (!this.ctx || !this.sfxGain || !isAudioContextRunning(this.ctx)) return;
+    this.playMajorCelebrationSynth(true);
+    this.studioBank.playSfx(this.ctx, this.sfxGain, 'sfxKoiSplash', {
+      volume: 0.85,
+      cooldownMs: 900,
+    });
+    this.studioBank.playVoice(this.ctx, this.sfxGain, 'voFreeSpins', {
+      volume: 1.12,
+      bgmGain: this.musicGain,
+      duckRatio: 0.32,
+      cooldownMs: 1800,
+    });
   }
 
   public startAnticipationRiser(durationSec = 1.25): void {
@@ -393,7 +433,7 @@ export class KoiAudioEngine {
     this.activeRiser = null;
   }
 
-  public playMajorCelebration(isGrand = false): void {
+  private playMajorCelebrationSynth(isGrand = false): void {
     if (!this.ctx || !this.sfxGain || !isAudioContextRunning(this.ctx)) return;
     const now = this.ctx.currentTime;
     // Resonant Kyoto sanctuary gong + pentatonic shimmer chord
@@ -421,6 +461,21 @@ export class KoiAudioEngine {
       o.connect(g).connect(this.sfxGain);
       o.start(t);
       o.stop(t + 0.68);
+    });
+  }
+
+  public playMajorCelebration(isGrand = false): void {
+    if (!this.ctx || !this.sfxGain || !isAudioContextRunning(this.ctx)) return;
+    this.playMajorCelebrationSynth(isGrand);
+    this.studioBank.playSfx(this.ctx, this.sfxGain, 'sfxKoiSplash', {
+      volume: isGrand ? 0.88 : 0.68,
+      cooldownMs: 1100,
+    });
+    this.studioBank.playVoice(this.ctx, this.sfxGain, 'voMegaWin', {
+      volume: 1.12,
+      bgmGain: this.musicGain,
+      duckRatio: 0.32,
+      cooldownMs: 1800,
     });
   }
 }

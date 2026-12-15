@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameModuleProps } from '../../../core/contracts';
 import {
   cancellableSleep,
@@ -156,6 +156,25 @@ export function NeonDriftGame({
   const [queuedTrigger, setQueuedTrigger] = useState<DriftSalesTrigger | null>(null);
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [audioState, setAudioState] = useState<DriftAudioState>(() => driftAudio.getState());
+  const [voiceCallout, setVoiceCallout] = useState<{
+    key: number;
+    eyebrow: string;
+    headline: string;
+    accent: string;
+    secondary: string;
+  } | null>(null);
+  const voTimerRef = useRef<number | null>(null);
+
+  const showVoiceCallout = useCallback(
+    (eyebrow: string, headline: string, accent = '#00F0FF', secondary = '#FF4D1A') => {
+      if (voTimerRef.current !== null) window.clearTimeout(voTimerRef.current);
+      setVoiceCallout({ key: Date.now(), eyebrow, headline, accent, secondary });
+      voTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setVoiceCallout(null);
+      }, 2400);
+    },
+    [],
+  );
 
   const cabinetArenaRef = useRef<HTMLDivElement | null>(null);
   const backdropArenaRef = useRef<HTMLDivElement | null>(null);
@@ -460,7 +479,14 @@ export function NeonDriftGame({
           setExpandedWildCols(new Set(step.expandedWildCols));
           setStepToast({ text: dict.drift.slipstreamBanner, variant: 'encore' });
           driftVfxRef.current?.triggerSlipstreamExpansion(step.expandedWildCols);
+          driftVfxRef.current?.triggerHyperSpeedBurst(0.95);
           driftAudio.playSlipstreamNitroBurst();
+          showVoiceCallout(
+            locale === 'th' ? 'เสียงพากย์สนามดริฟต์' : 'PIT RADIO · NOS BOOST',
+            'NITROUS OVERDRIVE!',
+            '#00F0FF',
+            '#FF4D1A',
+          );
           triggerHaptic('big');
           triggerCabinetShake('md');
 
@@ -611,6 +637,17 @@ export function NeonDriftGame({
       ) {
         const tier = outcome.winTier;
         driftAudio.playDriftWinFanfare(tier);
+        driftVfxRef.current?.triggerHyperSpeedBurst(tier === 'APEX_OVERDRIVE' ? 1.4 : 1.1);
+        showVoiceCallout(
+          locale === 'th' ? 'เสียงพากย์สนามดริฟต์' : 'RACE ANNOUNCER',
+          tier === 'APEX_OVERDRIVE'
+            ? 'APEX OVERDRIVE MAXIMUM WIN!'
+            : tier === 'SUPER_DRIFT'
+              ? 'SUPER DRIFT TURBO WIN!'
+              : 'MAXIMUM TURBO WIN!',
+          '#FF4D1A',
+          '#00F0FF',
+        );
         triggerHaptic(
           tier === 'APEX_OVERDRIVE' ? 'euphoria' : tier === 'SUPER_DRIFT' ? 'mega' : 'big',
         );
@@ -635,8 +672,15 @@ export function NeonDriftGame({
       // Apex Checkpoint Free Spins Trigger / Retrigger
       const updatedFsRemaining = nextFsCount + outcome.freeSpinsAwarded;
       if (outcome.freeSpinsAwarded > 0) {
-        driftAudio.playSlipstreamNitroBurst();
+        driftAudio.playHyperTunnelTrigger();
         driftAudio.setHyperTunnelMode(true);
+        driftVfxRef.current?.triggerHyperSpeedBurst(1.3);
+        showVoiceCallout(
+          locale === 'th' ? 'ไฮเปอร์อุโมงค์ 144 BPM' : 'REDLINE LOCKED · 144 BPM',
+          'APEX CHECKPOINT FREE SPINS!',
+          '#E02BFF',
+          '#00F0FF',
+        );
         triggerHaptic('mega');
         triggerCabinetShake('lg');
         broadcast3D((s) => {
@@ -1040,6 +1084,24 @@ export function NeonDriftGame({
                   {audioState.bpm.toFixed(0)} BPM / 40 BEAMS
                 </span>
                 <span className="arena-mode-badge">96.5% sample</span>
+              </div>
+            )}
+
+            {voiceCallout && (
+              <div
+                key={voiceCallout.key}
+                className="pa-vo-banner"
+                style={
+                  {
+                    '--vo-accent': voiceCallout.accent,
+                    '--vo-secondary': voiceCallout.secondary,
+                  } as CSSProperties
+                }
+                role="status"
+                aria-live="polite"
+              >
+                <span className="pa-vo-eyebrow">{voiceCallout.eyebrow}</span>
+                <span className="pa-vo-headline">{voiceCallout.headline}</span>
               </div>
             )}
           </div>

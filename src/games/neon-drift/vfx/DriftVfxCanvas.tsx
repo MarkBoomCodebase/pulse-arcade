@@ -11,6 +11,8 @@ export interface DriftVfxHandle {
   triggerReelStopSparks: (colIndex: number, isScatter?: boolean) => void;
   /** Roaring vertical electric-cyan + white-hot NOS rocket flame pillar blasting bottom-to-top. */
   triggerSlipstreamExpansion: (cols: number[]) => void;
+  /** Radial anime/cyber warp speedlines + sonic boom nitro rings + molten spark storm. */
+  triggerHyperSpeedBurst: (intensity?: number) => void;
   /** Molten drift sparks, shockwave rings, and curved flying Nitro Energy Orbs into the Tachometer. */
   triggerDriftWinShatter: (
     positions: Array<{ col: number; row: number }>,
@@ -80,6 +82,16 @@ interface NitroOrb {
 
 interface SlipstreamPillarBlast {
   col: number;
+  age: number;
+  life: number;
+}
+
+interface SpeedLineBurst {
+  angle: number;
+  innerR: number;
+  length: number;
+  width: number;
+  color: string;
   age: number;
   life: number;
 }
@@ -161,6 +173,7 @@ export const DriftVfxCanvas = forwardRef<DriftVfxHandle, DriftVfxCanvasProps>(
       rings: DriftRing[];
       orbs: NitroOrb[];
       pillars: SlipstreamPillarBlast[];
+      speedLines: SpeedLineBurst[];
       tandemCols: [number, number] | null;
       anticipationCols: number[];
       spriteCache: Map<string, HTMLCanvasElement>;
@@ -189,6 +202,7 @@ export const DriftVfxCanvas = forwardRef<DriftVfxHandle, DriftVfxCanvasProps>(
         rings: [],
         orbs: [],
         pillars: [],
+        speedLines: [],
         tandemCols: null,
         anticipationCols: [],
         spriteCache: new Map(),
@@ -430,6 +444,59 @@ export const DriftVfxCanvas = forwardRef<DriftVfxHandle, DriftVfxCanvasProps>(
           }
         },
 
+        triggerHyperSpeedBurst(intensity = 1) {
+          const st = stRef.current;
+          if (!st) return;
+          const density = st.reducedMotion ? 0.45 : 1;
+          const cx = st.width * 0.5;
+          const cy = st.height * 0.5;
+          const maxR = Math.hypot(cx, cy);
+
+          // Radial hyper-drift warp speedlines
+          const lineCount = Math.round(44 * intensity * density);
+          for (let i = 0; i < lineCount; i += 1) {
+            const angle = (i / Math.max(1, lineCount)) * Math.PI * 2 + rand(-0.06, 0.06);
+            st.speedLines.push({
+              angle,
+              innerR: maxR * rand(0.28, 0.55),
+              length: maxR * rand(0.35, 0.68),
+              width: rand(1.4, 3.6),
+              color: i % 3 === 0 ? FLAME_ORANGE : i % 3 === 1 ? '#00F0FF' : '#E02BFF',
+              age: 0,
+              life: rand(0.45, 0.85),
+            });
+          }
+
+          // Twin sonic-boom nitro shockwaves
+          st.rings.push(
+            { x: cx, y: cy, rxStart: 14, rxEnd: maxR * 0.95, ryRatio: 0.72, color: '#00F0FF', lineWidth: 5, age: 0, life: 0.55, flashAlpha: 0.55 },
+            { x: cx, y: cy, rxStart: 8, rxEnd: maxR * 0.78, ryRatio: 0.72, color: FLAME_ORANGE, lineWidth: 3.6, age: 0, life: 0.46, flashAlpha: 0.42 },
+          );
+
+          // Molten asphalt friction spark blast
+          const sparkCount = Math.round(48 * intensity * density);
+          for (let i = 0; i < sparkCount; i += 1) {
+            if (st.sparks.length >= MAX_SPARKS) st.sparks.shift();
+            const ang = rand(0, Math.PI * 2);
+            const spd = rand(140, 380) * Math.max(0.85, intensity);
+            st.sparks.push({
+              x: cx + rand(-st.width * 0.2, st.width * 0.2),
+              y: cy + rand(-st.height * 0.15, st.height * 0.15),
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 40,
+              gravity: 230,
+              drag: 0.94,
+              size: rand(1.8, 3.8),
+              color: DRIFT_COLORS[i % DRIFT_COLORS.length],
+              age: 0,
+              life: rand(0.42, 0.86),
+              streak: true,
+            });
+          }
+
+          st.ensureLoop();
+        },
+
         clear() {
           stRef.current?.clearAll();
         },
@@ -482,6 +549,7 @@ export const DriftVfxCanvas = forwardRef<DriftVfxHandle, DriftVfxCanvasProps>(
         st.rings.length = 0;
         st.orbs.length = 0;
         st.pillars.length = 0;
+        st.speedLines.length = 0;
         st.tandemCols = null;
         st.anticipationCols = [];
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -656,6 +724,36 @@ export const DriftVfxCanvas = forwardRef<DriftVfxHandle, DriftVfxCanvasProps>(
           ctx.globalAlpha = 1;
         }
 
+        // --- 3b. Hyper-Drift Radial Warp Speedlines ---
+        if (st.speedLines.length > 0) {
+          const cx = st.width * 0.5;
+          const cy = st.height * 0.5;
+          ctx.lineCap = 'round';
+          for (let i = st.speedLines.length - 1; i >= 0; i -= 1) {
+            const sl = st.speedLines[i];
+            sl.age += dt;
+            if (sl.age >= sl.life) {
+              st.speedLines.splice(i, 1);
+              continue;
+            }
+            const t = sl.age / sl.life;
+            const alpha = Math.sin(t * Math.PI) * 0.85;
+            const shift = t * 90;
+            const r0 = sl.innerR + shift;
+            const r1 = r0 + sl.length * (0.6 + 0.4 * (1 - t));
+            const cos = Math.cos(sl.angle);
+            const sin = Math.sin(sl.angle);
+            ctx.beginPath();
+            ctx.moveTo(cx + cos * r0, cy + sin * r0);
+            ctx.lineTo(cx + cos * r1, cy + sin * r1);
+            ctx.strokeStyle = sl.color;
+            ctx.lineWidth = sl.width * (1 - t * 0.4);
+            ctx.globalAlpha = alpha;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
         // --- 4. Shockwave Rings (Circular & Horizontal NOS Ellipses) ---
         for (let i = st.rings.length - 1; i >= 0; i -= 1) {
           const ring = st.rings[i];
@@ -779,6 +877,7 @@ export const DriftVfxCanvas = forwardRef<DriftVfxHandle, DriftVfxCanvasProps>(
           st.tandemCols !== null ||
           st.anticipationCols.length > 0 ||
           st.pillars.length > 0 ||
+          st.speedLines.length > 0 ||
           st.sparks.length > 0 ||
           st.rings.length > 0 ||
           st.orbs.length > 0;

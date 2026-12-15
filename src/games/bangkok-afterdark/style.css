@@ -812,3 +812,46 @@ body.cinema #machine { width:min(96vw,52svh); }
 @media (prefers-reduced-motion: reduce) {
   #fight .fighter-id,#fight img {transition:none;}
 }
+
+@keyframes bkk-vo-pop {
+  0% { opacity: 0; transform: translate(-50%, -12px) scale(0.86); }
+  16% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+  26% { transform: translate(-50%, 0) scale(1); }
+  84% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -8px) scale(0.95); }
+}
+
+.bkk-vo-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 24;
+  pointer-events: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 16px 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--vo-accent, #ff84b1);
+  background: linear-gradient(180deg, rgba(16, 4, 25, 0.94), rgba(34, 8, 42, 0.92));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 22px rgba(255, 132, 177, 0.45);
+  text-align: center;
+  animation: bkk-vo-pop 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bkk-vo-eye {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--vo-secondary, #29f6ff);
+}
+
+.bkk-vo-head {
+  font-size: clamp(0.82rem, 2.4vw, 1.02rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff6db;
+  text-shadow: 0 0 12px var(--vo-accent, #ff84b1), 0 2px 4px #000;
+  white-space: nowrap;
+}

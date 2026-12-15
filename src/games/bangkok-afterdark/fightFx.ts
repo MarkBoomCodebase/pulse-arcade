@@ -1,16 +1,33 @@
 type Spark = {x:number;y:number;level:number;age:number};
-const palette=['#ffb84f','#ff562c','#29f6ff','#ffad19'];
+type Lantern = {x:number;y:number;vy:number;size:number;phase:number;hue:string};
+const palette=['#ffb84f','#ff562c','#29f6ff','#ff84b1'];
 export function effects(canvas: HTMLCanvasElement) {
   const ctx=canvas.getContext('2d')!;
   const bursts:Spark[]=[];
   const ribbon:Spark[]=[];
+  const lanterns:Lantern[]=[];
   let w=0,h=0,time=0;
+  function seedLanterns() {
+    lanterns.length=0;
+    const hues=['#ffad38','#ff5ca8','#29f6ff','#ffd86b'];
+    for(let i=0;i<14;i++) {
+      lanterns.push({
+        x:Math.random()*Math.max(320,w),
+        y:Math.random()*Math.max(320,h),
+        vy:14+Math.random()*22,
+        size:3.5+Math.random()*4.5,
+        phase:Math.random()*Math.PI*2,
+        hue:hues[i%hues.length],
+      });
+    }
+  }
   function resize(width:number,height:number) {
     w=width;h=height;
     const ratio=Math.min(devicePixelRatio,2);
     canvas.width=w*ratio;
     canvas.height=h*ratio;
     ctx.setTransform(ratio,0,0,ratio,0,0);
+    if (!lanterns.length) seedLanterns();
     clear();
   }
   function clear() { bursts.length=ribbon.length=0;ctx.clearRect(0,0,w,h); }
@@ -34,6 +51,23 @@ export function effects(canvas: HTMLCanvasElement) {
       ctx.lineTo(x-1.1,y+8);
     }
     ctx.stroke();
+    // Floating Yaowarat Khom Loy sky-lanterns & neon street bokeh embers
+    for (const ln of lanterns) {
+      ln.y -= ln.vy * dt;
+      ln.x += Math.sin(time * 1.4 + ln.phase) * 9 * dt;
+      if (ln.y < -18) {
+        ln.y = h + 16;
+        ln.x = Math.random() * Math.max(1, w);
+      }
+      const glowR = ln.size * 3.1;
+      const g = ctx.createRadialGradient(ln.x, ln.y, 0, ln.x, ln.y, glowR);
+      g.addColorStop(0, '#fff7d4');
+      g.addColorStop(0.32, ln.hue);
+      g.addColorStop(1, ln.hue + '00');
+      ctx.globalAlpha = 0.24 + 0.12 * Math.sin(time * 2.8 + ln.phase);
+      ctx.fillStyle = g;
+      ctx.fillRect(ln.x - glowR, ln.y - glowR, glowR * 2, glowR * 2);
+    }
     for(const t of ribbon)t.age+=dt;
     while (ribbon[0]?.age>.16) ribbon.shift();
     if(level>=0)ribbon.push({x:tip[0],y:tip[1],age:0,level});
@@ -99,6 +133,23 @@ export function effects(canvas: HTMLCanvasElement) {
         ctx.strokeStyle=i%3===0?'#fff4c9':color;
         ctx.lineWidth=(i%5===0?4:1.6)*(1-p);
         ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+length*Math.cos(angle),y+length*Math.sin(angle));ctx.stroke();
+      }
+      // Yaowarat electric neon arcs radiating on big combos & jackpots
+      if (k >= 1) {
+        const arcCount = k >= 2 ? 6 : 3;
+        ctx.lineWidth = Math.max(1.2, scale * 0.015 * (1 - p));
+        for (let a = 0; a < arcCount; a++) {
+          const baseAng = (Math.PI * 2 * a) / arcCount + time * 3.2;
+          const reach = radius * (0.45 + 1.05 * p);
+          const midAng = baseAng + Math.sin(time * 28 + a * 7) * 0.28;
+          ctx.globalAlpha = (1 - p) * 0.85;
+          ctx.strokeStyle = a % 2 === 0 ? '#29f6ff' : '#ff84b1';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(midAng) * reach * 0.52, Math.sin(midAng) * reach * 0.52);
+          ctx.lineTo(Math.cos(baseAng) * reach, Math.sin(baseAng) * reach);
+          ctx.stroke();
+        }
       }
       ctx.restore();
       b.age+=dt;

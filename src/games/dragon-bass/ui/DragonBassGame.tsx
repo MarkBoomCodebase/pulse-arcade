@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameModuleProps } from '../../../core/contracts';
 import {
   cancellableSleep,
@@ -113,6 +113,25 @@ export function DragonBassGame({
   const [queuedTrigger, setQueuedTrigger] = useState<SalesTriggerType | null>(null);
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [audioState, setAudioState] = useState<DragonAudioState>(() => dragonAudio.getState());
+  const [voiceCallout, setVoiceCallout] = useState<{
+    key: number;
+    eyebrow: string;
+    headline: string;
+    accent: string;
+    secondary: string;
+  } | null>(null);
+  const voTimerRef = useRef<number | null>(null);
+
+  const showVoiceCallout = useCallback(
+    (eyebrow: string, headline: string, accent = '#FFB830', secondary = '#FF2A55') => {
+      if (voTimerRef.current !== null) window.clearTimeout(voTimerRef.current);
+      setVoiceCallout({ key: Date.now(), eyebrow, headline, accent, secondary });
+      voTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setVoiceCallout(null);
+      }, 2400);
+    },
+    [],
+  );
 
   const arenaContainerRef = useRef<HTMLDivElement | null>(null);
   const reelsContainerRef = useRef<HTMLDivElement | null>(null);
@@ -190,6 +209,7 @@ export function DragonBassGame({
       reelsCtrlRef.current = null;
       if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
       if (showResetTimerRef.current !== null) window.clearTimeout(showResetTimerRef.current);
+      if (voTimerRef.current !== null) window.clearTimeout(voTimerRef.current);
     };
   }, []);
 
@@ -356,7 +376,14 @@ export function DragonBassGame({
           setStepToast({ text: dict.dragon.dragonBreathReady, variant: 'encore' });
 
           dragonAudio.playDragonRoar();
+          dragonAudio.playDragonBreathVoice();
           dragonAudio.playShockwaveBoom();
+          showVoiceCallout(
+            locale === 'th' ? 'เสียงพากย์ผู้พิทักษ์มังกร' : 'CELESTIAL GUARDIAN',
+            'DRAGON BREATH WILD!',
+            '#FFB830',
+            '#FF2A55',
+          );
           triggerHaptic('big');
           triggerCabinetShake('md');
 
@@ -469,8 +496,17 @@ export function DragonBassGame({
       ) {
         const tier = outcome.winTier;
         dragonAudio.playWinTierFanfare(tier);
-        dragonAudio.playDragonRoar();
         dragonAudio.playShockwaveBoom();
+        showVoiceCallout(
+          locale === 'th' ? 'เสียงพากย์มังกรจักรพรรดิ' : 'IMPERIAL DRAGON',
+          tier === 'EUPHORIA'
+            ? 'DRAGON OVERDRIVE GRAND WIN!'
+            : tier === 'MEGA'
+              ? 'CELESTIAL MEGA WIN!'
+              : 'IMPERIAL GRAND WIN!',
+          '#FFB830',
+          '#00F0FF',
+        );
         triggerHaptic(tier === 'EUPHORIA' ? 'euphoria' : tier === 'MEGA' ? 'mega' : 'big');
         triggerCabinetShake('lg');
         arenaCtrlRef.current?.triggerWinCelebration(tier);
@@ -493,9 +529,14 @@ export function DragonBassGame({
       // Dragon Temple Free Spins Trigger / Retrigger
       const updatedFsRemaining = nextFsCount + outcome.freeSpinsAwarded;
       if (outcome.freeSpinsAwarded > 0) {
-        dragonAudio.playDragonRoar();
-        dragonAudio.playShockwaveBoom();
+        dragonAudio.playFreeSpinsTrigger();
         dragonAudio.setFreeSpinsMode(true);
+        showVoiceCallout(
+          locale === 'th' ? 'วิหารมังกร 140 BPM' : 'SACRED GONG · 140 BPM',
+          'TEMPLE FREE SPINS!',
+          '#FF2A55',
+          '#FFB830',
+        );
         triggerHaptic('mega');
         triggerCabinetShake('lg');
 
@@ -868,6 +909,24 @@ export function DragonBassGame({
                   {audioState.bpm.toFixed(0)} BPM / 25 LINES
                 </span>
                 <span className="arena-mode-badge">96.7% sample</span>
+              </div>
+            )}
+
+            {voiceCallout && (
+              <div
+                key={voiceCallout.key}
+                className="pa-vo-banner"
+                style={
+                  {
+                    '--vo-accent': voiceCallout.accent,
+                    '--vo-secondary': voiceCallout.secondary,
+                  } as CSSProperties
+                }
+                role="status"
+                aria-live="polite"
+              >
+                <span className="pa-vo-eyebrow">{voiceCallout.eyebrow}</span>
+                <span className="pa-vo-headline">{voiceCallout.headline}</span>
               </div>
             )}
           </div>

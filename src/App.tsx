@@ -7,6 +7,7 @@ import './styles/dragon.css';
 import './styles/koi.css';
 import './styles/solaris.css';
 import './styles/anticipation.css';
+import './styles/voiceBanner.css';
 
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Locale, WalletSnapshot } from './core/contracts';

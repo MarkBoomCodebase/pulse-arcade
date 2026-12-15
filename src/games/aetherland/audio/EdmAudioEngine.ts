@@ -1,4 +1,5 @@
 import type { BeatTick, WinTier } from '../types';
+import { StudioAudioBank } from '../../../core/studioAudio';
 import {
   isAudioContextRunning,
   kickAudioContextSync,
@@ -170,6 +171,14 @@ export class EdmAudioEngine {
   // Active anticipation riser handle & coin tick throttle
   private activeRiserStop: (() => void) | null = null;
   private lastCoinTickMs = 0;
+
+  // Production Magnific ElevenLabs MC Voiceovers & Stadium Pyro SFX
+  private readonly studioBank = new StudioAudioBank({
+    voDrop: '/assets/aetherland/vo-drop.mp3',
+    voFreeSpins: '/assets/aetherland/vo-freespins.mp3',
+    voLaser: '/assets/aetherland/vo-laser.mp3',
+    sfxCrowdPyro: '/assets/aetherland/sfx-crowd-pyro.mp3',
+  });
 
   // Optional custom audio file overrides (ADR 0004)
   private overrideRawBuffers = new Map<AudioOverrideSlot, ArrayBuffer>();
@@ -361,6 +370,9 @@ export class EdmAudioEngine {
 
   public setMuted(muted: boolean): void {
     this.isMuted = Boolean(muted);
+    if (this.isMuted) {
+      this.studioBank.stopVoice(this.ctx);
+    }
     this.applyMixVolumes(false);
     this.emitState();
   }
@@ -532,18 +544,44 @@ export class EdmAudioEngine {
     const sfx = this.getReadySfxContext();
     if (!sfx) return;
     playCascadeWinSfx(sfx, cascadeStepIndex);
+    if (cascadeStepIndex >= 2) {
+      this.studioBank.playSfx(sfx.ctx, sfx.sfxInput, 'sfxCrowdPyro', {
+        volume: 0.45,
+        rate: 1.06,
+        cooldownMs: 1400,
+        maxDurationSec: 1.6,
+      });
+    }
   }
 
   public playEncoreLaserStrike(): void {
     const sfx = this.getReadySfxContext();
     if (!sfx) return;
     playEncoreLaserStrikeSfx(sfx);
+    this.studioBank.playVoice(sfx.ctx, sfx.sfxInput, 'voLaser', {
+      volume: 1.05,
+      bgmGain: this.bgmGain,
+      duckRatio: 0.4,
+      cooldownMs: 1400,
+    });
   }
 
   public playWinTierFanfare(tier: WinTier): void {
     const sfx = this.getReadySfxContext();
     if (!sfx) return;
     playWinTierFanfareSfx(sfx, tier);
+    if (tier === 'BIG' || tier === 'MEGA' || tier === 'EUPHORIA') {
+      this.studioBank.playSfx(sfx.ctx, sfx.sfxInput, 'sfxCrowdPyro', {
+        volume: tier === 'EUPHORIA' ? 0.85 : 0.65,
+        cooldownMs: 1200,
+      });
+      this.studioBank.playVoice(sfx.ctx, sfx.sfxInput, 'voDrop', {
+        volume: 1.12,
+        bgmGain: this.bgmGain,
+        duckRatio: 0.36,
+        cooldownMs: 1800,
+      });
+    }
   }
 
   public playFreeSpinsTrigger(): void {
@@ -551,6 +589,16 @@ export class EdmAudioEngine {
     if (!sfx) return;
     this.stopAnticipationRiser();
     playFreeSpinsTriggerSfx(sfx);
+    this.studioBank.playSfx(sfx.ctx, sfx.sfxInput, 'sfxCrowdPyro', {
+      volume: 0.82,
+      cooldownMs: 1000,
+    });
+    this.studioBank.playVoice(sfx.ctx, sfx.sfxInput, 'voFreeSpins', {
+      volume: 1.12,
+      bgmGain: this.bgmGain,
+      duckRatio: 0.35,
+      cooldownMs: 1800,
+    });
   }
 
   public playCoinTick(pitchFactor = 1.0): void {
@@ -601,6 +649,7 @@ export class EdmAudioEngine {
     this.detachGlobalUnlock?.();
     this.detachGlobalUnlock = null;
     this.stopAnticipationRiser();
+    this.studioBank.dispose();
     this.stopMusic();
     this.stopVisualLoop();
     this.beatListeners.clear();
@@ -672,6 +721,7 @@ export class EdmAudioEngine {
     this.drumGain = drumGain;
     this.sfxGain = sfxGain;
     this.reverbInput = reverbInput;
+    this.studioBank.preloadAll(ctx);
   }
 
   private applyMixVolumes(immediate: boolean): void {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameModuleProps } from '../../../core/contracts';
 import {
   cancellableSleep,
@@ -120,6 +120,25 @@ export function CyberKoiGame({
   const [queuedTrigger, setQueuedTrigger] = useState<KoiSalesTriggerType | null>(null);
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [audioState, setAudioState] = useState<KoiAudioState>(() => koiAudio.getState());
+  const [voiceCallout, setVoiceCallout] = useState<{
+    key: number;
+    eyebrow: string;
+    headline: string;
+    accent: string;
+    secondary: string;
+  } | null>(null);
+  const voTimerRef = useRef<number | null>(null);
+
+  const showVoiceCallout = useCallback(
+    (eyebrow: string, headline: string, accent = '#FFB830', secondary = '#00F0FF') => {
+      if (voTimerRef.current !== null) window.clearTimeout(voTimerRef.current);
+      setVoiceCallout({ key: Date.now(), eyebrow, headline, accent, secondary });
+      voTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setVoiceCallout(null);
+      }, 2400);
+    },
+    [],
+  );
 
   const arenaRef = useRef<HTMLDivElement | null>(null);
   const reelsRef = useRef<HTMLDivElement | null>(null);
@@ -361,6 +380,12 @@ export function CyberKoiGame({
           koiAudio.playGoldMorphChime();
           arenaCtrlRef.current?.triggerGoldMorphShow();
           triggerShake('sm');
+          showVoiceCallout(
+            isTh ? 'เสียงพากย์เทพธิดาศาลเจ้า' : 'SANCTUARY SPIRIT',
+            `CYBER LOTUS WILD ×${step.transformedToWilds.length}!`,
+            '#FFB830',
+            '#00F0FF',
+          );
           setToast({
             text: isTh
               ? `กรอบทองแปลงร่าง WILD ×${step.transformedToWilds.length}!`
@@ -409,11 +434,17 @@ export function CyberKoiGame({
         if (!isFsSpin) {
           setFreeSpinsBonusWin(0);
         }
-        koiAudio.playMajorCelebration(true);
+        koiAudio.playFreeSpinsTrigger();
         arenaCtrlRef.current?.triggerCelebration('grand');
         reelsCtrlRef.current?.triggerBoardCelebration(34);
         backdropFwRef.current?.launchSalvo('freeSpins');
         triggerShake('lg');
+        showVoiceCallout(
+          isTh ? 'บ่อน้ำนีออน · รีล 3 ทอง 100%' : 'NEON POND · 100% GOLD REEL 3',
+          'FREE SPINS BLESSING!',
+          '#FF2A85',
+          '#00F0FF',
+        );
         setToast({
           text: isTh
             ? `โคมไฟคู่ ×${outcome.scatterCount} · รับ ${outcome.freeSpinsAwarded} ฟรีสปิน!`
@@ -439,6 +470,12 @@ export function CyberKoiGame({
         backdropFwRef.current?.launchSalvo(isGrand ? 'euphoria' : 'mega');
         triggerShake('lg');
         triggerHaptic(isGrand ? 'euphoria' : 'mega');
+        showVoiceCallout(
+          isTh ? 'เสียงพากย์เทพธิดาศาลเจ้า' : 'TWIN KOI BLESSING',
+          isGrand ? 'FORTUNE OVERFLOWS!' : 'GOLDEN SANCTUARY WIN!',
+          '#FFB830',
+          '#FF2A85',
+        );
         setCelebration({
           tier: outcome.winTier,
           amount: outcome.totalWin,
@@ -628,6 +665,24 @@ export function CyberKoiGame({
               <span className="koi-hud-chip koi-hud-chip--gold tnum">96.8% RTP</span>
             )}
           </div>
+
+          {voiceCallout && (
+            <div
+              key={voiceCallout.key}
+              className="pa-vo-banner"
+              style={
+                {
+                  '--vo-accent': voiceCallout.accent,
+                  '--vo-secondary': voiceCallout.secondary,
+                } as CSSProperties
+              }
+              role="status"
+              aria-live="polite"
+            >
+              <span className="pa-vo-eyebrow">{voiceCallout.eyebrow}</span>
+              <span className="pa-vo-headline">{voiceCallout.headline}</span>
+            </div>
+          )}
         </div>
 
         {/* PG Soft Mahjong-Ways Signature Cascade Multiplier Ribbon */}

@@ -16,6 +16,8 @@ export interface ReelVfxHandle {
   ) => void;
   /** Top-down cyan/gold lightning bolts slamming onto Encore Wild cells + plasma rings. */
   triggerEncoreStrike: (wildPositions: Array<{ col: number; row: number }>) => void;
+  /** Volumetric EDM Main Stage strobe laser sweep + prismatic shockwave + confetti burst. */
+  triggerFestivalDropBurst: (intensity?: number) => void;
   /** Roaring animated plasma-flame edge aura along teasing Scatter columns. */
   setAnticipationCols: (cols: number[]) => void;
   clear: () => void;
@@ -89,6 +91,16 @@ interface LightningBolt {
   reseedTimer: number;
   points: Array<{ x: number; y: number }>;
   branches: Array<Array<{ x: number; y: number }>>;
+}
+
+interface LaserBeamCone {
+  originX: number;
+  angleStart: number;
+  angleEnd: number;
+  spreadRad: number;
+  color: string;
+  age: number;
+  life: number;
 }
 
 const MAX_SHARDS = 520;
@@ -200,6 +212,7 @@ export const ReelVfxCanvas = forwardRef<ReelVfxHandle, ReelVfxCanvasProps>(
       rings: ShockwaveRing[];
       orbs: EnergyOrb[];
       bolts: LightningBolt[];
+      beams: LaserBeamCone[];
       anticipationCols: number[];
       spriteCache: Map<string, HTMLCanvasElement>;
       rafId: number | null;
@@ -227,6 +240,7 @@ export const ReelVfxCanvas = forwardRef<ReelVfxHandle, ReelVfxCanvasProps>(
         rings: [],
         orbs: [],
         bolts: [],
+        beams: [],
         anticipationCols: [],
         spriteCache: new Map(),
         rafId: null,
@@ -507,6 +521,68 @@ export const ReelVfxCanvas = forwardRef<ReelVfxHandle, ReelVfxCanvasProps>(
             }
           }
 
+          // Volumetric stage strobe cones sweeping from top truss
+          st.beams.push(
+            { originX: st.width * 0.18, angleStart: 0.28, angleEnd: -0.18, spreadRad: 0.12, color: '#00F0FF', age: 0, life: 0.78 },
+            { originX: st.width * 0.82, angleStart: -0.28, angleEnd: 0.18, spreadRad: 0.12, color: '#FFB830', age: 0, life: 0.78 },
+          );
+
+          st.ensureLoop();
+        },
+
+        triggerFestivalDropBurst(intensity = 1) {
+          const st = stRef.current;
+          if (!st) return;
+          const density = st.reducedMotion ? 0.45 : 1;
+          const cx = st.width * 0.5;
+          const cy = st.height * 0.48;
+
+          // Sweeping festival main-stage volumetric laser cones
+          const beamPalette = ['#00F0FF', '#FFB830', '#FF2A7A', '#7C5CFF'];
+          for (let b = 0; b < 4; b += 1) {
+            const originX = st.width * (0.14 + b * 0.24);
+            const dir = b % 2 === 0 ? 1 : -1;
+            st.beams.push({
+              originX,
+              angleStart: dir * 0.42,
+              angleEnd: -dir * 0.34,
+              spreadRad: 0.11 + intensity * 0.03,
+              color: beamPalette[b % beamPalette.length],
+              age: 0,
+              life: 1.05 + b * 0.08,
+            });
+          }
+
+          // Triple prismatic shockwave rings
+          st.rings.push(
+            { x: cx, y: cy, startR: 12, endR: Math.max(st.width, st.height) * 0.72, color: '#FFB830', lineWidth: 5, age: 0, life: 0.65, flashAlpha: 0.6 },
+            { x: cx, y: cy, startR: 8, endR: Math.max(st.width, st.height) * 0.56, color: '#00F0FF', lineWidth: 3.6, age: 0, life: 0.52, flashAlpha: 0.42 },
+            { x: cx, y: cy, startR: 4, endR: Math.max(st.width, st.height) * 0.42, color: '#FF2A7A', lineWidth: 2.6, age: 0, life: 0.42, flashAlpha: 0.35 },
+          );
+
+          // Festival confetti & pyrotechnic spark burst
+          const sparkTotal = Math.round(58 * intensity * density);
+          for (let i = 0; i < sparkTotal; i += 1) {
+            if (st.shards.length >= MAX_SHARDS) st.shards.shift();
+            const ang = rand(0, Math.PI * 2);
+            const spd = rand(120, 340) * Math.max(0.85, intensity);
+            st.shards.push({
+              x: cx + rand(-st.width * 0.22, st.width * 0.22),
+              y: cy + rand(-st.height * 0.18, st.height * 0.18),
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 65,
+              gravity: 250,
+              drag: 0.945,
+              size: i % 2 === 0 ? rand(3.6, 6.2) : rand(2.0, 3.8),
+              rot: rand(0, Math.PI * 2),
+              rotSpeed: rand(-12, 12),
+              color: SHATTER_COLORS[i % SHATTER_COLORS.length],
+              age: 0,
+              life: rand(0.58, 1.12),
+              kind: i % 2 === 0 ? 'shard' : 'spark',
+            });
+          }
+
           st.ensureLoop();
         },
 
@@ -573,6 +649,7 @@ export const ReelVfxCanvas = forwardRef<ReelVfxHandle, ReelVfxCanvasProps>(
         st.rings.length = 0;
         st.orbs.length = 0;
         st.bolts.length = 0;
+        st.beams.length = 0;
         st.anticipationCols = [];
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       };
@@ -663,6 +740,39 @@ export const ReelVfxCanvas = forwardRef<ReelVfxHandle, ReelVfxCanvasProps>(
             }
           }
           ctx.globalAlpha = 1;
+        }
+
+        // --- 1b. Volumetric EDM Main Stage Laser Cones ---
+        for (let i = st.beams.length - 1; i >= 0; i -= 1) {
+          const beam = st.beams[i];
+          beam.age += dt;
+          if (beam.age >= beam.life) {
+            st.beams.splice(i, 1);
+            continue;
+          }
+          const t = beam.age / beam.life;
+          const ease = 1 - Math.pow(1 - t, 2.2);
+          const angle = beam.angleStart + (beam.angleEnd - beam.angleStart) * ease;
+          const fade = Math.sin(Math.min(1, t) * Math.PI);
+          const len = Math.hypot(st.width, st.height) * 1.15;
+          const ox = beam.originX;
+          const oy = -14;
+          const leftA = Math.PI * 0.5 + angle - beam.spreadRad;
+          const rightA = Math.PI * 0.5 + angle + beam.spreadRad;
+
+          const grad = ctx.createLinearGradient(ox, oy, ox + Math.sin(angle) * len, oy + len);
+          grad.addColorStop(0, hexToRgba(beam.color, 0.42 * fade));
+          grad.addColorStop(0.55, hexToRgba(beam.color, 0.16 * fade));
+          grad.addColorStop(1, hexToRgba(beam.color, 0));
+
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(ox + Math.cos(leftA) * len, oy + Math.sin(leftA) * len);
+          ctx.lineTo(ox + Math.cos(rightA) * len, oy + Math.sin(rightA) * len);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.globalAlpha = 1;
+          ctx.fill();
         }
 
         // --- 2. Shockwave Rings & Impact Flash Halos ---
@@ -855,7 +965,8 @@ export const ReelVfxCanvas = forwardRef<ReelVfxHandle, ReelVfxCanvasProps>(
           st.shards.length > 0 ||
           st.rings.length > 0 ||
           st.orbs.length > 0 ||
-          st.bolts.length > 0;
+          st.bolts.length > 0 ||
+          st.beams.length > 0;
 
         if (hasWork) {
           st.rafId = window.requestAnimationFrame(frame);

@@ -390,8 +390,35 @@ export function createDragonParticleSystem(options?: {
   const triggerDragonBreath = (jawX: number, jawY: number, intensity = 1.0) => {
     breathOriginX = jawX;
     breathOriginY = jawY;
-    breathDuration = Math.max(breathDuration, 0.85 + intensity * 0.45);
-    breathIntensity = Math.min(2.2, Math.max(breathIntensity, intensity));
+    breathDuration = Math.max(breathDuration, 1.0 + intensity * 0.55);
+    breathIntensity = Math.min(2.4, Math.max(breathIntensity, intensity * 1.15));
+
+    // Immediate molten imperial fire-cone & cyan lightning flash at jaw
+    const vp = Math.max(0.45, Math.min(1.0, Math.min(width, height) / 300));
+    const burstCount = Math.round(32 * Math.min(1.8, intensity));
+    const palette = [
+      DRAGON_COLORS.imperialGold,
+      DRAGON_COLORS.templeCrimson,
+      DRAGON_COLORS.dragonCyan,
+      0xffffff,
+    ];
+    for (let i = 0; i < burstCount; i++) {
+      const coneAngle = Math.PI * 0.5 + (Math.random() - 0.5) * 1.45;
+      const spd = (95 + Math.random() * 195) * vp * Math.max(0.85, intensity);
+      spawnSpark(
+        jawX + (Math.random() - 0.5) * 20,
+        jawY + (Math.random() - 0.5) * 12,
+        Math.cos(coneAngle) * spd,
+        Math.sin(coneAngle) * spd,
+        0.55 + Math.random() * 0.48,
+        (0.3 + Math.random() * 0.2) * vp,
+        0.04 * vp,
+        palette[i % palette.length],
+        1.7,
+        40,
+        i % 3 === 0,
+      );
+    }
   };
 
   const triggerFireworkSalvo = (count = 5) => {
@@ -408,6 +435,27 @@ export function createDragonParticleSystem(options?: {
     if (tier === 'NONE') return;
     const ox = width * 0.5;
     const oy = height * 0.52;
+    const vp = Math.max(0.45, Math.min(1.0, Math.min(width, height) / 300));
+    if (tier !== 'COMBO') {
+      const flareCount = tier === 'EUPHORIA' ? 42 : tier === 'MEGA' ? 30 : 22;
+      for (let i = 0; i < flareCount; i++) {
+        const ang = (i / flareCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+        const spd = (80 + Math.random() * 140) * vp;
+        spawnSpark(
+          ox,
+          oy,
+          Math.cos(ang) * spd,
+          Math.sin(ang) * spd - 35,
+          0.65 + Math.random() * 0.45,
+          0.26 * vp,
+          0.03 * vp,
+          i % 3 === 0 ? DRAGON_COLORS.dragonCyan : i % 2 === 0 ? DRAGON_COLORS.imperialGold : DRAGON_COLORS.templeCrimson,
+          1.8,
+          90,
+          true,
+        );
+      }
+    }
     if (tier === 'COMBO') {
       for (let i = 0; i < 12; i++) spawnCoin(ox, oy, 0.85);
     } else if (tier === 'BIG') {

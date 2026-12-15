@@ -1,4 +1,5 @@
 import type { DriftBeatTick, DriftWinTier } from '../types';
+import { StudioAudioBank } from '../../../core/studioAudio';
 import {
   startHeartbeatSuspenseRiser,
   type SuspenseRiserHandle,
@@ -165,6 +166,14 @@ export class DriftAudioEngine {
   private desiredRpm = IDLE_RPM;
   private desiredThrottle = 0.16;
 
+  // Production Magnific ElevenLabs Street-Race Announcer VO & Twin-Turbo SFX
+  private readonly studioBank = new StudioAudioBank({
+    voNitro: '/assets/neon-drift/vo-nitro.mp3',
+    voFreeSpins: '/assets/neon-drift/vo-freespins.mp3',
+    voMegaWin: '/assets/neon-drift/vo-megawin.mp3',
+    sfxTurboNitro: '/assets/neon-drift/sfx-turbo-nitro.mp3',
+  });
+
   private beatListeners = new Set<DriftBeatListener>();
   private stateListeners = new Set<DriftAudioStateListener>();
   private detachGlobalUnlock: (() => void) | null = null;
@@ -330,6 +339,9 @@ export class DriftAudioEngine {
 
   public setMuted(muted: boolean): void {
     this.isMuted = Boolean(muted);
+    if (this.isMuted) {
+      this.studioBank.stopVoice(this.ctx);
+    }
     this.applyMixVolumes(false);
     this.engineSynth?.setActiveLevel(this.musicWanted && !this.isMuted);
     this.emitState();
@@ -455,6 +467,34 @@ export class DriftAudioEngine {
     const sfx = this.getReadySfxContext();
     if (!sfx) return;
     playSlipstreamNitroBurstSfx(sfx);
+    this.studioBank.playSfx(sfx.ctx, sfx.sfxInput, 'sfxTurboNitro', {
+      volume: 0.78,
+      cooldownMs: 900,
+    });
+    this.studioBank.playVoice(sfx.ctx, sfx.sfxInput, 'voNitro', {
+      volume: 1.08,
+      bgmGain: this.bgmGain,
+      duckRatio: 0.38,
+      cooldownMs: 1600,
+    });
+  }
+
+  public playHyperTunnelTrigger(): void {
+    this.revEngineBurst(9400, 1200);
+    const sfx = this.getReadySfxContext();
+    if (!sfx) return;
+    playSlipstreamNitroBurstSfx(sfx);
+    this.studioBank.playSfx(sfx.ctx, sfx.sfxInput, 'sfxTurboNitro', {
+      volume: 0.85,
+      rate: 1.08,
+      cooldownMs: 800,
+    });
+    this.studioBank.playVoice(sfx.ctx, sfx.sfxInput, 'voFreeSpins', {
+      volume: 1.12,
+      bgmGain: this.bgmGain,
+      duckRatio: 0.35,
+      cooldownMs: 1800,
+    });
   }
 
   public playTandemSyncLock(): void {
@@ -473,6 +513,18 @@ export class DriftAudioEngine {
     const sfx = this.getReadySfxContext();
     if (!sfx) return;
     playDriftWinFanfareSfx(sfx, tier);
+    if (tier === 'TURBO_WIN' || tier === 'SUPER_DRIFT' || tier === 'APEX_OVERDRIVE') {
+      this.studioBank.playSfx(sfx.ctx, sfx.sfxInput, 'sfxTurboNitro', {
+        volume: tier === 'APEX_OVERDRIVE' ? 0.88 : 0.68,
+        cooldownMs: 1100,
+      });
+      this.studioBank.playVoice(sfx.ctx, sfx.sfxInput, 'voMegaWin', {
+        volume: 1.12,
+        bgmGain: this.bgmGain,
+        duckRatio: 0.35,
+        cooldownMs: 1800,
+      });
+    }
   }
 
   public playCoinTick(pitchFactor = 1.0): void {
@@ -496,6 +548,7 @@ export class DriftAudioEngine {
     this.detachGlobalUnlock?.();
     this.detachGlobalUnlock = null;
     this.stopMusic();
+    this.studioBank.dispose();
     this.stopVisualLoop();
     this.engineSynth?.dispose();
     this.engineSynth = null;
@@ -559,6 +612,7 @@ export class DriftAudioEngine {
     this.bgmGain = bgmGain;
     this.sfxGain = sfxGain;
     this.reverbInput = reverbInput;
+    this.studioBank.preloadAll(ctx);
   }
 
   private applyMixVolumes(immediate: boolean): void {

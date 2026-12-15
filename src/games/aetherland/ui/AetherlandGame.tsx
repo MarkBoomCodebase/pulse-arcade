@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameModuleProps } from '../../../core/contracts';
 import {
   cancellableSleep,
@@ -133,6 +133,25 @@ export function AetherlandGame({
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [audioState, setAudioState] = useState<AudioEngineState>(() => edmAudio.getState());
   const [encoreFlashKey, setEncoreFlashKey] = useState(0);
+  const [voiceCallout, setVoiceCallout] = useState<{
+    key: number;
+    eyebrow: string;
+    headline: string;
+    accent: string;
+    secondary: string;
+  } | null>(null);
+  const voTimerRef = useRef<number | null>(null);
+
+  const showVoiceCallout = useCallback(
+    (eyebrow: string, headline: string, accent = '#FFB830', secondary = '#00F0FF') => {
+      if (voTimerRef.current !== null) window.clearTimeout(voTimerRef.current);
+      setVoiceCallout({ key: Date.now(), eyebrow, headline, accent, secondary });
+      voTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setVoiceCallout(null);
+      }, 2400);
+    },
+    [],
+  );
 
   const cabinetArenaRef = useRef<HTMLDivElement | null>(null);
   const backdropArenaRef = useRef<HTMLDivElement | null>(null);
@@ -222,6 +241,9 @@ export function AetherlandGame({
       }
       if (showResetTimerRef.current !== null) {
         window.clearTimeout(showResetTimerRef.current);
+      }
+      if (voTimerRef.current !== null) {
+        window.clearTimeout(voTimerRef.current);
       }
     };
   }, [mode]);
@@ -425,6 +447,12 @@ export function AetherlandGame({
           setStepToast({ text: dict.cabinet.encoreReady, variant: 'encore' });
           reelVfxRef.current?.triggerEncoreStrike(step.encoreWildPositions);
           edmAudio.playEncoreLaserStrike();
+          showVoiceCallout(
+            locale === 'th' ? 'เสียงพากย์ MC เวทีหลัก' : 'MAIN STAGE MC',
+            locale === 'th' ? 'ENCORE LASER STRIKE!' : 'ENCORE LASER STRIKE!',
+            '#00F0FF',
+            '#FFB830',
+          );
           edmAudio.playPyroFlameJet();
           triggerHaptic('big');
           triggerCabinetShake('md');
@@ -559,6 +587,17 @@ export function AetherlandGame({
       ) {
         const tier = outcome.winTier;
         edmAudio.playWinTierFanfare(tier);
+        reelVfxRef.current?.triggerFestivalDropBurst(tier === 'EUPHORIA' ? 1.35 : 1.05);
+        showVoiceCallout(
+          locale === 'th' ? 'เสียงพากย์ MC เวทีหลัก' : 'MAIN STAGE MC',
+          tier === 'EUPHORIA'
+            ? 'EUPHORIA MAIN STAGE DROP!'
+            : tier === 'MEGA'
+              ? 'MEGA FESTIVAL DROP!'
+              : 'MAIN STAGE DROP!',
+          '#FFB830',
+          '#FF2A7A',
+        );
         edmAudio.playPyroFlameJet();
         edmAudio.playFireworkBurst(tier === 'EUPHORIA' ? 'grand' : 'large');
         triggerHaptic(tier === 'EUPHORIA' ? 'euphoria' : tier === 'MEGA' ? 'mega' : 'big');
@@ -583,6 +622,13 @@ export function AetherlandGame({
       const updatedFsRemaining = nextFsCount + outcome.freeSpinsAwarded;
       if (outcome.freeSpinsAwarded > 0) {
         edmAudio.playFreeSpinsTrigger();
+        reelVfxRef.current?.triggerFestivalDropBurst(1.25);
+        showVoiceCallout(
+          locale === 'th' ? 'โหมดมิดไนท์ 138 BPM' : 'MIDNIGHT MODE · 138 BPM',
+          'FESTIVAL DROP FREE SPINS!',
+          '#FF2A7A',
+          '#00F0FF',
+        );
         edmAudio.playPyroFlameJet();
         edmAudio.playFireworkBurst('grand');
         edmAudio.setFreeSpinsMode(true);
@@ -926,6 +972,24 @@ export function AetherlandGame({
               {audioState.bpm.toFixed(0)} BPM / 25 LINES
             </span>
             <span className="arena-mode-badge">96.7% sample</span>
+          </div>
+        )}
+
+        {voiceCallout && (
+          <div
+            key={voiceCallout.key}
+            className="pa-vo-banner"
+            style={
+              {
+                '--vo-accent': voiceCallout.accent,
+                '--vo-secondary': voiceCallout.secondary,
+              } as CSSProperties
+            }
+            role="status"
+            aria-live="polite"
+          >
+            <span className="pa-vo-eyebrow">{voiceCallout.eyebrow}</span>
+            <span className="pa-vo-headline">{voiceCallout.headline}</span>
           </div>
         )}
       </div>

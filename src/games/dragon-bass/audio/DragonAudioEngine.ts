@@ -1,4 +1,5 @@
 import type { BeatTick, WinTier } from '../../aetherland/types';
+import { StudioAudioBank } from '../../../core/studioAudio';
 import {
   isAudioContextRunning,
   kickAudioContextSync,
@@ -159,6 +160,14 @@ export class DragonAudioEngine {
   private activeRiserStop: (() => void) | null = null;
   private lastCoinTickMs = 0;
 
+  // Production Magnific ElevenLabs Dragon Guardian VO & Roar/Gong SFX
+  private readonly studioBank = new StudioAudioBank({
+    voBreath: '/assets/dragon-bass/vo-breath.mp3',
+    voFreeSpins: '/assets/dragon-bass/vo-freespins.mp3',
+    voMegaWin: '/assets/dragon-bass/vo-megawin.mp3',
+    sfxDragonRoar: '/assets/dragon-bass/sfx-dragon-roar.mp3',
+  });
+
   private beatListeners = new Set<DragonBeatListener>();
   private stateListeners = new Set<DragonStateListener>();
   private detachGlobalUnlock: (() => void) | null = null;
@@ -279,6 +288,9 @@ export class DragonAudioEngine {
 
   public setMuted(muted: boolean): void {
     this.isMuted = Boolean(muted);
+    if (this.isMuted) {
+      this.studioBank.stopVoice(this.ctx);
+    }
     this.applyMixVolumes(false);
     this.emitState();
   }
@@ -368,6 +380,39 @@ export class DragonAudioEngine {
     const sfx = this.getReadySfxContext(true);
     if (!sfx) return;
     playDragonRoarSfx(sfx);
+    this.studioBank.playSfx(sfx.ctx, sfx.sfxInput, 'sfxDragonRoar', {
+      volume: 0.78,
+      cooldownMs: 900,
+    });
+  }
+
+  public playDragonBreathVoice(): void {
+    const sfx = this.getReadySfxContext(true);
+    if (!sfx) return;
+    this.studioBank.playVoice(sfx.ctx, sfx.sfxInput, 'voBreath', {
+      volume: 1.1,
+      bgmGain: this.bgmGain,
+      duckRatio: 0.36,
+      cooldownMs: 1600,
+    });
+  }
+
+  public playFreeSpinsTrigger(): void {
+    const sfx = this.getReadySfxContext(true);
+    if (!sfx) return;
+    this.stopAnticipationRiser();
+    playDragonRoarSfx(sfx);
+    playShockwaveBoomSfx(sfx);
+    this.studioBank.playSfx(sfx.ctx, sfx.sfxInput, 'sfxDragonRoar', {
+      volume: 0.88,
+      cooldownMs: 800,
+    });
+    this.studioBank.playVoice(sfx.ctx, sfx.sfxInput, 'voFreeSpins', {
+      volume: 1.12,
+      bgmGain: this.bgmGain,
+      duckRatio: 0.34,
+      cooldownMs: 1800,
+    });
   }
 
   public playShockwaveBoom(): void {
@@ -408,6 +453,18 @@ export class DragonAudioEngine {
     const sfx = this.getReadySfxContext(true);
     if (!sfx) return;
     playDragonWinTierFanfareSfx(sfx, tier);
+    if (tier === 'BIG' || tier === 'MEGA' || tier === 'EUPHORIA') {
+      this.studioBank.playSfx(sfx.ctx, sfx.sfxInput, 'sfxDragonRoar', {
+        volume: tier === 'EUPHORIA' ? 0.9 : 0.72,
+        cooldownMs: 1100,
+      });
+      this.studioBank.playVoice(sfx.ctx, sfx.sfxInput, 'voMegaWin', {
+        volume: 1.14,
+        bgmGain: this.bgmGain,
+        duckRatio: 0.34,
+        cooldownMs: 1800,
+      });
+    }
   }
 
   public playCoinTick(pitchFactor = 1.0): void {
@@ -431,6 +488,7 @@ export class DragonAudioEngine {
     this.detachGlobalUnlock?.();
     this.detachGlobalUnlock = null;
     this.stopAnticipationRiser();
+    this.studioBank.dispose();
     this.stopMusic();
     this.stopVisualLoop();
     this.beatListeners.clear();
@@ -522,6 +580,7 @@ export class DragonAudioEngine {
     this.drumGain = drumGain;
     this.sfxGain = sfxGain;
     this.reverbInput = reverbInput;
+    this.studioBank.preloadAll(ctx);
   }
 
   private applyMixVolumes(immediate: boolean): void {

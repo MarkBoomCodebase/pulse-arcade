@@ -101,21 +101,23 @@ export class KoiParticleEmitter {
     });
   }
 
-  public burstGoldMorph(x: number, y: number, count = 20): void {
+  public burstGoldMorph(x: number, y: number, count = 26): void {
+    // Inner glowing lotus spiral + outer golden water-droplet halo
     for (let i = 0; i < count; i++) {
-      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
-      const spd = 65 + Math.random() * 145;
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const isOuter = i % 2 === 0;
+      const spd = isOuter ? 105 + Math.random() * 145 : 48 + Math.random() * 82;
       this.spawn({
-        tex: i % 3 === 0 ? this.glowCyan : i % 2 === 0 ? this.petalGold : this.glowGold,
+        tex: i % 4 === 0 ? this.petalSakura : i % 3 === 0 ? this.glowCyan : i % 2 === 0 ? this.petalGold : this.glowGold,
         x,
         y,
         vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd - 20,
-        gravity: 110,
-        drag: 0.95,
-        life: 0.55 + Math.random() * 0.35,
-        scale: 0.28 + Math.random() * 0.26,
-        rotSpeed: (Math.random() - 0.5) * 6,
+        vy: Math.sin(a) * spd - (isOuter ? 28 : 14),
+        gravity: isOuter ? 120 : 55,
+        drag: 0.952,
+        life: 0.62 + Math.random() * 0.42,
+        scale: (isOuter ? 0.3 : 0.24) + Math.random() * 0.24,
+        rotSpeed: (Math.random() - 0.5) * 7.5,
         additive: true,
       });
     }
@@ -142,6 +144,24 @@ export class KoiParticleEmitter {
   }
 
   public spawnCoinFountain(cx: number, cy: number, count = 26): void {
+    // Bioluminescent koi water-spray & sakura mist backing the coin fountain
+    for (let j = 0; j < 18; j++) {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+      const spd = 120 + Math.random() * 185;
+      this.spawn({
+        tex: j % 3 === 0 ? this.petalSakura : j % 2 === 0 ? this.glowCyan : this.petalGold,
+        x: cx + (Math.random() - 0.5) * 56,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        gravity: 190,
+        drag: 0.97,
+        life: 0.85 + Math.random() * 0.45,
+        scale: 0.28 + Math.random() * 0.24,
+        rotSpeed: (Math.random() - 0.5) * 7,
+        additive: true,
+      });
+    }
     for (let i = 0; i < count; i++) {
       const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
       const spd = 160 + Math.random() * 210;

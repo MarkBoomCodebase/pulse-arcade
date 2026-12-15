@@ -2,7 +2,7 @@ import type { StageFrame } from './BangkokAfterdarkGame';
 import { recordRound } from './account';
 import { cascade, chooseRoute, makeRoute, multipliers, goal, bets, draw, fresh, lines, names, rates, resolve, settle, type Wallet } from './engine';
 import { createScene } from './scene';
-import { combo, endTease, pickup, tease, toggleSound, silence, beat, hit, fanfare, release } from './sound';
+import { combo, endTease, pickup, tease, toggleSound, silence, beat, hit, fanfare, release, voiceMegaWin, voiceNightRide, voiceTukTuk } from './sound';
 const $ = (q: string) => document.querySelector<HTMLElement>(q)!;
 const btn = (id: string) => $(id) as HTMLButtonElement;
 const fmt = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -56,6 +56,24 @@ function save() {
 let scene: Awaited<ReturnType<typeof createScene>>;
 function message(text: string) {
   $('#msg').textContent = text;
+}
+let voBannerEl: HTMLDivElement | null = null;
+let voBannerTimer = 0;
+function showVoiceBanner(eyebrow: string, headline: string, accent = '#ff84b1', secondary = '#29f6ff') {
+  clearTimeout(voBannerTimer);
+  voBannerEl?.remove();
+  const host = $('#machine') ?? document.body;
+  const el = document.createElement('div');
+  el.className = 'bkk-vo-banner';
+  el.style.setProperty('--vo-accent', accent);
+  el.style.setProperty('--vo-secondary', secondary);
+  el.innerHTML = `<span class="bkk-vo-eye">${eyebrow}</span><span class="bkk-vo-head">${headline}</span>`;
+  host.append(el);
+  voBannerEl = el;
+  voBannerTimer = window.setTimeout(() => {
+    el.remove();
+    if (voBannerEl === el) voBannerEl = null;
+  }, 2400);
 }
 let practice: number[] | undefined;
 const lanes = Array.from(document.querySelectorAll<HTMLButtonElement>('#lanes button'));
@@ -203,6 +221,18 @@ async function prize(title: string, total: number, detail: string, tier: number)
   $('#detail').textContent = detail;
   scene.fire(tier, []);
   fanfare(tier, turbo);
+  if (total === -1) {
+    voiceNightRide();
+    showVoiceBanner('SAWASDEE BANGKOK · ×2', 'NIGHT RIDE FREE SPINS!', '#ff84b1', '#29f6ff');
+  } else {
+    voiceMegaWin();
+    showVoiceBanner(
+      'YAOWARAT AFTERDARK',
+      tier === 3 ? 'GRAND BANGKOK JACKPOT!' : tier === 2 ? 'MEGA YAOWARAT WIN!' : 'BIG BANGKOK WIN!',
+      '#ffb84f',
+      '#ff84b1',
+    );
+  }
   await wait(1450 + tier * 560, (p) => {
     scene.react(total === -1 ? 'bonus' : tier === 3 ? 'afterdark' : tier === 2 ? 'mega' : 'big', p);
     const t = reduced ? 0.8 : p;
@@ -282,6 +312,8 @@ async function play(preview = false, row?: number) {
     const first = stages[0].round;
     if (row !== undefined) {
       pickup(true);
+      voiceTukTuk();
+      showVoiceBanner('BANGKOK STREET HOST', 'TUK-TUK WILD EXPRESS!', '#29f6ff', '#ffb84f');
       await wait(910, p => scene.wild(row, p));
     } else {
       beat(turbo);
