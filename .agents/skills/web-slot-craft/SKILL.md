@@ -59,6 +59,8 @@ When Magnific MCP is connected, use it to elevate every game to AAA commercial p
   - Generate **3 event voiceovers** (signature feature/wild trigger, Free Spins trigger, Major/Grand Win) + **1 signature 3s studio SFX** (`audio_sfx_generate`) per game under `public/assets/<gameId>/`.
   - Play all voiceovers & SFX via `StudioAudioBank` (`src/core/studioAudio.ts`) with **automatic BGM ducking (`duckRatio: 0.34–0.40`)**, exclusive anti-overlap VO channel, and cooldown guards, paired with a floating broadcast callout banner (`src/styles/voiceBanner.css`) and a signature theme VFX burst (laser cones, warp speedlines, flame vortex, lotus petals, sky-lanterns/neon arcs).
 - **Audio Asset Verification:** Confirm every MP3 under `public/assets/<gameId>/` is served at `/assets/<gameId>/*.mp3` (absolute path so nested routes and iframes resolve cleanly) and returns HTTP `200 OK` on `vite preview`.
+- **Swarm + MCP Delegation Rule:** Native Swarm workers (`swarm{action:"add"}`) do NOT have MCP servers attached. When running `/swarm` on a task that needs Magnific generation, spin up a dedicated coordinator subagent via `define_subagent(EnableMCPTools: true, EnableWriteTools: true)` + `invoke_subagent` so Magnific asset production runs in parallel with the code swarm workers.
+- **Media Fact-Check (Client Recordings):** iOS strips VoIP/Telegram call audio during Screen Recording (`-91.0 dB` silent AAC tracks). Always verify amplitude with `ffmpeg -i <file> -af volumedetect -f null -` before assuming speech exists in a user-provided recording.
 
 ## 2. Multi-Game Arcade Lobby UX
 
@@ -73,9 +75,8 @@ When Magnific MCP is connected, use it to elevate every game to AAA commercial p
 - **Lobby BGM + Clean Handoff:** Play an exciting procedural Lobby BGM loop
   armed on first touch, with a live beat-synced equalizer indicator; always stop
   Lobby BGM cleanly when mounting a game module so soundtracks never overlap.
-- **Distinct Per-Game Reel Geometry:** Give every game a visibly distinct reel
-  cell silhouette, lane structure, and cockpit/stage chrome (never reskin the
-  exact same rounded-square box across titles).
+- **Priority Ranking & Game Detail Stage:** Provide compact Top-Hits / High-RTP sorting, an inline `PRIORITY` reorder mode persisted in `localStorage` (`src/core/priority.ts`), and a `SPECS` trigger opening a `GameDetailStage` modal (`MAX WIN`, `VOLATILITY`, `RTP`, `FEATURES`, `< Back To Games`, `Full Screen`, `PLAY NOW`). Always root game tiles in `<article>` with sibling `<button>` actions so interactive buttons are never nested.
+- **Distinct Per-Game Reel Geometry & Bespoke Themed Controls:** Give every game a visibly distinct reel cell silhouette, tactile button language (e.g., DJ jog-wheel pads, chamfered carbon rocker switches, notched imperial lacquer seals, Omamori petal porcelain, octagonal chiseled temple slabs, neon-tube plaques), and cohesive cabinet chrome. Keep blurred `box-shadow` bevels strictly achromatic (`rgba(0,0,0,...)` / `rgba(255,255,255,...)`) and telemetry strips flat hairlines to avoid `impeccable detect` `dark-glow` and `nested-cards` findings.
 
 ## 2b. Slow-Mo Anticipation & Suspense Pacing
 
@@ -93,6 +94,15 @@ Every playable slot MUST build emotional tension on **2+ landed Scatters** and
 - **Heartbeat Tension Audio:** Drive an accelerating heartbeat sub-drum +
   pitch-rising synth riser during the tease window, resolving with a sub-bass
   impact chord on a hit or a soft descending exhale on a near-miss.
+
+## 2c. Multi-Character Honest Collection & Fairness Architecture
+
+When building multi-character / 3-pot collection slots (e.g., `GOLDEN TRINITY FORTUNE`, `ADR-0005`):
+
+- **Per-Bet Vault Isolation:** Persist independent character vaults keyed by `betLevel` (`vaultsByBet[betLevel]`) so switching stakes never leaks low-bet grind into high-bet triggers, and switching back restores exact prior progress.
+- **Honest Fixed-Threshold + Carryover:** Display exact `current / target` counts paired with Color + Shape dual coding (`⬡ / ✿ / ◆`). Never use fake perceived-persistence progress bars or adapt RNG to player loss history. On trigger, apply **surplus carryover** (`next = current - target`) and **selective reset** (untriggered sibling characters keep their counts untouched).
+- **Atomic Scenarios & Crash Recovery:** Explicitly support and separate `Base Win` vs `Collection Delta` across all 7 cases (`CASE 01` No-Win+Collect through `CASE 07` Dual/Triple Synergy Bonus), enforce `idempotencyKey` replay guards, and persist active Free Spins / pending rewards so browser refresh resumes cleanly.
+- **Speed Invariance:** Support Normal, Turbo, and tap-to-Skip timelines (`AnimationController`) without ever altering server-resolved payouts, carryover, or vault state.
 
 ## 3. Canvas VFX & Shader Anti-Defect Checklist
 
