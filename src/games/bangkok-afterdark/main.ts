@@ -2,7 +2,7 @@ import type { StageFrame } from './BangkokAfterdarkGame';
 import { recordRound } from './account';
 import { cascade, chooseRoute, makeRoute, multipliers, goal, bets, draw, fresh, lines, names, rates, resolve, settle, type Wallet } from './engine';
 import { createScene } from './scene';
-import { combo, pickup, toggleSound, silence, beat, hit, fanfare, release } from './sound';
+import { combo, endTease, pickup, tease, toggleSound, silence, beat, hit, fanfare, release } from './sound';
 const $ = (q: string) => document.querySelector<HTMLElement>(q)!;
 const btn = (id: string) => $(id) as HTMLButtonElement;
 const fmt = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -285,9 +285,49 @@ async function play(preview = false, row?: number) {
       await wait(910, p => scene.wild(row, p));
     } else {
       beat(turbo);
-      if (!reduced) await scene.spin(before.board, first.board, turbo ? 650 : 1260, i => {
-        if (!skip) hit(i);
-      });
+      // Detect 2-Yak-Mask Free Spins anticipation OR Big Win final-reel slow-mo tease!
+      let masksSeen = 0;
+      let teaseFromCol: number | undefined;
+      let teaseIsScatter = false;
+      for (let c = 0; c < 4; c++) {
+        if (first.board.slice(c * 3, c * 3 + 3).includes(1)) masksSeen++;
+        if (masksSeen >= 2) {
+          teaseFromCol = c + 1;
+          teaseIsScatter = true;
+          break;
+        }
+      }
+      if (teaseFromCol === undefined && result.win >= before.stake * 6) {
+        teaseFromCol = 4;
+      }
+
+      if (!reduced) {
+        await scene.spin(
+          before.board,
+          first.board,
+          turbo ? 650 : 1260,
+          (i) => {
+            if (!skip) hit(i);
+          },
+          teaseFromCol !== undefined && !turbo
+            ? {
+                teaseFromCol,
+                onTeaseStart: () => {
+                  if (skip) return;
+                  tease(1.15);
+                  message(
+                    teaseIsScatter
+                      ? 'ลุ้นฟรีสปิน! ขาดยักษ์อีก 1 ตัว…'
+                      : 'ลุ้นรางวัลใหญ่! กำลังสโลว์…',
+                  );
+                },
+              }
+            : undefined,
+        );
+        if (teaseFromCol !== undefined && !turbo) {
+          endTease(teaseIsScatter ? Boolean(result.bonus) : result.win >= before.stake * 6);
+        }
+      }
     }
     scene.show(first.board);
     if (!skip && fee && first.board.includes(2)) {

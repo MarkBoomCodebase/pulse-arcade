@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { GameModuleProps } from '../../../core/contracts';
+import {
+  cancellableSleep,
+  getAnticipationLabel,
+  type AnticipationKind,
+} from '../../../core/anticipation';
 import { formatCredits, getDictionary } from '../../../core/i18n';
 import { InsufficientFundsError } from '../../../core/wallet';
 import { useModalDialog } from '../../../hub/useModalDialog';
@@ -89,6 +94,7 @@ export function AetherlandGame({
   const [spinningCols, setSpinningCols] = useState<readonly boolean[]>(IDLE_COLS);
   const [landingCols, setLandingCols] = useState<readonly boolean[]>(IDLE_COLS);
   const [anticipationCol, setAnticipationCol] = useState<number | null>(null);
+  const [anticipationKind, setAnticipationKind] = useState<AnticipationKind | null>(null);
   const [activeWins, setActiveWins] = useState<PaylineWin[]>([]);
   const [winningPositions, setWinningPositions] = useState<ReadonlySet<string>>(EMPTY_SET);
   const [clearingPositions, setClearingPositions] = useState<ReadonlySet<string>>(EMPTY_SET);
@@ -295,6 +301,7 @@ export function AetherlandGame({
       setEncoreActive(false);
       setStepToast(null);
       setAnticipationCol(null);
+      setAnticipationKind(null);
       setDropMultiplier(activeFreeSpin ? 2 : 1);
 
       // Consume queued Sales Director trigger (one-shot)
@@ -342,21 +349,32 @@ export function AetherlandGame({
       const workingGrid: GridMatrix = grid.map((col) => [...col]);
       let landedScatters = 0;
       let riserStarted = false;
+      const isMajorOutcome =
+        outcome.winTier === 'BIG' ||
+        outcome.winTier === 'MEGA' ||
+        outcome.winTier === 'EUPHORIA';
+      const abortCheck = () => !mountedRef.current || fastStopRef.current;
 
       for (let col = 0; col < 5; col++) {
         if (!mountedRef.current) return;
 
-        const isTeasing = landedScatters >= 2 && col >= 2 && !fastStopRef.current;
+        const scatterTease = landedScatters >= 2 && col >= 2;
+        const bigWinTease = !scatterTease && col === 4 && isMajorOutcome;
+        const isTeasing = (scatterTease || bigWinTease) && !fastStopRef.current;
+
         if (isTeasing) {
+          const kind: AnticipationKind = scatterTease ? 'scatter' : 'bigWin';
+          const teaseMs = turboRef.current ? 440 : 1180;
           setAnticipationCol(col);
-          const remaining = [];
-          for (let c = col; c < 5; c++) remaining.push(c);
-          reelVfxRef.current?.setAnticipationCols(remaining);
+          setAnticipationKind(kind);
+          reelVfxRef.current?.setAnticipationCols([col]);
+          broadcast3D((s) => s.setMood('anticipation'));
           if (!riserStarted) {
             riserStarted = true;
-            edmAudio.playAnticipationRiser(turboRef.current ? 0.9 : 1.7);
+            edmAudio.playAnticipationRiser(teaseMs / 1000 + 0.25);
           }
-          await sleep(turboRef.current ? 240 : 480);
+          triggerHaptic('combo');
+          await cancellableSleep(teaseMs, abortCheck);
         } else if (col > 0) {
           const stepDelay = fastStopRef.current ? 32 : turboRef.current ? 70 : 125;
           await sleep(stepDelay);
@@ -369,6 +387,9 @@ export function AetherlandGame({
 
         const colHasScatter = outcome.initialGrid[col].includes('SCATTER');
         if (colHasScatter) landedScatters += 1;
+        if (isTeasing && (colHasScatter || bigWinTease)) {
+          triggerCabinetShake('sm');
+        }
 
         setSpinningCols((prev) => prev.map((v, idx) => (idx <= col ? false : v)));
         setLandingCols([0, 1, 2, 3, 4].map((idx) => idx === col));
@@ -379,6 +400,7 @@ export function AetherlandGame({
       }
 
       setAnticipationCol(null);
+      setAnticipationKind(null);
       reelVfxRef.current?.setAnticipationCols([]);
       if (riserStarted) {
         edmAudio.stopAnticipationRiser();
@@ -937,6 +959,10 @@ export function AetherlandGame({
         spinningCols={spinningCols}
         landingCols={landingCols}
         anticipationCol={anticipationCol}
+        anticipationLabel={
+          anticipationKind ? getAnticipationLabel(anticipationKind, locale) : null
+        }
+        anticipationKind={anticipationKind}
         winningPositions={winningPositions}
         clearingPositions={clearingPositions}
         droppingPositions={droppingPositions}

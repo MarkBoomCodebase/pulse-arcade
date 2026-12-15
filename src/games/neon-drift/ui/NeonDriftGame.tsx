@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { GameModuleProps } from '../../../core/contracts';
+import {
+  cancellableSleep,
+  getAnticipationLabel,
+  type AnticipationKind,
+} from '../../../core/anticipation';
 import { formatCredits, getDictionary } from '../../../core/i18n';
 import { InsufficientFundsError } from '../../../core/wallet';
 import { useModalDialog } from '../../../hub/useModalDialog';
@@ -105,6 +110,7 @@ export function NeonDriftGame({
   const [spinningCols, setSpinningCols] = useState<readonly boolean[]>(IDLE_COLS);
   const [landingCols, setLandingCols] = useState<readonly boolean[]>(IDLE_COLS);
   const [anticipationCol, setAnticipationCol] = useState<number | null>(null);
+  const [anticipationKind, setAnticipationKind] = useState<AnticipationKind | null>(null);
   const [syncedCols, setSyncedCols] = useState<[number, number] | null>(null);
   const [expandedWildCols, setExpandedWildCols] = useState<ReadonlySet<number>>(EMPTY_NUM_SET);
   const [activeWins, setActiveWins] = useState<DriftPaylineWin[]>([]);
@@ -308,6 +314,7 @@ export function NeonDriftGame({
       setNitroBoostActive(false);
       setStepToast(null);
       setAnticipationCol(null);
+      setAnticipationKind(null);
 
       const startGear = activeFreeSpin ? gearIndex : 0;
       const startMult = getGearMultiplier(startGear, activeFreeSpin);
@@ -381,19 +388,30 @@ export function NeonDriftGame({
 
       const workingGrid: DriftGridMatrix = grid.map((col) => [...col]);
       let landedScatters = 0;
+      const isMajorOutcome =
+        outcome.winTier === 'TURBO_WIN' ||
+        outcome.winTier === 'SUPER_DRIFT' ||
+        outcome.winTier === 'APEX_OVERDRIVE';
+      const abortCheck = () => !mountedRef.current || fastStopRef.current;
 
       for (let col = 0; col < 5; col++) {
         if (!mountedRef.current) return;
 
-        const isTeasing = landedScatters >= 2 && col >= 2 && !fastStopRef.current;
+        const scatterTease = landedScatters >= 2 && col >= 2;
+        const bigWinTease = !scatterTease && col === 4 && isMajorOutcome;
+        const isTeasing = (scatterTease || bigWinTease) && !fastStopRef.current;
+
         if (isTeasing) {
+          const kind: AnticipationKind = scatterTease ? 'scatter' : 'bigWin';
+          const teaseMs = turboRef.current ? 420 : 1160;
           setAnticipationCol(col);
-          const rem: number[] = [];
-          for (let c = col; c < 5; c++) rem.push(c);
-          driftVfxRef.current?.setAnticipationCols(rem);
-          driftAudio.setEngineRpm(8900, 0.96);
-          setRpm(8900);
-          await sleep(turboRef.current ? 220 : 440);
+          setAnticipationKind(kind);
+          driftVfxRef.current?.setAnticipationCols([col]);
+          driftAudio.setEngineRpm(9400, 1.0);
+          driftAudio.startAnticipationRiser(teaseMs / 1000);
+          setRpm(9400);
+          triggerHaptic('combo');
+          await cancellableSleep(teaseMs, abortCheck);
         } else if (col > 0) {
           await sleep(fastStopRef.current ? 30 : turboRef.current ? 66 : 118);
         }
@@ -404,6 +422,11 @@ export function NeonDriftGame({
         setGrid(workingGrid.map((c) => [...c]));
 
         const colHasScatter = outcome.initialGrid[col].includes('APEX');
+        if (isTeasing) {
+          const hit = scatterTease ? colHasScatter : true;
+          driftAudio.stopAnticipationRiser(hit);
+          if (hit) triggerCabinetShake('sm');
+        }
         if (colHasScatter) landedScatters += 1;
 
         setSpinningCols((prev) => prev.map((v, idx) => (idx <= col ? false : v)));
@@ -415,6 +438,8 @@ export function NeonDriftGame({
       }
 
       setAnticipationCol(null);
+      setAnticipationKind(null);
+      driftAudio.stopAnticipationRiser();
       driftVfxRef.current?.setAnticipationCols([]);
       await sleep(turboRef.current ? 85 : 140);
       if (!mountedRef.current) return;
@@ -1038,6 +1063,10 @@ export function NeonDriftGame({
             spinningCols={spinningCols}
             landingCols={landingCols}
             anticipationCol={anticipationCol}
+            anticipationLabel={
+              anticipationKind ? getAnticipationLabel(anticipationKind, locale) : null
+            }
+            anticipationKind={anticipationKind}
             syncedCols={syncedCols}
             expandedWildCols={expandedWildCols}
             winningPositions={winningPositions}

@@ -1,5 +1,9 @@
 import type { DriftBeatTick, DriftWinTier } from '../types';
 import {
+  startHeartbeatSuspenseRiser,
+  type SuspenseRiserHandle,
+} from '../../../core/anticipation';
+import {
   isAudioContextRunning,
   kickAudioContextSync,
   needsAudioContextResume,
@@ -991,6 +995,18 @@ export class DriftAudioEngine {
         // isolate subscriber errors
       }
     }
+  }
+
+  private activeRiser: SuspenseRiserHandle | null = null;
+
+  public startAnticipationRiser(durationSec = 1.25): void {
+    this.activeRiser?.stop();
+    this.activeRiser = startHeartbeatSuspenseRiser(this.ctx, this.sfxGain, durationSec, 220);
+  }
+
+  public stopAnticipationRiser(hit?: boolean): void {
+    this.activeRiser?.stop(hit);
+    this.activeRiser = null;
   }
 
   private emitState(): void {

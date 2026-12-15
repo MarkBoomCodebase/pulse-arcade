@@ -5,6 +5,7 @@ import './styles/cabinet.css';
 import './styles/drift.css';
 import './styles/dragon.css';
 import './styles/koi.css';
+import './styles/anticipation.css';
 
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Locale, WalletSnapshot } from './core/contracts';

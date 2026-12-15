@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import type { AnticipationKind } from '../../../core/anticipation';
 import type { Locale } from '../../../core/contracts';
 import { formatCredits, getDictionary } from '../../../core/i18n';
 import type { DriftGridMatrix, DriftPaylineWin } from '../types';
@@ -16,6 +17,8 @@ export interface DriftReelMatrixProps {
   spinningCols: readonly boolean[];
   landingCols: readonly boolean[];
   anticipationCol: number | null;
+  anticipationLabel?: string | null;
+  anticipationKind?: AnticipationKind | null;
   syncedCols: [number, number] | null;
   expandedWildCols: ReadonlySet<number>;
   winningPositions: ReadonlySet<string>;
@@ -59,6 +62,8 @@ export function DriftReelMatrix({
   spinningCols,
   landingCols,
   anticipationCol,
+  anticipationLabel,
+  anticipationKind,
   syncedCols,
   expandedWildCols,
   winningPositions,
@@ -75,10 +80,21 @@ export function DriftReelMatrix({
   return (
     <div className="drift-reel-stage">
       <div
-        className={`drift-reel-frame${isHyperTunnel ? ' is-hypertunnel' : ''}`}
+        className={`drift-reel-frame${isHyperTunnel ? ' is-hypertunnel' : ''}${
+          anticipationCol !== null ? ' is-teasing' : ''
+        }`}
         role="region"
         aria-label="5 by 4 neon drift highway reel matrix"
       >
+        {anticipationLabel && anticipationKind && (
+          <div
+            className={`pulse-tease-banner pulse-tease-banner--${anticipationKind}`}
+            role="status"
+          >
+            <span className="pulse-tease-dot" aria-hidden="true" />
+            <span>{anticipationLabel}</span>
+          </div>
+        )}
         <RumbleCurb side="left" />
         <RumbleCurb side="right" />
 

@@ -169,6 +169,8 @@ export function createDragonReelBoard(): DragonReelBoard {
 
   let freeSpinsActive = false;
   let anticipationCols = new Set<number>();
+  let anticipationElapsed = 0;
+  let anticipationDuration = 1.15;
   let activeWins: PaylineWin[] = [];
   let activeStepWin = 0;
   let activeMultiplier = 1;
@@ -583,8 +585,15 @@ export function createDragonReelBoard(): DragonReelBoard {
     );
   };
 
-  const setAnticipationCols = (cols: number[]) => {
+  const setAnticipationCols = (cols: number[], durationSec = 1.15) => {
     anticipationCols = new Set(cols);
+    anticipationElapsed = 0;
+    anticipationDuration = Math.max(0.25, durationSec);
+    const activeLead = cols.length > 0 ? cols[0] : null;
+    for (let c = 0; c < COLS; c++) {
+      columns[c].container.alpha =
+        activeLead === null || c === activeLead || anticipationCols.has(c) ? 1 : 0.48;
+    }
   };
 
   const showWins = (wins: PaylineWin[], multiplier: number, stepWin: number) => {
@@ -758,9 +767,18 @@ export function createDragonReelBoard(): DragonReelBoard {
 
       if (col.spinning) {
         const isTeasing = anticipationCols.has(c);
-        const spd = col.spinSpeed * (isTeasing ? 1.38 : 1.0);
+        let spd = col.spinSpeed;
+        if (isTeasing) {
+          anticipationElapsed += dt / Math.max(1, anticipationCols.size);
+          const prog = Math.min(1, anticipationElapsed / anticipationDuration);
+          const easeOut = 1 - Math.pow(1 - prog, 2.2);
+          // Smoothly decelerate into dramatic slow-mo crawl so symbols become crisply visible!
+          spd = col.spinSpeed * (1.15 - easeOut * 0.88);
+          col.blurFilter.strengthY = reducedMotion ? 2 : Math.max(0, 10 * (1 - prog * 1.2));
+        } else {
+          col.blurFilter.strengthY = reducedMotion ? 3 : 11;
+        }
         col.spinOffset = (col.spinOffset + spd * dt) % stripTotalH;
-        col.blurFilter.strengthY = reducedMotion ? 3 : isTeasing ? 14 : 11;
 
         for (let s = 0; s < col.spinStrip.length; s++) {
           const stv = col.spinStrip[s];

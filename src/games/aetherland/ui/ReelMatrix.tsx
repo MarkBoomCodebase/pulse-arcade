@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import type { AnticipationKind } from '../../../core/anticipation';
 import type { Locale } from '../../../core/contracts';
 import { formatCredits } from '../../../core/i18n';
 import { PAYLINE_COLORS } from '../math';
@@ -10,6 +11,8 @@ export interface ReelMatrixProps {
   spinningCols: readonly boolean[];
   landingCols: readonly boolean[];
   anticipationCol: number | null;
+  anticipationLabel?: string | null;
+  anticipationKind?: AnticipationKind | null;
   winningPositions: ReadonlySet<string>;
   clearingPositions: ReadonlySet<string>;
   droppingPositions: ReadonlySet<string>;
@@ -26,6 +29,8 @@ export function ReelMatrix({
   spinningCols,
   landingCols,
   anticipationCol,
+  anticipationLabel,
+  anticipationKind,
   winningPositions,
   clearingPositions,
   droppingPositions,
@@ -39,10 +44,21 @@ export function ReelMatrix({
   return (
     <div className="reel-stage">
       <div
-        className={`reel-frame${isFreeSpins ? ' is-freespins' : ''}`}
+        className={`reel-frame${isFreeSpins ? ' is-freespins' : ''}${
+          anticipationCol !== null ? ' is-teasing' : ''
+        }`}
         role="region"
         aria-label="5 by 3 slot reel matrix"
       >
+        {anticipationLabel && anticipationKind && (
+          <div
+            className={`pulse-tease-banner pulse-tease-banner--${anticipationKind}`}
+            role="status"
+          >
+            <span className="pulse-tease-dot" aria-hidden="true" />
+            <span>{anticipationLabel}</span>
+          </div>
+        )}
         {grid.map((colSymbols, colIdx) => {
           const isSpinning = Boolean(spinningCols[colIdx]);
           const isLanding = Boolean(landingCols[colIdx]);

@@ -1,0 +1,127 @@
+/* ============================================================================
+   PULSE ARCADE — Universal Slow-Mo Anticipation & Tension Tease Layer
+   Shared across Aetherland, Neon Drift, Dragon Bass, Cyber Koi & Bangkok Afterdark
+   ============================================================================ */
+
+@keyframes pulseTeaseBeat {
+  0%, 100% {
+    transform: translateX(-50%) scale(1);
+    border-color: #ffb830;
+  }
+  50% {
+    transform: translateX(-50%) scale(1.045);
+    border-color: #00f0ff;
+  }
+}
+
+@keyframes pulseTeaseScan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes pulseReelSlowCrawl {
+  0% {
+    transform: translateY(-6%);
+  }
+  50% {
+    transform: translateY(6%);
+  }
+  100% {
+    transform: translateY(-6%);
+  }
+}
+
+.pulse-tease-banner {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(6, 12, 24, 0.92);
+  border: 1.5px solid #ffb830;
+  color: #ffe694;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  animation: pulseTeaseBeat 0.44s ease-in-out infinite;
+}
+
+.pulse-tease-banner--bigWin {
+  border-color: #00f0ff;
+  color: #a6f8ff;
+}
+
+.pulse-tease-banner--goldRush {
+  border-color: #ffd56b;
+  color: #fff0b8;
+}
+
+.pulse-tease-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ff2e63;
+  flex-shrink: 0;
+}
+
+/* Dramatic column spotlight dimming during anticipation slow-mo */
+.reel-frame.is-teasing .reel-col:not(.is-anticipation),
+.drift-reel-frame.is-teasing .drift-col:not(.is-anticipation) {
+  opacity: 0.44;
+  transition: opacity 0.22s ease;
+}
+
+.reel-col.is-anticipation,
+.drift-col.is-anticipation {
+  position: relative;
+  opacity: 1 !important;
+  z-index: 4;
+  outline: 2px solid #ffb830;
+  outline-offset: -1px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.reel-col.is-anticipation::after,
+.drift-col.is-anticipation::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 184, 48, 0) 0%,
+    rgba(255, 214, 102, 0.26) 48%,
+    rgba(0, 240, 255, 0.22) 56%,
+    rgba(0, 240, 255, 0) 100%
+  );
+  animation: pulseTeaseScan 0.55s linear infinite;
+}
+
+/* Slow-motion dramatic crawl feel on DOM-rendered spinning tease reels */
+.reel-col.is-anticipation .reel-cell,
+.drift-col.is-anticipation .drift-cell {
+  animation: pulseReelSlowCrawl 0.34s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-tease-banner,
+  .reel-col.is-anticipation::after,
+  .drift-col.is-anticipation::after,
+  .reel-col.is-anticipation .reel-cell,
+  .drift-col.is-anticipation .drift-cell {
+    animation: none;
+  }
+}

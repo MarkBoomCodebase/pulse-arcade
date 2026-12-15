@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { GameModuleProps } from '../../../core/contracts';
+import {
+  cancellableSleep,
+  getAnticipationLabel,
+  type AnticipationKind,
+} from '../../../core/anticipation';
 import { formatCredits, getDictionary } from '../../../core/i18n';
 import { InsufficientFundsError } from '../../../core/wallet';
 import { useModalDialog } from '../../../hub/useModalDialog';
@@ -80,6 +85,7 @@ export function DragonBassGame({
   const [rage, setRage] = useState(25);
   const [breathActive, setBreathActive] = useState(false);
   const [breathFlashKey, setBreathFlashKey] = useState(0);
+  const [anticipationKind, setAnticipationKind] = useState<AnticipationKind | null>(null);
   const [stepToast, setStepToast] = useState<{
     text: string;
     variant: 'win' | 'encore' | 'freespins';
@@ -283,20 +289,31 @@ export function DragonBassGame({
 
       let landedScatters = 0;
       let riserStarted = false;
+      const isMajorOutcome =
+        outcome.winTier === 'BIG' ||
+        outcome.winTier === 'MEGA' ||
+        outcome.winTier === 'EUPHORIA';
+      const abortCheck = () => !mountedRef.current || fastStopRef.current;
 
       for (let col = 0; col < 5; col++) {
         if (!mountedRef.current) return;
 
-        const isTeasing = landedScatters >= 2 && col >= 2 && !fastStopRef.current;
+        const scatterTease = landedScatters >= 2 && col >= 2;
+        const bigWinTease = !scatterTease && col === 4 && isMajorOutcome;
+        const isTeasing = (scatterTease || bigWinTease) && !fastStopRef.current;
+
         if (isTeasing) {
-          const remaining: number[] = [];
-          for (let c = col; c < 5; c++) remaining.push(c);
-          reelsCtrlRef.current?.setAnticipationCols(remaining);
+          const kind: AnticipationKind = scatterTease ? 'scatter' : 'bigWin';
+          const teaseMs = turboRef.current ? 440 : 1180;
+          setAnticipationKind(kind);
+          reelsCtrlRef.current?.setAnticipationCols([col]);
+          arenaCtrlRef.current?.setMood('anticipation');
           if (!riserStarted) {
             riserStarted = true;
-            dragonAudio.playAnticipationRiser(turboRef.current ? 0.9 : 1.7);
+            dragonAudio.playAnticipationRiser(teaseMs / 1000 + 0.25);
           }
-          await sleep(turboRef.current ? 240 : 480);
+          triggerHaptic('combo');
+          await cancellableSleep(teaseMs, abortCheck);
         } else if (col > 0) {
           await sleep(fastStopRef.current ? 34 : turboRef.current ? 72 : 130);
         }
@@ -306,12 +323,16 @@ export function DragonBassGame({
         const colSymbols = outcome.initialGrid[col];
         const colHasScatter = colSymbols.includes('SCATTER');
         if (colHasScatter) landedScatters += 1;
+        if (isTeasing && (colHasScatter || bigWinTease)) {
+          triggerCabinetShake('sm');
+        }
 
         reelsCtrlRef.current?.landColumn(col, colSymbols, colHasScatter);
         dragonAudio.playReelStop(col, colHasScatter);
         triggerHaptic('reelStop');
       }
 
+      setAnticipationKind(null);
       reelsCtrlRef.current?.setAnticipationCols([]);
       if (riserStarted) {
         dragonAudio.stopAnticipationRiser();
@@ -901,6 +922,16 @@ export function DragonBassGame({
               aria-label="PixiJS v8 5 by 3 Dragon Bass reel board"
             >
               <div ref={reelsContainerRef} className="dragon-reels-canvas" />
+
+              {anticipationKind && (
+                <div
+                  className={`pulse-tease-banner pulse-tease-banner--${anticipationKind}`}
+                  role="status"
+                >
+                  <span className="pulse-tease-dot" aria-hidden="true" />
+                  <span>{getAnticipationLabel(anticipationKind, locale)}</span>
+                </div>
+              )}
 
               {stepToast && (
                 <div

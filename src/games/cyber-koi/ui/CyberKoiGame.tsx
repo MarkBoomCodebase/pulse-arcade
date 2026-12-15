@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameModuleProps } from '../../../core/contracts';
+import {
+  cancellableSleep,
+  getAnticipationLabel,
+  type AnticipationKind,
+} from '../../../core/anticipation';
 import { formatCredits } from '../../../core/i18n';
 import { InsufficientFundsError } from '../../../core/wallet';
 import { useModalDialog } from '../../../hub/useModalDialog';
@@ -89,6 +94,7 @@ export function CyberKoiGame({
   const [isSpinning, setIsSpinning] = useState(false);
   const [winDisplay, setWinDisplay] = useState(0);
   const [activeMultIndex, setActiveMultIndex] = useState(0);
+  const [anticipationKind, setAnticipationKind] = useState<AnticipationKind | null>(null);
   const [toast, setToast] = useState<{
     text: string;
     tone: 'win' | 'gold' | 'fs';
@@ -264,20 +270,63 @@ export function CyberKoiGame({
       const isFast = () => turboRef.current || fastStopRef.current;
       await sleep(isFast() ? 160 : 340);
 
-      // Staggered 5-reel stop with Mahjong tile clack + Gold/Scatter glint chime
+      // Staggered 5-reel stop with PG Soft Slow-Mo Anticipation on 2+ Scatters or Major Win!
+      let landedScatters = 0;
+      const isMajorOutcome =
+        outcome.winTier === 'BIG' ||
+        outcome.winTier === 'MEGA' ||
+        outcome.winTier === 'EUPHORIA';
+      const isGoldRushOutcome = outcome.goldTransformationsTotal >= 3;
+      const abortCheck = () => !mountedRef.current || fastStopRef.current;
+
       for (let col = 0; col < KOI_COLS; col++) {
         if (!mountedRef.current) return;
+
+        const scatterTease = landedScatters >= 2 && col >= 2;
+        const bigWinTease = !scatterTease && col === KOI_COLS - 1 && (isMajorOutcome || isGoldRushOutcome);
+        const shouldTease = (scatterTease || bigWinTease) && !fastStopRef.current;
+
+        if (shouldTease) {
+          const kind: AnticipationKind = scatterTease
+            ? 'scatter'
+            : isMajorOutcome
+              ? 'bigWin'
+              : 'goldRush';
+          const teaseMs = turboRef.current ? 460 : 1180;
+          setAnticipationKind(kind);
+          reelsCtrlRef.current?.setAnticipationCol(col, teaseMs / 1000, kind);
+          arenaCtrlRef.current?.setMood('goldMorph', isFsSpin);
+          koiAudio.startAnticipationRiser(teaseMs / 1000);
+          triggerHaptic('combo');
+
+          await cancellableSleep(teaseMs, abortCheck);
+          if (!mountedRef.current) return;
+        }
+
         const colCells = outcome.initialGrid[col];
+        const colHasScatter = colCells.some((c) => c.symbol === 'SCATTER');
+        const colHasGold = colCells.some((c) => c.isGold);
+        if (shouldTease) {
+          const hit = scatterTease ? colHasScatter : true;
+          koiAudio.stopAnticipationRiser(hit);
+          if (hit) triggerShake('sm');
+        }
+        if (colHasScatter) landedScatters += 1;
+
         reelsCtrlRef.current?.stopColumn(col, colCells);
-        const hasHighlight = colCells.some((c) => c.symbol === 'SCATTER' || c.isGold);
-        koiAudio.playReelStop(col, hasHighlight);
-        if (!isFast()) {
-          await sleep(105);
-        } else if (col < KOI_COLS - 1) {
+        koiAudio.playReelStop(col, colHasScatter || colHasGold);
+        triggerHaptic('reelStop');
+
+        if (!isFast() && !shouldTease) {
+          await sleep(110);
+        } else if (col < KOI_COLS - 1 && !shouldTease) {
           await sleep(32);
         }
       }
 
+      setAnticipationKind(null);
+      reelsCtrlRef.current?.setAnticipationCol(null);
+      koiAudio.stopAnticipationRiser();
       await sleep(isFast() ? 110 : 210);
 
       // Play every Cascading Ways & Gold-to-Wild Morph step!
@@ -373,12 +422,16 @@ export function CyberKoiGame({
         });
       }
 
-      // Major Win Celebration Overlay
+      // Major Win Celebration Overlay (brief dramatic slow-mo breath right before explosion!)
       if (
         outcome.winTier === 'BIG' ||
         outcome.winTier === 'MEGA' ||
         outcome.winTier === 'EUPHORIA'
       ) {
+        if (!isFast()) {
+          await sleep(280);
+          if (!mountedRef.current) return;
+        }
         const isGrand = outcome.winTier === 'EUPHORIA';
         koiAudio.playMajorCelebration(isGrand);
         arenaCtrlRef.current?.triggerCelebration(isGrand ? 'grand' : 'major');
@@ -607,6 +660,12 @@ export function CyberKoiGame({
         {/* 100% GPU PixiJS v8 5x4 Mahjong-Tile Reel Matrix */}
         <div className={`koi-reels-bezel${isFreeSpins ? ' is-freespins' : ''}`}>
           <div ref={reelsRef} className="koi-reels-canvas" />
+          {anticipationKind && (
+            <div className={`pulse-tease-banner pulse-tease-banner--${anticipationKind}`} role="status">
+              <span className="pulse-tease-dot" aria-hidden="true" />
+              <span>{getAnticipationLabel(anticipationKind, locale)}</span>
+            </div>
+          )}
           {celebration && (
             <KoiWinOverlay
               tier={celebration.tier}

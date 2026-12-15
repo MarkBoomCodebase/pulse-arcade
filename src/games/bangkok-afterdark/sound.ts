@@ -1,6 +1,12 @@
+import {
+  startHeartbeatSuspenseRiser,
+  type SuspenseRiserHandle,
+} from '../../core/anticipation';
+
 let ctx: AudioContext | undefined;
 let master: GainNode;
 let enabled = false;
+let activeTease: SuspenseRiserHandle | null = null;
 const clips = ['spin', 'stop', 'win', 'crowd', 'coins', 'laugh'] as const;
 type Cue = (typeof clips)[number];
 const buffers = new Map<Cue, AudioBuffer>();
@@ -41,6 +47,8 @@ function sample(key: Cue, volume: number, rate = 1, delay = 0, cut = 10, hz = 16
   src.stop(start + len);
 }
 export function silence() {
+  activeTease?.stop();
+  activeTease = null;
   if (!ctx) return;
   const now = ctx.currentTime;
   for (const [src, env] of live) {
@@ -97,6 +105,17 @@ function note(
   o.start(t);
   o.stop(t + len);
 }
+export function tease(durationSec = 1.15) {
+  if (!enabled || !ctx) return;
+  activeTease?.stop();
+  activeTease = startHeartbeatSuspenseRiser(ctx, master, durationSec, 195);
+}
+
+export function endTease(hit?: boolean) {
+  activeTease?.stop(hit);
+  activeTease = null;
+}
+
 export function beat(turbo = false) {
   silence();
   sample('spin', 0.35, turbo ? 1.22 : 0.9, 0, turbo ? 0.72 : 1.38, 2900);

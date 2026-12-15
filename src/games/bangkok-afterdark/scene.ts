@@ -339,7 +339,13 @@ export async function createScene() {
       }
     });
   }
-  function spin(from: number[], to: number[], ms: number, sound: (i: number) => void) {
+  function spin(
+    from: number[],
+    to: number[],
+    ms: number,
+    sound: (i: number) => void,
+    opts?: { teaseFromCol?: number; onTeaseStart?: (col: number) => void },
+  ) {
     glow.clear();
     line.clear();
     for (const s of slots) {
@@ -347,36 +353,81 @@ export async function createScene() {
       s.wrap.alpha = 1;
       s.wrap.scale.set(1);
     }
+    const teaseStart = opts?.teaseFromCol;
+    const hasTease = typeof teaseStart === 'number' && teaseStart >= 2 && teaseStart < 5;
+    const totalMs = hasTease ? ms + 940 : ms;
+    let teaseNotified = false;
+
     const strips = Array.from({ length: 5 }, (_, col) => {
-      const turns = 11 + col * 3;
+      const isTeaseCol = hasTease && col >= teaseStart!;
+      const turns = 11 + col * 3 + (isTeaseCol ? 9 : 0);
       const strip = Array.from({ length: turns + 6 }, () => Math.floor(Math.random() * 9));
       for (let j = 0; j < 3; j++) {
         strip[3 - j] = from[col * 3 + j];
         strip[turns + 3 - j] = to[col * 3 + j];
       }
-      return { turns, strip, landed: false };
+      return { turns, strip, landed: false, isTeaseCol };
     });
+
+    // Compute per-column normalized stop time (stretch tease column(s) into dramatic slow-mo!)
+    const stopTimes = Array.from({ length: 5 }, (_, col) => {
+      if (!hasTease) return 0.56 + col * 0.11;
+      if (col < teaseStart!) return 0.24 + col * 0.085;
+      const teaseSpan = 5 - teaseStart!;
+      const idx = col - teaseStart! + 1;
+      return 0.5 + (idx / teaseSpan) * 0.5;
+    });
+
     lights.enabled = enabled;
-    return run(ms, (p) => {
-      actor.react('spin', p);
-      values.uRush = Math.sin(Math.PI * p) * 0.92;
+    return run(totalMs, (p) => {
+      const inTeaseWindow = hasTease && p >= stopTimes[teaseStart! - 1];
+      if (inTeaseWindow && !teaseNotified) {
+        teaseNotified = true;
+        opts?.onTeaseStart?.(teaseStart!);
+      }
+      actor.react(inTeaseWindow ? 'anticipate' : 'spin', p);
+      values.uRush = Math.sin(Math.PI * p) * (inTeaseWindow ? 1.15 : 0.92);
       beams.uSpin = p;
+
+      glow.clear();
+      // Active spotlight column during slow-mo tease
+      const activeTeaseCol = inTeaseWindow
+        ? strips.findIndex((r, idx) => idx >= teaseStart! && !r.landed)
+        : -1;
+
+      if (activeTeaseCol >= 0) {
+        const pulse = 0.55 + 0.45 * Math.sin(p * Math.PI * 22);
+        const colLeft = activeTeaseCol * 200 + 4;
+        glow
+          .roundRect(colLeft, 4, 192, cell * 3 - 8, 16)
+          .fill({ color: 0xff2e7a, alpha: 0.1 + pulse * 0.09 })
+          .stroke({ color: 0xffd54f, width: 6, alpha: 0.92 })
+          .stroke({ color: 0x00f0ff, width: 2.5, alpha: 0.78 * pulse });
+      }
+
       for (const [col, reel] of strips.entries()) {
-        const t = Math.min(1, p / (0.56 + col * 0.11));
-        const dist =
-          (t < 0.8 ? t / 0.9 : 1 - (1 - t) ** 2 / 0.36) * reel.turns +
-          (t > 0.91 ? Math.sin(((t - 0.91) / 0.09) * Math.PI) * 0.1 : 0);
+        const t = Math.min(1, p / stopTimes[col]);
+        // Dramatic cubic-out slow-motion crawl on tease columns so symbols visibly slow right before stop!
+        const dist = reel.isTeaseCol
+          ? (1 - (1 - t) ** 3.1) * reel.turns +
+            (t > 0.94 ? Math.sin(((t - 0.94) / 0.06) * Math.PI) * 0.08 : 0)
+          : (t < 0.8 ? t / 0.9 : 1 - (1 - t) ** 2 / 0.36) * reel.turns +
+            (t > 0.91 ? Math.sin(((t - 0.91) / 0.09) * Math.PI) * 0.1 : 0);
+
         if (t === 1 && !reel.landed) {
           reel.landed = true;
           sound(col);
         }
+        const dimForTease = activeTeaseCol >= 0 && col !== activeTeaseCol;
         for (let row = -1; row <= 3; row++) {
           const { wrap, set } = slots[col * 5 + row + 1];
           set(reel.strip[Math.floor(dist) + 3 - row]);
           wrap.position.set(col * 200 + 100, cell * (row + 0.5 + (dist % 1)));
-          const speed = Math.min(1, t * 8, (1 - t) * 6);
-          wrap.scale.y = 1 + speed * 0.24;
-          wrap.alpha = 1 - speed * 0.34;
+          const speed = reel.isTeaseCol
+            ? Math.min(1, t * 6, (1 - t) * 2.4)
+            : Math.min(1, t * 8, (1 - t) * 6);
+          wrap.scale.y = 1 + speed * (reel.isTeaseCol ? 0.14 : 0.24);
+          wrap.alpha = dimForTease ? 0.44 : 1 - speed * (reel.isTeaseCol ? 0.15 : 0.34);
         }
       }
     });

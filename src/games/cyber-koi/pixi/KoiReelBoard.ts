@@ -95,6 +95,12 @@ export class KoiReelsController {
   private readonly spiritOrbs: SpiritOrb[] = [];
   private readonly cellRipples: Array<{ x: number; y: number; r: number; maxR: number; color: number }> = [];
 
+  private anticipationCol: number | null = null;
+  private anticipationElapsed = 0;
+  private anticipationDuration = 1.15;
+  private anticipationColor: number = KOI_COLORS.imperialGold;
+  private teaseFrameGfx = new Graphics();
+
   private currentGrid: KoiGridMatrix;
   private activeWaysWins: KoiWaysWin[] = [];
   private isFreeSpins = false;
@@ -165,6 +171,7 @@ export class KoiReelsController {
     this.boardLayer.addChild(this.reelBackGfx);
     this.boardLayer.addChild(this.goldColGfx);
     this.boardLayer.addChild(this.tilesLayer);
+    this.boardLayer.addChild(this.teaseFrameGfx);
     this.boardLayer.addChild(this.beamsGfx);
     app.stage.addChild(this.boardLayer);
 
@@ -383,7 +390,40 @@ export class KoiReelsController {
     }
   }
 
+  public setAnticipationCol(
+    col: number | null,
+    durationSec = 1.15,
+    mode: 'scatter' | 'bigWin' | 'goldRush' = 'scatter',
+  ): void {
+    this.anticipationCol = col;
+    this.anticipationElapsed = 0;
+    this.anticipationDuration = Math.max(0.25, durationSec);
+    this.anticipationColor =
+      mode === 'bigWin'
+        ? KOI_COLORS.koiCyan
+        : mode === 'goldRush'
+          ? KOI_COLORS.goldBright
+          : KOI_COLORS.lanternCrimson;
+
+    for (let c = 0; c < KOI_COLS; c++) {
+      const container = this.colContainers[c];
+      if (!container) continue;
+      if (col === null) {
+        container.alpha = 1;
+      } else if (c === col) {
+        container.alpha = 1;
+      } else {
+        // Softly dim non-tease columns so eyes lock onto the active slow-mo column!
+        container.alpha = 0.5;
+      }
+    }
+    if (col === null) {
+      this.teaseFrameGfx.clear();
+    }
+  }
+
   public startSpin(): void {
+    this.setAnticipationCol(null);
     this.activeWaysWins = [];
     this.beamsGfx.clear();
     for (let col = 0; col < KOI_COLS; col++) {
@@ -619,13 +659,57 @@ export class KoiReelsController {
         .stroke({ color: KOI_COLORS.goldBright, width: 3, alpha: a });
     }
 
+    // 1b. Blazing Anticipation Spotlight Column Frame & Slow-Mo Scanner Beam
+    this.teaseFrameGfx.clear();
+    if (this.anticipationCol !== null) {
+      this.anticipationElapsed += dt;
+      const colX = this.padX + this.anticipationCol * (this.cellW + this.gapX);
+      const colH = this.height - this.padY * 2;
+      const pulse = 0.6 + 0.4 * Math.sin(this.elapsed * 18);
+      const scanY = this.padY + ((this.elapsed * 2.2) % 1) * colH;
+
+      this.teaseFrameGfx
+        .roundRect(colX - 2, this.padY - 2, this.cellW + 4, colH + 4, 11)
+        .fill({ color: this.anticipationColor, alpha: 0.08 + 0.06 * pulse })
+        .stroke({ color: this.anticipationColor, width: 3, alpha: 0.92 })
+        .stroke({ color: 0xffffff, width: 1.2, alpha: 0.7 * pulse });
+
+      this.teaseFrameGfx
+        .rect(colX, Math.max(this.padY, scanY - 12), this.cellW, 24)
+        .fill({ color: KOI_COLORS.goldBright, alpha: 0.22 * pulse });
+
+      // Emit rising tension sparks along the spotlight reel
+      if (Math.random() < 0.45) {
+        this.particles?.burstGoldMorph(
+          colX + Math.random() * this.cellW,
+          this.padY + colH * (0.2 + Math.random() * 0.75),
+          2,
+        );
+      }
+    }
+
     // 2. Column spin motion & tile animations
     for (let col = 0; col < KOI_COLS; col++) {
       const colNodes = this.nodes[col];
       if (!colNodes) continue;
 
       if (this.colSpinning[col]) {
-        this.colSpinOffset[col] += dt * (this.cellH * 19);
+        const isSlowMoTease = this.anticipationCol === col;
+        let speedMult = 19;
+        const blur = this.colBlurFilters[col];
+        if (isSlowMoTease) {
+          // Smooth dramatic deceleration from crisp spin into suspenseful slow-mo crawl!
+          const prog = Math.min(1, this.anticipationElapsed / this.anticipationDuration);
+          const easeOut = 1 - Math.pow(1 - prog, 2.2);
+          speedMult = 17 - easeOut * 13.4; // slows down to 3.6x crawl right before lock-in!
+          if (blur) {
+            blur.strengthY = Math.max(0, 6.5 * (1 - prog * 1.25));
+          }
+        } else if (blur) {
+          blur.strengthY = 7;
+        }
+
+        this.colSpinOffset[col] += dt * (this.cellH * speedMult);
         const stepH = this.cellH + this.gapY;
         if (this.colSpinOffset[col] >= stepH) {
           this.colSpinOffset[col] -= stepH;

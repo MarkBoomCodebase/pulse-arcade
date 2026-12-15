@@ -5,6 +5,10 @@ import {
   primeIosAudioSession,
   registerGlobalGestureUnlock,
 } from '../../aetherland/audio/iosUnlock';
+import {
+  startHeartbeatSuspenseRiser,
+  type SuspenseRiserHandle,
+} from '../../../core/anticipation';
 
 export interface KoiAudioState {
   isUnlocked: boolean;
@@ -35,6 +39,7 @@ export class KoiAudioEngine {
   private step = 0;
   private nextStepTime = 0;
   private detachRecovery: (() => void) | null = null;
+  private activeRiser: SuspenseRiserHandle | null = null;
 
   private readonly stateListeners = new Set<StateListener>();
   private readonly beatListeners = new Set<BeatListener>();
@@ -376,6 +381,16 @@ export class KoiAudioEngine {
       osc.start(t);
       osc.stop(t + 0.38);
     });
+  }
+
+  public startAnticipationRiser(durationSec = 1.25): void {
+    this.activeRiser?.stop();
+    this.activeRiser = startHeartbeatSuspenseRiser(this.ctx, this.sfxGain, durationSec, 240);
+  }
+
+  public stopAnticipationRiser(hit?: boolean): void {
+    this.activeRiser?.stop(hit);
+    this.activeRiser = null;
   }
 
   public playMajorCelebration(isGrand = false): void {
