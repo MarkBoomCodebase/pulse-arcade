@@ -2,6 +2,7 @@ import { Assets, Filter, GlProgram, Texture, UniformGroup } from 'pixi.js';
 import type { KoiSymbolId } from '../types';
 
 export const KOI_ARENA_IMAGE = '/assets/cyber-koi/koi-arena.jpg';
+export const KOI_POND_BG_IMAGE = '/assets/cyber-koi/koi-pond-bg.jpg';
 export const KOI_BACKDROP_IMAGE = '/assets/cyber-koi/koi-backdrop.jpg';
 
 export const KOI_SYMBOL_IMAGE_MAP: Partial<Record<KoiSymbolId, string>> = {
@@ -480,7 +481,29 @@ export function createKoiFoilSheenTexture(): Texture {
 // ============================================================================
 
 let sharedKoiArenaPromise: Promise<Texture> | null = null;
+let sharedKoiPondPromise: Promise<Texture> | null = null;
 let sharedKoiSymbolsPromise: Promise<Record<KoiSymbolId, Texture>> | null = null;
+
+export function loadKoiPondTexture(): Promise<Texture> {
+  if (!sharedKoiPondPromise) {
+    sharedKoiPondPromise = Assets.load<Texture>(KOI_POND_BG_IMAGE).catch(() => {
+      const c = document.createElement('canvas');
+      c.width = 640;
+      c.height = 360;
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        const g = ctx.createRadialGradient(320, 180, 20, 320, 180, 340);
+        g.addColorStop(0, '#0a2236');
+        g.addColorStop(0.55, '#061424');
+        g.addColorStop(1, '#040a14');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 640, 360);
+      }
+      return Texture.from(c);
+    });
+  }
+  return sharedKoiPondPromise;
+}
 
 export function loadKoiArenaTexture(): Promise<Texture> {
   if (!sharedKoiArenaPromise) {
@@ -533,5 +556,5 @@ export function loadKoiSymbolTextures(): Promise<Record<KoiSymbolId, Texture>> {
 }
 
 export async function preloadKoiAssets(): Promise<void> {
-  await Promise.all([loadKoiArenaTexture(), loadKoiSymbolTextures()]);
+  await Promise.all([loadKoiPondTexture(), loadKoiSymbolTextures()]);
 }

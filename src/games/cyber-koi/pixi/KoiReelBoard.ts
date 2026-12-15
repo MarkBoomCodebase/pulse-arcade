@@ -45,6 +45,19 @@ interface ReelTileNode {
   isWinning: boolean;
 }
 
+interface SpiritOrb {
+  x: number;
+  y: number;
+  startX: number;
+  startY: number;
+  ctrlX: number;
+  ctrlY: number;
+  endX: number;
+  endY: number;
+  t: number;
+  color: number;
+}
+
 const SPIN_POOL: readonly KoiSymbolId[] = [
   'KOI_GOLD',
   'INGOT',
@@ -79,6 +92,8 @@ export class KoiReelsController {
   private readonly colSpinning: boolean[] = [false, false, false, false, false];
   private readonly colSpinOffset: number[] = [0, 0, 0, 0, 0];
   private readonly nodes: ReelTileNode[][] = [];
+  private readonly spiritOrbs: SpiritOrb[] = [];
+  private readonly cellRipples: Array<{ x: number; y: number; r: number; maxR: number; color: number }> = [];
 
   private currentGrid: KoiGridMatrix;
   private activeWaysWins: KoiWaysWin[] = [];
@@ -484,7 +499,27 @@ export class KoiReelsController {
       if (node) {
         node.morphPhase = 0.001;
         node.cell = { symbol: 'WILD', isGold: false };
-        this.particles?.burstGoldMorph(node.baseX, node.baseY, 22);
+        this.particles?.burstGoldMorph(node.baseX, node.baseY, 28);
+        this.cellRipples.push({
+          x: node.baseX,
+          y: node.baseY,
+          r: 8,
+          maxR: this.cellW * 1.15,
+          color: KOI_COLORS.goldBright,
+        });
+        // Launch glowing Golden Koi Spirit Orb arcing up toward the swimming Koi Sanctuary!
+        this.spiritOrbs.push({
+          x: node.baseX,
+          y: node.baseY,
+          startX: node.baseX,
+          startY: node.baseY,
+          ctrlX: node.baseX + (Math.random() - 0.5) * 110,
+          ctrlY: node.baseY * 0.45,
+          endX: this.width * 0.5,
+          endY: -12,
+          t: 0,
+          color: KOI_COLORS.imperialGold,
+        });
       }
     }
     if (transformedToWilds.length > 0) {
@@ -653,10 +688,14 @@ export class KoiReelsController {
           n.root.alpha = Math.max(0, 1 - p);
           n.root.scale.set(1 + p * 0.28);
         } else {
-          // Idle / Win pulse & sheen
+          // Idle / Win pulse & gentle living motion on hero symbols
           n.scalePulse = Math.max(0, n.scalePulse - dt * 1.6);
-          const winBob = n.isWinning ? 0.06 * Math.sin(this.elapsed * 14) : 0;
-          const s = 1 + n.scalePulse * 0.45 + winBob;
+          const winBob = n.isWinning ? 0.075 * Math.sin(this.elapsed * 14) : 0;
+          const heroBreath =
+            n.cell.symbol === 'WILD' || n.cell.symbol === 'SCATTER' || n.cell.symbol === 'KOI_GOLD'
+              ? 0.025 * Math.sin(this.elapsed * 3.8 + col * 1.1 + row * 0.7)
+              : 0;
+          const s = 1 + n.scalePulse * 0.45 + winBob + heroBreath;
           n.root.scale.set(s);
           n.root.alpha = 1;
         }
@@ -676,8 +715,39 @@ export class KoiReelsController {
       }
     }
 
-    // 3. Ways connection ribbons
+    // 3. Ways connection ribbons + expanding Gold->Wild rings + flying Spirit Orbs
     this.drawWaysConnections();
+
+    for (let i = this.cellRipples.length - 1; i >= 0; i--) {
+      const cr = this.cellRipples[i];
+      cr.r += dt * 165;
+      const p = cr.r / cr.maxR;
+      if (p >= 1) {
+        this.cellRipples.splice(i, 1);
+        continue;
+      }
+      this.beamsGfx
+        .circle(cr.x, cr.y, cr.r)
+        .stroke({ color: cr.color, width: Math.max(1, 3.2 * (1 - p)), alpha: (1 - p) * 0.9 });
+    }
+
+    for (let i = this.spiritOrbs.length - 1; i >= 0; i--) {
+      const orb = this.spiritOrbs[i];
+      orb.t += dt * 1.65;
+      if (orb.t >= 1) {
+        this.spiritOrbs.splice(i, 1);
+        continue;
+      }
+      const u = 1 - orb.t;
+      orb.x = u * u * orb.startX + 2 * u * orb.t * orb.ctrlX + orb.t * orb.t * orb.endX;
+      orb.y = u * u * orb.startY + 2 * u * orb.t * orb.ctrlY + orb.t * orb.t * orb.endY;
+      this.beamsGfx
+        .circle(orb.x, orb.y, 11 * (1 - orb.t * 0.3))
+        .fill({ color: orb.color, alpha: 0.32 * (1 - orb.t * 0.4) });
+      this.beamsGfx
+        .circle(orb.x, orb.y, 5 * (1 - orb.t * 0.3))
+        .fill({ color: 0xffffff, alpha: 0.92 * (1 - orb.t * 0.3) });
+    }
 
     // 4. GLSL Ripple Shockwave on win / gold morph
     if (this.rippleFilter && this.shockTime >= 0) {
