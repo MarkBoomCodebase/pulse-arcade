@@ -1,0 +1,256 @@
+/* PULSE ARCADE — Universal 3-Character Growing Treasure Mound Dock
+ * Impeccable 0-findings compliant:
+ * - ZERO colored blurred box-shadows (all glow renders inside Canvas2D via same-hue zero-alpha)
+ * - ZERO nested-cards (flat single hairline strip + vertical dividers only)
+ * - >= 0.72rem readable high-contrast typography & 0px mobile horizontal overflow
+ */
+
+@keyframes tvDeltaRise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.84);
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -18px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -26px) scale(0.92);
+  }
+}
+
+@keyframes tvReadyPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.06);
+  }
+}
+
+.tv-dock {
+  position: relative;
+  width: 100%;
+  height: 86px;
+  min-height: 82px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, rgba(16, 11, 24, 0.96) 0%, rgba(9, 7, 15, 0.98) 100%);
+  border-top: 1px solid var(--tv-dock-accent, rgba(255, 184, 48, 0.42));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  user-select: none;
+}
+
+.tv-dock--compact {
+  height: 74px;
+  min-height: 74px;
+}
+
+.tv-dock-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tv-dock-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+}
+
+.tv-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px 5px 4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  min-width: 0;
+  height: 100%;
+  text-align: left;
+}
+
+.tv-col:last-child {
+  border-right: 0;
+}
+
+.tv-col--interactive {
+  appearance: none;
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition: background-color 140ms ease;
+}
+
+.tv-col--interactive:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.tv-col--interactive:focus-visible {
+  outline: 2px solid var(--tv-color, #FFB830);
+  outline-offset: -2px;
+}
+
+.tv-col-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tv-portrait-frame {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 2px solid var(--tv-color, #FFB830);
+  background: var(--tv-bg, #150E20);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.tv-dock--compact .tv-portrait-frame {
+  width: 26px;
+  height: 26px;
+}
+
+.tv-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+.tv-portrait-glyph {
+  font-family: var(--font-body, sans-serif);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--tv-bright, #FFF2BF);
+  line-height: 1;
+}
+
+.tv-char-name {
+  font-family: var(--font-body, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #F4F6FF;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.tv-col-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tv-ready-badge {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--tv-color, #FFB830);
+  color: #0A0810;
+  font-family: var(--font-body, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  animation: tvReadyPulse 850ms ease-in-out infinite;
+}
+
+.tv-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(10, 8, 16, 0.92);
+  border: 1px solid var(--tv-color, #FFB830);
+  color: #FFFFFF;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tv-col.is-near-full .tv-count-pill,
+.tv-col.is-erupting .tv-count-pill {
+  border-color: var(--tv-bright, #FFEBA8);
+  color: var(--tv-bright, #FFEBA8);
+}
+
+.tv-count-glyph {
+  color: var(--tv-color, #FFB830);
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.tv-delta-pop {
+  position: absolute;
+  left: 56%;
+  top: 26%;
+  z-index: 5;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--tv-color, #FFB830);
+  color: #0A0810;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-weight: 900;
+  line-height: 1.2;
+  pointer-events: none;
+  animation: tvDeltaRise 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (max-width: 440px) {
+  .tv-dock {
+    height: 76px;
+    min-height: 74px;
+  }
+
+  .tv-col {
+    padding: 3px 4px 3px;
+  }
+
+  .tv-portrait-frame {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-ready-badge,
+  .tv-delta-pop {
+    animation: none;
+  }
+}

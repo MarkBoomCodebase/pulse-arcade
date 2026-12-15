@@ -47,7 +47,7 @@ export class StudioAudioBank<K extends string> {
     }
   }
 
-  private async loadClip(ctx: AudioContext, key: K): Promise<AudioBuffer | null> {
+  protected async loadClip(ctx: AudioContext, key: K): Promise<AudioBuffer | null> {
     const existing = this.buffers.get(key);
     if (existing) return existing;
 

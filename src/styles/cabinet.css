@@ -299,8 +299,8 @@
 /* 3D Live Festival Arena Header */
 .cabinet-arena {
   position: relative;
-  height: clamp(185px, 32%, 280px);
-  min-height: 185px;
+  height: clamp(148px, 24%, 220px);
+  min-height: 146px;
   flex-shrink: 0;
   background-color: var(--bg-ground);
   border-bottom: 1px solid var(--truss-hairline);
@@ -308,8 +308,8 @@
 }
 
 .hub-cabinet-wrap .cabinet-arena {
-  height: clamp(172px, 29%, 226px);
-  min-height: 170px;
+  height: clamp(140px, 22%, 184px);
+  min-height: 138px;
 }
 
 .cabinet-arena-canvas {
@@ -1707,8 +1707,8 @@
   }
 
   .cabinet-arena {
-    height: clamp(192px, 31dvh, 268px);
-    min-height: 190px;
+    height: clamp(144px, 22dvh, 206px);
+    min-height: 142px;
   }
 
   .spin-trigger {

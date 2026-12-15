@@ -5,7 +5,13 @@ import {
   getAnticipationLabel,
   type AnticipationKind,
 } from '../../../core/anticipation';
+import {
+  PerBetGuardianVaultStore,
+  type SharedGuardianConfig,
+  type SharedVaultSnapshot,
+} from '../../../core/guardianCollection';
 import { formatCredits, getDictionary } from '../../../core/i18n';
+import { TreasurePileDock } from '../../../core/visual/TreasurePileDock';
 import { InsufficientFundsError } from '../../../core/wallet';
 import { useModalDialog } from '../../../hub/useModalDialog';
 import { edmAudio, type AudioEngineState } from '../audio';
@@ -22,6 +28,7 @@ import type {
   OutcomeProvider,
   PaylineWin,
   SalesTriggerType,
+  SpinOutcome,
   WinTier,
 } from '../types';
 import {
@@ -56,6 +63,82 @@ const INITIAL_SHOWCASE_GRID: GridMatrix = [
   ['A', 'PRISM', 'J'],
 ];
 
+const AETHERLAND_GUARDIANS: readonly SharedGuardianConfig[] = [
+  {
+    id: 'dj_aether',
+    nameEn: 'DJ AETHER',
+    nameTh: 'ดีเจ อีเธอร์',
+    roleEn: 'Vinyl Vault',
+    roleTh: 'คลังแผ่นเสียงทอง',
+    color: '#FFB830',
+    brightColor: '#FFE89A',
+    accentBg: '#271A0A',
+    shapeGlyph: '⬡',
+    tokenKind: 'vinyl',
+    target: 15,
+    bonusMultiplier: 18,
+  },
+  {
+    id: 'lyra',
+    nameEn: 'LYRA',
+    nameTh: 'ไลร่า',
+    roleEn: 'Prism Wings',
+    roleTh: 'ปีกผีเสื้อนีออน',
+    color: '#00F0FF',
+    brightColor: '#B6FBFF',
+    accentBg: '#092233',
+    shapeGlyph: '✿',
+    tokenKind: 'butterfly',
+    target: 12,
+    bonusMultiplier: 15,
+  },
+  {
+    id: 'bass_bot',
+    nameEn: 'BASS-BOT',
+    nameTh: 'เบสบอท',
+    roleEn: 'Sub-Bass Core',
+    roleTh: 'แกนเบสพลังสูง',
+    color: '#FF2A7A',
+    brightColor: '#FF9BC4',
+    accentBg: '#2A0B1E',
+    shapeGlyph: '◆',
+    tokenKind: 'subcore',
+    target: 18,
+    bonusMultiplier: 24,
+  },
+];
+
+function extractAetherlandVaultHits(outcome: SpinOutcome): Record<string, number> {
+  let crownOwl = 0;
+  let wildPrism = 0;
+  let scatterSynth = 0;
+
+  for (const col of outcome.initialGrid) {
+    for (const sym of col) {
+      if (sym === 'CROWN' || sym === 'OWL') crownOwl += 1;
+      else if (sym === 'WILD' || sym === 'PRISM') wildPrism += 1;
+      else if (sym === 'SCATTER' || sym === 'SYNTH') scatterSynth += 1;
+    }
+  }
+
+  const winCascades = outcome.cascades.filter((step) => step.wins.length > 0).length;
+  const djHits = Math.min(3, (crownOwl > 0 ? Math.min(2, crownOwl) : 0) + (winCascades >= 1 ? 1 : 0));
+  const lyraHits = Math.min(
+    3,
+    (wildPrism > 0 ? Math.min(2, wildPrism) : 0) + (outcome.encoreTriggered ? 2 : 0),
+  );
+  const bassHits = Math.min(
+    3,
+    (scatterSynth > 0 ? Math.min(2, scatterSynth) : 0) + (winCascades >= 2 ? 1 : 0),
+  );
+
+  return {
+    dj_aether: djHits,
+    lyra: lyraHits,
+    bass_bot: bassHits,
+  };
+}
+
 const EMPTY_SET = new Set<string>();
 const IDLE_COLS: readonly boolean[] = [false, false, false, false, false];
 const ALL_SPINNING: readonly boolean[] = [true, true, true, true, true];
@@ -89,6 +172,18 @@ export function AetherlandGame({
     Math.max(0, BET_LEVELS.indexOf(DEFAULT_BET)),
   );
   const bet = BET_LEVELS[betIndex] ?? DEFAULT_BET;
+
+  const vaultStore = useMemo(
+    () => new PerBetGuardianVaultStore('aetherland', AETHERLAND_GUARDIANS),
+    [],
+  );
+  const [vaults, setVaults] = useState<Record<string, SharedVaultSnapshot>>(() =>
+    vaultStore.getVaults(bet),
+  );
+  const [recentVaultDeltas, setRecentVaultDeltas] = useState<Record<string, number>>({});
+  const [vaultPulseNonce, setVaultPulseNonce] = useState(0);
+  const [eruptingVaultIds, setEruptingVaultIds] = useState<string[]>([]);
+  const eruptTimerRef = useRef<number | null>(null);
 
   const [grid, setGrid] = useState<GridMatrix>(INITIAL_SHOWCASE_GRID);
   const [spinningCols, setSpinningCols] = useState<readonly boolean[]>(IDLE_COLS);
@@ -191,6 +286,13 @@ export function AetherlandGame({
   // Sync audio state
   useEffect(() => edmAudio.subscribeState(setAudioState), []);
 
+  // Sync per-bet performer treasure vaults whenever bet level changes
+  useEffect(() => {
+    setVaults(vaultStore.getVaults(bet));
+    setRecentVaultDeltas({});
+    setEruptingVaultIds([]);
+  }, [bet, vaultStore]);
+
   // Mount Three.js 3D Stages (cabinet + desktop standalone backdrop)
   useEffect(() => {
     mountedRef.current = true;
@@ -244,6 +346,9 @@ export function AetherlandGame({
       }
       if (voTimerRef.current !== null) {
         window.clearTimeout(voTimerRef.current);
+      }
+      if (eruptTimerRef.current !== null) {
+        window.clearTimeout(eruptTimerRef.current);
       }
     };
   }, [mode]);
@@ -548,9 +653,65 @@ export function AetherlandGame({
       setStepToast(null);
       broadcast3D((s) => s.setHypeLevel(outcome.hypeAfter / 100));
 
+      // Commit honest per-bet 3-performer growing treasure vault progress
+      const vaultCommit = vaultStore.commitRound(
+        bet,
+        extractAetherlandVaultHits(outcome),
+        outcome.roundId,
+      );
+      const deltaMap: Record<string, number> = {};
+      for (const delta of vaultCommit.deltas) {
+        if (delta.points > 0) deltaMap[delta.id] = delta.points;
+      }
+      setVaults(vaultCommit.vaultsAfter);
+      setRecentVaultDeltas(deltaMap);
+      setVaultPulseNonce((n) => n + 1);
+
+      let vaultBonusWin = 0;
+      if (vaultCommit.triggeredIds.length > 0) {
+        setEruptingVaultIds([...vaultCommit.triggeredIds]);
+        if (eruptTimerRef.current !== null) window.clearTimeout(eruptTimerRef.current);
+        eruptTimerRef.current = window.setTimeout(() => {
+          if (mountedRef.current) setEruptingVaultIds([]);
+        }, 1850);
+
+        vaultBonusWin = vaultCommit.bonusWin;
+        if (vaultBonusWin > 0) {
+          await wallet.credit(vaultBonusWin, {
+            gameId: 'aetherland',
+            roundId: `${outcome.roundId}:vault`,
+            totalWin: vaultBonusWin,
+            reason: 'guardian-vault-bonus',
+          });
+          if (activeFreeSpin) {
+            setFreeSpinsBonusWin((prev) => Math.round((prev + vaultBonusWin) * 100) / 100);
+          }
+        }
+
+        const names = vaultCommit.triggeredIds
+          .map((id) => {
+            const cfg = AETHERLAND_GUARDIANS.find((g) => g.id === id);
+            return cfg ? (locale === 'th' ? cfg.nameTh : cfg.nameEn) : id;
+          })
+          .join(' + ');
+        edmAudio.playWinTierFanfare('BIG');
+        broadcastFireworks('mega');
+        triggerHaptic('big');
+        triggerCabinetShake('md');
+        showVoiceCallout(
+          locale === 'th'
+            ? `คลังสมบัติแตก! (${vaultCommit.synergyTier})`
+            : `STAGE VAULT ERUPTION · ${vaultCommit.synergyTier}`,
+          `${names} +${formatCredits(vaultBonusWin, locale)}`,
+          '#FFB830',
+          '#00F0FF',
+        );
+      }
+
       // Settle winnings & record spin in Virtual Wallet
+      const combinedWin = Math.round((outcome.totalWin + vaultBonusWin) * 100) / 100;
       if (outcome.totalWin > 0) {
-        setWinDisplay(outcome.totalWin);
+        setWinDisplay(combinedWin);
         await wallet.credit(outcome.totalWin, {
           gameId: 'aetherland',
           roundId: outcome.roundId,
@@ -562,6 +723,8 @@ export function AetherlandGame({
         if (activeFreeSpin) {
           setFreeSpinsBonusWin((prev) => Math.round((prev + outcome.totalWin) * 100) / 100);
         }
+      } else if (vaultBonusWin > 0) {
+        setWinDisplay(vaultBonusWin);
       }
 
       if (wallet.recordSpin) {
@@ -680,7 +843,9 @@ export function AetherlandGame({
       locale,
       provider,
       queuedTrigger,
+      showVoiceCallout,
       triggerCabinetShake,
+      vaultStore,
       wallet,
     ],
   );
@@ -716,12 +881,31 @@ export function AetherlandGame({
     vipDialogOpen,
   ]);
 
-  // Keyboard shortcuts: Shift+D toggles Sales Director Panel; Space spins
+  // Keyboard shortcuts: Shift+D toggles Sales Director Panel; Shift+F previews Stage-4 overflowing mounds; Space spins
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.shiftKey && (e.key === 'D' || e.key === 'd')) {
         e.preventDefault();
         setDirectorOpen((prev) => !prev);
+        return;
+      }
+      if (e.shiftKey && (e.key === 'F' || e.key === 'f')) {
+        e.preventDefault();
+        let nextVaults = vaultStore.getVaults(bet);
+        const demoDeltas: Record<string, number> = {};
+        for (const cfg of AETHERLAND_GUARDIANS) {
+          nextVaults = vaultStore.forceSetStage(bet, cfg.id, cfg.target - 1);
+          demoDeltas[cfg.id] = 2;
+        }
+        setVaults(nextVaults);
+        setRecentVaultDeltas(demoDeltas);
+        setVaultPulseNonce((n) => n + 1);
+        showVoiceCallout(
+          locale === 'th' ? 'คลังสมบัติใกล้เต็ม!' : 'STAGE VAULTS OVERFLOWING!',
+          locale === 'th' ? 'พร้อมแตกทั้ง 3 เวที!' : 'ALL 3 VAULTS READY TO ERUPT!',
+          '#FFB830',
+          '#00F0FF',
+        );
         return;
       }
       if (
@@ -743,7 +927,7 @@ export function AetherlandGame({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [celebration, executeSpin, mode, paytableOpen, vipDialogOpen]);
+  }, [bet, celebration, executeSpin, locale, mode, paytableOpen, showVoiceCallout, vaultStore, vipDialogOpen]);
 
   const handleSpinOrStop = () => {
     if (autoRemaining > 0) {
@@ -1016,6 +1200,18 @@ export function AetherlandGame({
           <HypeMeterBar hype={hype} encoreActive={encoreActive} locale={locale} />
         </div>
       </div>
+
+      {/* 3-Performer Per-Bet Growing Treasure Mound Dock */}
+      <TreasurePileDock
+        compact
+        configs={AETHERLAND_GUARDIANS}
+        vaults={vaults}
+        recentDeltas={recentVaultDeltas}
+        pulseNonce={vaultPulseNonce}
+        eruptingIds={eruptingVaultIds}
+        locale={locale}
+        themeAccent={isFreeSpins ? '#FF2A7A' : '#FFB830'}
+      />
 
       {/* 5x3 Cascading Reel Matrix + Laser Energy Beams + Explosive Reel VFX */}
       <ReelMatrix

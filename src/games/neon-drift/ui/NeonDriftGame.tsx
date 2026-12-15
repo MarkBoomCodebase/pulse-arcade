@@ -5,6 +5,12 @@ import {
   getAnticipationLabel,
   type AnticipationKind,
 } from '../../../core/anticipation';
+import {
+  PerBetGuardianVaultStore,
+  type SharedGuardianConfig,
+  type SharedVaultSnapshot,
+} from '../../../core/guardianCollection';
+import { TreasurePileDock } from '../../../core/visual/TreasurePileDock';
 import { formatCredits, getDictionary } from '../../../core/i18n';
 import { InsufficientFundsError } from '../../../core/wallet';
 import { useModalDialog } from '../../../hub/useModalDialog';
@@ -63,6 +69,78 @@ const EMPTY_NUM_SET = new Set<number>();
 const IDLE_COLS: readonly boolean[] = [false, false, false, false, false];
 const ALL_SPINNING: readonly boolean[] = [true, true, true, true, true];
 
+const DRIFT_GUARDIAN_CONFIGS: readonly SharedGuardianConfig[] = [
+  {
+    id: 'apex',
+    nameEn: 'APEX-ZERO',
+    nameTh: 'เอเพ็กซ์ ซีโร่',
+    roleEn: 'HYPER COIN',
+    roleTh: 'เหรียญไฮเปอร์',
+    color: '#FFB830',
+    brightColor: '#FFE596',
+    accentBg: '#1F160A',
+    shapeGlyph: '⬡',
+    tokenKind: 'coin',
+    portraitSrc: '/assets/neon-drift/guardian-apex.jpg',
+    target: 15,
+    bonusMultiplier: 18,
+  },
+  {
+    id: 'nos',
+    nameEn: 'NOS CREW',
+    nameTh: 'ทีมไนตรัส',
+    roleEn: 'NOS BOOST',
+    roleTh: 'บูสต์ไนตรัส',
+    color: '#00F0FF',
+    brightColor: '#B0FAFF',
+    accentBg: '#081D26',
+    shapeGlyph: '✿',
+    tokenKind: 'nos',
+    portraitSrc: '/assets/neon-drift/guardian-nos.jpg',
+    target: 12,
+    bonusMultiplier: 16,
+  },
+  {
+    id: 'phantom',
+    nameEn: 'PHANTOM-GT',
+    nameTh: 'แฟนท่อม จีที',
+    roleEn: 'TURBO SPOOL',
+    roleTh: 'เทอร์โบสปูล',
+    color: '#FF4D1A',
+    brightColor: '#FFA280',
+    accentBg: '#230E0A',
+    shapeGlyph: '◆',
+    tokenKind: 'turbo',
+    portraitSrc: '/assets/neon-drift/guardian-phantom.jpg',
+    target: 18,
+    bonusMultiplier: 24,
+  },
+];
+
+function extractDriftVaultHits(
+  grid: DriftGridMatrix,
+  slipstreamCols: readonly number[],
+  endGearIndex: number,
+): Record<string, number> {
+  let apexCount = 0;
+  let nosCount = slipstreamCols.length;
+  let phantomCount = 0;
+  for (const col of grid) {
+    for (const sym of col) {
+      if (sym === 'HELMET' || sym === 'ENGINE' || sym === 'RIM') apexCount += 1;
+      else if (sym === 'NOS') nosCount += 1;
+      else if (sym === 'APEX' || sym === 'TURBO') phantomCount += 1;
+    }
+  }
+  const apex = apexCount >= 5 ? 2 : apexCount >= 2 ? 1 : 0;
+  const nos = Math.min(3, nosCount);
+  const phantom = Math.min(
+    3,
+    (phantomCount >= 3 ? 2 : phantomCount >= 1 ? 1 : 0) + (endGearIndex >= 2 ? 1 : 0),
+  );
+  return { apex, nos, phantom };
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
@@ -105,6 +183,18 @@ export function NeonDriftGame({
     Math.max(0, DRIFT_BET_LEVELS.indexOf(DRIFT_DEFAULT_BET)),
   );
   const bet = DRIFT_BET_LEVELS[betIndex] ?? DRIFT_DEFAULT_BET;
+
+  const vaultStore = useMemo(
+    () => new PerBetGuardianVaultStore('neon-drift', DRIFT_GUARDIAN_CONFIGS),
+    [],
+  );
+  const [vaults, setVaults] = useState<Record<string, SharedVaultSnapshot>>(() =>
+    vaultStore.getVaults(bet),
+  );
+  const [recentDeltas, setRecentDeltas] = useState<Record<string, number>>({});
+  const [pulseNonce, setPulseNonce] = useState(0);
+  const [eruptingIds, setEruptingIds] = useState<string[]>([]);
+  const eruptTimerRef = useRef<number | null>(null);
 
   const [grid, setGrid] = useState<DriftGridMatrix>(INITIAL_DRIFT_GRID);
   const [spinningCols, setSpinningCols] = useState<readonly boolean[]>(IDLE_COLS);
@@ -214,6 +304,13 @@ export function NeonDriftGame({
   // Sync drift audio state
   useEffect(() => driftAudio.subscribeState(setAudioState), []);
 
+  // Sync per-bet isolated guardian vaults whenever stake changes
+  useEffect(() => {
+    setVaults(vaultStore.getVaults(bet));
+    setRecentDeltas({});
+    setEruptingIds([]);
+  }, [bet, vaultStore]);
+
   // Mount Three.js 3D Fantasy Sky-Expressway (cabinet + desktop backdrop)
   useEffect(() => {
     mountedRef.current = true;
@@ -258,6 +355,8 @@ export function NeonDriftGame({
       backdropStageRef.current = null;
       if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
       if (showResetTimerRef.current !== null) window.clearTimeout(showResetTimerRef.current);
+      if (eruptTimerRef.current !== null) window.clearTimeout(eruptTimerRef.current);
+      if (voTimerRef.current !== null) window.clearTimeout(voTimerRef.current);
     };
   }, []);
 
@@ -598,9 +697,57 @@ export function NeonDriftGame({
         setMultiplier(getGearMultiplier(outcome.endGearIndex, true));
       }
 
+      // Commit honest per-bet 3-Guardian Treasure Vault collection
+      const driftVaultHits = extractDriftVaultHits(
+        outcome.initialGrid,
+        outcome.slipstreamCols,
+        outcome.endGearIndex,
+      );
+      const vaultCommit = vaultStore.commitRound(bet, driftVaultHits, outcome.roundId);
+      setVaults(vaultCommit.vaultsAfter);
+      const deltaMap: Record<string, number> = {};
+      for (const d of vaultCommit.deltas) {
+        if (d.points > 0) deltaMap[d.id] = d.points;
+      }
+      if (Object.keys(deltaMap).length > 0) {
+        setRecentDeltas(deltaMap);
+        setPulseNonce((n) => n + 1);
+      }
+
+      let combinedWin = outcome.totalWin;
+      if (vaultCommit.triggeredIds.length > 0 && vaultCommit.bonusWin > 0) {
+        combinedWin = Math.round((outcome.totalWin + vaultCommit.bonusWin) * 100) / 100;
+        setEruptingIds([...vaultCommit.triggeredIds]);
+        if (eruptTimerRef.current !== null) window.clearTimeout(eruptTimerRef.current);
+        eruptTimerRef.current = window.setTimeout(() => {
+          if (mountedRef.current) setEruptingIds([]);
+        }, 1350);
+
+        await wallet.credit(vaultCommit.bonusWin, {
+          gameId: 'neon-drift',
+          roundId: `${outcome.roundId}:vault`,
+          reason: 'guardian-vault',
+        });
+        setWinDisplay(combinedWin);
+        driftAudio.playSlipstreamNitroBurst();
+        driftVfxRef.current?.triggerHyperSpeedBurst(1.2);
+        broadcastFireworks(vaultCommit.synergyTier === 'TRIPLE' ? 'euphoria' : 'mega');
+        triggerCabinetShake('md');
+        showVoiceCallout(
+          locale === 'th'
+            ? `คลังนักซิ่งปะทุ · ${vaultCommit.synergyTier}`
+            : `CREW VAULT ERUPTION · ${vaultCommit.synergyTier}`,
+          `+${formatCredits(vaultCommit.bonusWin, locale)}`,
+          '#FFB830',
+          '#00F0FF',
+        );
+      }
+
+      if (!mountedRef.current) return;
+
       // Settle winnings & record spin in Virtual Wallet
       if (outcome.totalWin > 0) {
-        setWinDisplay(outcome.totalWin);
+        setWinDisplay(combinedWin);
         await wallet.credit(outcome.totalWin, {
           gameId: 'neon-drift',
           roundId: outcome.roundId,
@@ -610,7 +757,7 @@ export function NeonDriftGame({
           triggeredFreeSpins: outcome.freeSpinsAwarded > 0,
         });
         if (activeFreeSpin) {
-          setFreeSpinsBonusWin((prev) => Math.round((prev + outcome.totalWin) * 100) / 100);
+          setFreeSpinsBonusWin((prev) => Math.round((prev + combinedWin) * 100) / 100);
         }
       }
 
@@ -748,7 +895,9 @@ export function NeonDriftGame({
       nitro,
       provider,
       queuedTrigger,
+      showVoiceCallout,
       triggerCabinetShake,
+      vaultStore,
       wallet,
     ],
   );
@@ -792,6 +941,22 @@ export function NeonDriftGame({
         setDirectorOpen((prev) => !prev);
         return;
       }
+      if (e.shiftKey && (e.key === 'F' || e.key === 'f')) {
+        e.preventDefault();
+        for (const cfg of DRIFT_GUARDIAN_CONFIGS) {
+          vaultStore.forceSetStage(bet, cfg.id, cfg.target - 1);
+        }
+        setVaults(vaultStore.getVaults(bet));
+        setRecentDeltas({ apex: 1, nos: 1, phantom: 1 });
+        setPulseNonce((n) => n + 1);
+        showVoiceCallout(
+          locale === 'th' ? 'คลังนักซิ่งใกล้ล้น · STAGE 4' : 'CREW VAULT · STAGE 4 OVERFLOW',
+          locale === 'th' ? 'สมบัติล้นถังพร้อมปะทุ!' : 'TREASURE PILES OVERFLOWING!',
+          '#FFB830',
+          '#00F0FF',
+        );
+        return;
+      }
       if (
         e.key === ' ' &&
         !paytableOpen &&
@@ -810,7 +975,7 @@ export function NeonDriftGame({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [celebration, executeSpin, nitroPassOpen, paytableOpen]);
+  }, [bet, celebration, executeSpin, locale, nitroPassOpen, paytableOpen, showVoiceCallout, vaultStore]);
 
   const handleSpinOrStop = () => {
     if (autoRemaining > 0) {
@@ -1105,6 +1270,18 @@ export function NeonDriftGame({
               </div>
             )}
           </div>
+
+          {/* 3-Character Growing Treasure Mound Vault Dock */}
+          <TreasurePileDock
+            compact
+            configs={DRIFT_GUARDIAN_CONFIGS}
+            vaults={vaults}
+            recentDeltas={recentDeltas}
+            pulseNonce={pulseNonce}
+            eruptingIds={eruptingIds}
+            locale={locale}
+            themeAccent="#FF4D1A"
+          />
 
           {/* Live Cockpit Redline Tachometer, KM/H, Gear Ladder & Nitro Gauge */}
           <TachometerBar

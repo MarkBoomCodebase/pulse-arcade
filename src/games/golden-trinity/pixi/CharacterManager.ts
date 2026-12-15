@@ -8,6 +8,10 @@ import {
   TextStyle,
   Texture,
 } from 'pixi.js';
+import {
+  TreasurePileLayer,
+  type PixiPileSlotSpec,
+} from '../../../core/visual/TreasurePileLayer';
 import { GUARDIAN_IDS } from '../config/guardiansConfig';
 import type {
   GuardianAnimState,
@@ -117,10 +121,31 @@ const GUARDIAN_SLOT_X: Readonly<Record<GuardianId, number>> = {
 };
 
 const GUARDIAN_SLOT_Y_BIAS: Readonly<Record<GuardianId, number>> = {
-  guardian_gold: 0.44,
-  guardian_jade: 0.405,
-  guardian_crimson: 0.44,
+  guardian_gold: 0.345,
+  guardian_jade: 0.32,
+  guardian_crimson: 0.345,
 };
+
+const TRINITY_PILE_SLOTS: readonly PixiPileSlotSpec[] = [
+  {
+    id: 'guardian_gold',
+    theme: 'gold',
+    color: TRINITY_COLORS.gold,
+    brightColor: TRINITY_COLORS.goldBright,
+  },
+  {
+    id: 'guardian_jade',
+    theme: 'jade',
+    color: TRINITY_COLORS.jade,
+    brightColor: TRINITY_COLORS.jadeBright,
+  },
+  {
+    id: 'guardian_crimson',
+    theme: 'crimson',
+    color: TRINITY_COLORS.crimson,
+    brightColor: TRINITY_COLORS.crimsonBright,
+  },
+];
 
 function damp(current: number, target: number, lambda: number, dt: number): number {
   return current + (target - current) * (1 - Math.exp(-lambda * dt));
@@ -162,6 +187,7 @@ export class CharacterManager {
   private readonly bonusTintWash = new Graphics();
   private readonly synergyGfx = new Graphics();
   private readonly guardiansLayer = new Container();
+  private pileLayer: TreasurePileLayer | null = null;
   private particles: ParticleEffectController | null = null;
   private shockFilter: TrinityShockwaveFilter | null = null;
 
@@ -199,6 +225,11 @@ export class CharacterManager {
     { state: GuardianAnimState; opts?: GuardianStateOptions }
   >();
   private readonly desiredNearComplete = new Map<GuardianId, boolean>();
+  private desiredVaultPiles: {
+    vaults: Record<GuardianId, GuardianVaultState>;
+    triggeredIds?: readonly GuardianId[];
+    immediate?: boolean;
+  } | null = null;
 
   private resizeObs: ResizeObserver | null = null;
   private destroyed = false;
@@ -300,6 +331,9 @@ export class CharacterManager {
 
     this.synergyGfx.blendMode = 'add';
 
+    this.pileLayer = new TreasurePileLayer(TRINITY_PILE_SLOTS);
+    this.pileLayer.setReducedMotion(this.reducedMotion);
+
     this.particles = new ParticleEffectController(110);
 
     this.shockFilter = createSafeTrinityShockwaveFilter();
@@ -313,6 +347,7 @@ export class CharacterManager {
       this.bonusTintWash,
       this.synergyGfx,
       this.guardiansLayer,
+      this.pileLayer.container,
       this.particles.container,
     );
     app.stage.addChild(this.stageRoot);
@@ -320,7 +355,14 @@ export class CharacterManager {
     this.buildGuardianRigs();
     this.layout();
 
-    // Apply any states queued before Pixi finished initializing
+    // Apply any states or vault piles queued before Pixi finished initializing
+    if (this.desiredVaultPiles) {
+      this.applyVaultPiles(
+        this.desiredVaultPiles.vaults,
+        this.desiredVaultPiles.triggeredIds,
+        true,
+      );
+    }
     for (const id of GUARDIAN_IDS) {
       const pending = this.desiredStates.get(id);
       if (pending && pending.state !== 'IDLE') {
@@ -677,7 +719,8 @@ export class CharacterManager {
       .fill({ color: TRINITY_COLORS.gold, alpha: 0.12 });
 
     // Compute balanced medallion radius keeping all 3 Guardians spacious and crisp on 390px mobile
-    const radius = Math.max(28, Math.min(this.width * 0.125, this.height * 0.295));
+    // while leaving lush room for the physical growing treasure basins overlapping the lower ~28%
+    const radius = Math.max(25, Math.min(this.width * 0.122, this.height * 0.275));
 
     for (const id of GUARDIAN_IDS) {
       const rig = this.rigs.get(id);
@@ -688,6 +731,13 @@ export class CharacterManager {
       rig.root.position.set(rig.baseX, rig.baseY);
       this.drawGuardianFrame(rig);
       this.fitGuardianPortrait(rig);
+
+      // Place each Guardian's sculpted treasure basin right across the lower ~28% of the frame,
+      // cleanly above the bottom Guardian HUD strip so faces/crowns are NEVER occluded!
+      const basinW = Math.max(66, Math.min(this.width * 0.285, radius * 2.18));
+      const pileH = Math.max(24, Math.min(this.height * 0.24, radius * 0.92));
+      const basinY = Math.min(this.height * 0.665, rig.baseY + radius * 0.78);
+      this.pileLayer?.setSlotLayout(id, rig.baseX, basinY, basinW, pileH);
     }
   }
 
@@ -740,6 +790,7 @@ export class CharacterManager {
         rig.impactRingProgress = 0;
         const pts = opts?.deltaPoints ?? 1;
         this.spawnDeltaPop(rig, pts);
+        this.pileLayer?.triggerDeposit(id, pts);
         this.particles?.burstSymbolHighlight(rig.baseX, rig.baseY, rig.color, pts >= 2 ? 16 : 10);
         break;
       }
@@ -748,6 +799,7 @@ export class CharacterManager {
         rig.bounceVel = -220;
         rig.rimFlareAlpha = 1.0;
         rig.impactRingProgress = 0;
+        this.pileLayer?.triggerEruption(id);
         this.triggerShockwave(
           rig.baseX / Math.max(1, this.width),
           rig.baseY / Math.max(1, this.height),
@@ -789,7 +841,56 @@ export class CharacterManager {
       const v = vaults[id];
       if (!v) continue;
       const remaining = v.targetValue - v.currentCollectionValue;
-      this.pulseNearComplete(id, remaining === 1);
+      this.pulseNearComplete(id, remaining === 1 || remaining === 2);
+    }
+  }
+
+  /**
+   * Synchronizes all 3 physical growing treasure mounds (Gold Coins/Sycees,
+   * Jade Lotuses/Emeralds, Ruby Dragon Crystals/Embers) to live vault counts
+   * and stages (Stage 0 Seed -> Stage 4 OVERFLOWING -> Stage 5 ERUPTION).
+   */
+  public syncVaultPiles(
+    vaults: Record<GuardianId, GuardianVaultState>,
+    opts?: { triggeredIds?: readonly GuardianId[]; immediate?: boolean },
+  ): void {
+    this.desiredVaultPiles = {
+      vaults,
+      triggeredIds: opts?.triggeredIds,
+      immediate: opts?.immediate,
+    };
+    this.syncVaultNearComplete(vaults);
+    if (this.destroyed) return;
+    this.applyVaultPiles(vaults, opts?.triggeredIds, opts?.immediate);
+  }
+
+  /**
+   * Direct single-guardian mound preview helper (useful for Stage 4 near-full showcases).
+   */
+  public previewPileStage(
+    id: GuardianId,
+    current: number,
+    target: number,
+    opts?: { triggered?: boolean; immediate?: boolean },
+  ): void {
+    if (this.destroyed) return;
+    this.pileLayer?.syncVault(id, current, target, opts);
+  }
+
+  private applyVaultPiles(
+    vaults: Record<GuardianId, GuardianVaultState>,
+    triggeredIds?: readonly GuardianId[],
+    immediate = false,
+  ): void {
+    if (!this.pileLayer) return;
+    const triggeredSet = new Set(triggeredIds ?? []);
+    for (const id of GUARDIAN_IDS) {
+      const v = vaults[id];
+      if (!v) continue;
+      this.pileLayer.syncVault(id, v.currentCollectionValue, v.targetValue, {
+        triggered: triggeredSet.has(id),
+        immediate,
+      });
     }
   }
 
@@ -906,10 +1007,12 @@ export class CharacterManager {
   public onBeat(strength: number): void {
     const clamped = Math.max(0, Math.min(1.2, strength));
     this.beatEnergy = Math.max(this.beatEnergy, clamped);
+    this.pileLayer?.onBeat(clamped);
   }
 
   public setReducedMotion(reduced: boolean): void {
     this.reducedMotion = Boolean(reduced);
+    this.pileLayer?.setReducedMotion(this.reducedMotion);
   }
 
   private spawnGuardianSignatureBurst(
@@ -1080,7 +1183,8 @@ export class CharacterManager {
       }
     }
 
-    // 6. Update particles
+    // 6. Update physical growing treasure mounds & particles
+    this.pileLayer?.update(dt);
     this.particles?.update(dt);
   }
 
@@ -1335,6 +1439,9 @@ export class CharacterManager {
     this.stageRoot.filters = null;
     this.shockFilter?.destroy();
     this.shockFilter = null;
+
+    this.pileLayer?.dispose();
+    this.pileLayer = null;
 
     this.particles?.dispose();
     this.particles = null;

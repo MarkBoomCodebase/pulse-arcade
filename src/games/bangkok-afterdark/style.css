@@ -1134,3 +1134,163 @@ body.cinema #machine { width:min(96vw,52svh); }
   text-shadow: 0 0 12px var(--vo-accent, #ff84b1), 0 2px 4px #000;
   white-space: nowrap;
 }
+
+/* 3-Guardian Yaowarat Growing Treasure Mound Dock */
+#vault-dock {
+  position: relative;
+  width: 96%;
+  height: clamp(60px, 11.4cqw, 80px);
+  margin: 0 0 0.55cqw;
+  border-radius: 1.2cqw;
+  border: 1px solid rgba(235, 162, 82, 0.52);
+  background: linear-gradient(180deg, rgba(32, 10, 44, 0.94) 0%, rgba(14, 5, 26, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 168, 0.28),
+    inset 0 -2px 0 rgba(6, 1, 16, 0.85);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+#vault-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+#vault-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+}
+.vd-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3px 5px;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  min-width: 0;
+  height: 100%;
+}
+.vd-col:last-child {
+  border-right: 0;
+}
+.vd-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.vd-port {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--vd-color, #ffb830);
+  background: var(--vd-bg, #22101a);
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.vd-port img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+.vd-name {
+  font-size: clamp(11px, 1.9cqw, 13px);
+  font-weight: 800;
+  color: #fff6e4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.vd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+.vd-ready {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--vd-color, #ffb830);
+  color: #140518;
+  font-size: clamp(10px, 1.7cqw, 11.5px);
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.vd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(12, 4, 24, 0.92);
+  border: 1px solid var(--vd-color, #ffb830);
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: clamp(10.5px, 1.8cqw, 12px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.vd-col.is-near-full .vd-pill,
+.vd-col.is-erupting .vd-pill {
+  border-color: var(--vd-bright, #ffe8a3);
+  color: var(--vd-bright, #ffe8a3);
+}
+.vd-g {
+  font-style: normal;
+  color: var(--vd-color, #ffb830);
+}
+@keyframes vdPopRise {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.84); }
+  25% { opacity: 1; transform: translate(-50%, -6px) scale(1.1); }
+  80% { opacity: 1; transform: translate(-50%, -18px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -26px) scale(0.92); }
+}
+.vd-pop {
+  position: absolute;
+  left: 56%;
+  top: 26%;
+  z-index: 5;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--vd-color, #ffb830);
+  color: #140518;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.2;
+  pointer-events: none;
+  animation: vdPopRise 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@media (max-aspect-ratio: 4/5) {
+  #vault-dock {
+    width: 100%;
+    height: clamp(60px, 16cqw, 74px);
+    border-radius: 2cqw;
+  }
+  .vd-port {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vd-pop {
+    animation: none;
+  }
+}

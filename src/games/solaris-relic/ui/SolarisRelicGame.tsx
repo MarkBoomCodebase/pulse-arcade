@@ -5,7 +5,13 @@ import {
   type AnticipationKind,
 } from '../../../core/anticipation';
 import type { GameModuleProps } from '../../../core/contracts';
+import {
+  PerBetGuardianVaultStore,
+  type SharedGuardianConfig,
+  type SharedVaultSnapshot,
+} from '../../../core/guardianCollection';
 import { formatCredits } from '../../../core/i18n';
+import { TreasurePileDock } from '../../../core/visual/TreasurePileDock';
 import { InsufficientFundsError } from '../../../core/wallet';
 import { useModalDialog } from '../../../hub/useModalDialog';
 import {
@@ -50,6 +56,7 @@ import type {
   SolarisDirectorTrigger,
   SolarisGridMatrix,
   SolarisOutcomeProvider,
+  SolarisSpinOutcome,
   SolarisSymbolId,
 } from '../types';
 
@@ -65,6 +72,95 @@ const INITIAL_SOLARIS_GRID: SolarisGridMatrix = [
   [mk('RING'), mk('AMETHYST'), mk('SCATTER'), mk('RUBY'), mk('HOURGLASS')],
   [mk('TOPAZ'), mk('CROWN'), mk('EMERALD'), mk('CHALICE'), mk('RING')],
 ];
+
+const SOLARIS_GUARDIANS: readonly SharedGuardianConfig[] = [
+  {
+    id: 'solaris',
+    nameEn: 'SOLARIS',
+    nameTh: 'สุริยเทพ',
+    roleEn: 'Solar Orb Vault',
+    roleTh: 'คลังลูกแก้วสุริยะ',
+    color: '#FFB830',
+    brightColor: '#FFE79A',
+    accentBg: '#271908',
+    shapeGlyph: '⬡',
+    tokenKind: 'orb',
+    portraitSrc: '/assets/solaris-relic/guardian-solaris.jpg',
+    target: 15,
+    bonusMultiplier: 20,
+  },
+  {
+    id: 'astrolabe',
+    nameEn: 'ASTROLABE',
+    nameTh: 'เทพธิดาดารา',
+    roleEn: 'Astral Crown Vault',
+    roleTh: 'คลังมงกุฎดารา',
+    color: '#00F0FF',
+    brightColor: '#B8FAFF',
+    accentBg: '#082034',
+    shapeGlyph: '✿',
+    tokenKind: 'crown',
+    portraitSrc: '/assets/solaris-relic/guardian-astrolabe.jpg',
+    target: 12,
+    bonusMultiplier: 16,
+  },
+  {
+    id: 'eclipse',
+    nameEn: 'ECLIPSE',
+    nameTh: 'ไททันคราส',
+    roleEn: 'Eclipse Relic Vault',
+    roleTh: 'คลังคราสสุริยะ',
+    color: '#C44DFF',
+    brightColor: '#E8B8FF',
+    accentBg: '#210C35',
+    shapeGlyph: '◆',
+    tokenKind: 'eclipse',
+    portraitSrc: '/assets/solaris-relic/guardian-eclipse.jpg',
+    target: 18,
+    bonusMultiplier: 26,
+  },
+];
+
+function extractSolarisVaultHits(outcome: SolarisSpinOutcome): Record<string, number> {
+  let orbCount = outcome.orbsLanded.length;
+  let crownCount = 0;
+  let relicCount = 0;
+  let scatterCount = outcome.scatterCount;
+
+  for (const col of outcome.initialGrid) {
+    for (const cell of col) {
+      if (cell.symbol === 'ORB') orbCount += 1;
+      else if (cell.symbol === 'CROWN') crownCount += 1;
+      else if (
+        cell.symbol === 'HOURGLASS' ||
+        cell.symbol === 'CHALICE' ||
+        cell.symbol === 'RING'
+      ) {
+        relicCount += 1;
+      } else if (cell.symbol === 'SCATTER' && scatterCount === 0) {
+        scatterCount += 1;
+      }
+    }
+  }
+
+  const solarisHits = Math.min(
+    3,
+    (orbCount > 0 ? Math.min(2, orbCount) : 0) + (crownCount >= 2 ? 1 : 0),
+  );
+  const astrolabeHits = Math.min(3, relicCount >= 3 ? Math.floor(relicCount / 3) : 0);
+  const eclipseHits = Math.min(
+    3,
+    (scatterCount > 0 ? Math.min(2, scatterCount) : 0) +
+      (outcome.steps.length >= 2 ? 1 : 0) +
+      (outcome.steps.length >= 4 ? 1 : 0),
+  );
+
+  return {
+    solaris: solarisHits,
+    astrolabe: astrolabeHits,
+    eclipse: eclipseHits,
+  };
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -94,6 +190,18 @@ export function SolarisRelicGame({
   );
   const bet = SOLARIS_BET_LEVELS[betIndex] ?? SOLARIS_DEFAULT_BET;
   const [anteBet, setAnteBet] = useState(false);
+
+  const vaultStore = useMemo(
+    () => new PerBetGuardianVaultStore('solaris-relic', SOLARIS_GUARDIANS),
+    [],
+  );
+  const [vaults, setVaults] = useState<Record<string, SharedVaultSnapshot>>(() =>
+    vaultStore.getVaults(bet),
+  );
+  const [recentVaultDeltas, setRecentVaultDeltas] = useState<Record<string, number>>({});
+  const [vaultPulseNonce, setVaultPulseNonce] = useState(0);
+  const [eruptingVaultIds, setEruptingVaultIds] = useState<string[]>([]);
+  const eruptTimerRef = useRef<number | null>(null);
 
   const [isSpinning, setIsSpinning] = useState(false);
   const [winDisplay, setWinDisplay] = useState(0);
@@ -174,8 +282,18 @@ export function SolarisRelicGame({
       arenaCtrlRef.current = null;
       reelsCtrlRef.current?.destroy();
       reelsCtrlRef.current = null;
+      if (eruptTimerRef.current !== null) {
+        window.clearTimeout(eruptTimerRef.current);
+      }
     };
   }, [wallet]);
+
+  // Sync per-bet celestial guardian vaults whenever bet level changes
+  useEffect(() => {
+    setVaults(vaultStore.getVaults(bet));
+    setRecentVaultDeltas({});
+    setEruptingVaultIds([]);
+  }, [bet, vaultStore]);
 
   useEffect(() => {
     solarisAudio.setEclipseMode(isFreeSpins);
@@ -188,11 +306,30 @@ export function SolarisRelicGame({
       if (e.shiftKey && e.key.toLowerCase() === 'd') {
         e.preventDefault();
         setDirectorOpen((prev) => !prev);
+        return;
+      }
+      if (e.shiftKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        let nextVaults = vaultStore.getVaults(bet);
+        const demoDeltas: Record<string, number> = {};
+        for (const cfg of SOLARIS_GUARDIANS) {
+          nextVaults = vaultStore.forceSetStage(bet, cfg.id, cfg.target - 1);
+          demoDeltas[cfg.id] = 2;
+        }
+        setVaults(nextVaults);
+        setRecentVaultDeltas(demoDeltas);
+        setVaultPulseNonce((n) => n + 1);
+        setToast({
+          text: isTh
+            ? 'คลังเทพสุริยะทั้ง 3 เต็มเปี่ยมพร้อมระเบิด!'
+            : 'ALL 3 CELESTIAL VAULTS OVERFLOWING!',
+          tone: 'orb',
+        });
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [bet, isTh, vaultStore]);
 
   const triggerShake = useCallback((size: 'sm' | 'lg') => {
     setShakeClass(size === 'lg' ? 'solaris-shake-lg' : 'solaris-shake-sm');
@@ -383,14 +520,80 @@ export function SolarisRelicGame({
 
       if (!mountedRef.current) return;
 
+      // Commit honest per-bet 3-Guardian celestial treasure vault progress
+      const vaultCommit = vaultStore.commitRound(
+        bet,
+        extractSolarisVaultHits(outcome),
+        outcome.spinId,
+      );
+      const deltaMap: Record<string, number> = {};
+      for (const delta of vaultCommit.deltas) {
+        if (delta.points > 0) deltaMap[delta.id] = delta.points;
+      }
+      setVaults(vaultCommit.vaultsAfter);
+      setRecentVaultDeltas(deltaMap);
+      setVaultPulseNonce((n) => n + 1);
+
+      let vaultBonusWin = 0;
+      if (vaultCommit.triggeredIds.length > 0) {
+        setEruptingVaultIds([...vaultCommit.triggeredIds]);
+        if (eruptTimerRef.current !== null) window.clearTimeout(eruptTimerRef.current);
+        eruptTimerRef.current = window.setTimeout(() => {
+          if (mountedRef.current) setEruptingVaultIds([]);
+        }, 1850);
+
+        vaultBonusWin = vaultCommit.bonusWin;
+        if (vaultBonusWin > 0) {
+          const vaultCreditTx = await wallet.credit(vaultBonusWin, {
+            gameId: 'solaris-relic',
+            roundId: `${outcome.spinId}:vault`,
+            reason: 'guardian-vault-bonus',
+          });
+          if (mountedRef.current) setBalance(vaultCreditTx.balanceAfter);
+          if (isFsSpin) setFreeSpinsBonusWin((prev) => prev + vaultBonusWin);
+        }
+
+        const triggeredNames = vaultCommit.triggeredIds
+          .map((id) => {
+            const cfg = SOLARIS_GUARDIANS.find((g) => g.id === id);
+            return cfg ? (isTh ? cfg.nameTh : cfg.nameEn) : id;
+          })
+          .join(' + ');
+
+        arenaCtrlRef.current?.triggerSolarBlast();
+        reelsCtrlRef.current?.triggerCoinCelebration(
+          vaultCommit.synergyTier === 'TRIPLE' ? 42 : 24,
+        );
+        backdropFwRef.current?.launchSalvo(
+          vaultCommit.synergyTier === 'TRIPLE' ? 'euphoria' : 'mega',
+        );
+        if (vaultCommit.synergyTier === 'SOLO') {
+          solarisAudio.playSolarLightning(true);
+        } else {
+          solarisAudio.playGrandWinCelebration(vaultCommit.synergyTier === 'TRIPLE');
+        }
+        triggerShake('lg');
+        triggerHaptic('big');
+        setToast({
+          text: isTh
+            ? `คลัง ${triggeredNames} ระเบิด! +${formatCredits(vaultBonusWin)}`
+            : `${triggeredNames} VAULT ERUPTION! +${formatCredits(vaultBonusWin)}`,
+          tone: 'orb',
+        });
+      }
+
       // Credit unified Virtual Wallet
+      const combinedWin = Math.round((outcome.totalWin + vaultBonusWin) * 100) / 100;
       if (outcome.totalWin > 0) {
+        setWinDisplay(combinedWin);
         const creditTx = await wallet.credit(outcome.totalWin, {
           gameId: 'solaris-relic',
           roundId: outcome.spinId,
         });
         if (mountedRef.current) setBalance(creditTx.balanceAfter);
         if (isFsSpin) setFreeSpinsBonusWin((prev) => prev + outcome.totalWin);
+      } else if (vaultBonusWin > 0) {
+        setWinDisplay(vaultBonusWin);
       }
 
       void wallet.recordSpin?.({
@@ -462,7 +665,7 @@ export function SolarisRelicGame({
       spinningRef.current = false;
       setIsSpinning(false);
     },
-    [bet, isTh, provider, triggerShake, wallet],
+    [bet, isTh, provider, triggerShake, vaultStore, wallet],
   );
 
   // Auto-spin & Eclipse Free Spins auto-advance
@@ -687,6 +890,19 @@ export function SolarisRelicGame({
             </span>
           </div>
         </div>
+
+        {/* 3-Guardian Per-Bet Celestial Growing Treasure Mound Dock */}
+        <TreasurePileDock
+          compact
+          configs={SOLARIS_GUARDIANS}
+          vaults={vaults}
+          recentDeltas={recentVaultDeltas}
+          pulseNonce={vaultPulseNonce}
+          eruptingIds={eruptingVaultIds}
+          locale={locale}
+          themeAccent={isFreeSpins ? '#00F0FF' : '#F0B232'}
+          className="solaris-vault-dock"
+        />
 
         {/* Live Eclipse Multiplier & Tumble Callout Strip */}
         <div className={`solaris-status-bar${isFreeSpins ? ' is-eclipse' : ''}`}>

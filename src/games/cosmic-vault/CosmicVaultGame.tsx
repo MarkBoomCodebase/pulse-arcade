@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameModule, GameModuleProps, SpinHistoryEntry } from '../../core/contracts';
 import { getCatalogEntry } from '../../core/catalog';
 import {
@@ -7,10 +7,17 @@ import {
   type AnticipationKind,
 } from '../../core/anticipation';
 import {
+  PerBetGuardianVaultStore,
+  type SharedGuardianConfig,
+  type SharedVaultSnapshot,
+} from '../../core/guardianCollection';
+import { TreasurePileDock } from '../../core/visual/TreasurePileDock';
+import {
   bets,
   buyCost,
   CORE,
   KEY,
+  WILD,
   lines,
   prizes,
   tierFor,
@@ -57,12 +64,94 @@ const money = (n: number) =>
   n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 type Panel = 'jackpots' | 'buy' | 'rules' | 'auto' | 'history' | 'director' | 'credit';
 const colors = ['#43fcdb', '#43cfff', '#ff64c7', '#ffd251'];
+const COSMIC_GUARDIAN_CONFIGS: readonly SharedGuardianConfig[] = [
+  {
+    id: 'starcore',
+    nameEn: 'STAR-CORE',
+    nameTh: 'แกนดาวทอง',
+    roleEn: 'STAR VAULT',
+    roleTh: 'คลังดาวทอง',
+    color: '#FFB830',
+    brightColor: '#FFE596',
+    accentBg: '#1D1508',
+    shapeGlyph: '⬡',
+    tokenKind: 'starcore',
+    portraitSrc: '/assets/cosmic-vault/guardian-starcore.jpg',
+    target: 15,
+    bonusMultiplier: 18,
+  },
+  {
+    id: 'drone',
+    nameEn: 'BREAKER',
+    nameTh: 'โดรนเจาะเซฟ',
+    roleEn: 'VAULT KEY',
+    roleTh: 'กุญแจนิรภัย',
+    color: '#00F0FF',
+    brightColor: '#B0FAFF',
+    accentBg: '#081C28',
+    shapeGlyph: '✿',
+    tokenKind: 'key',
+    portraitSrc: '/assets/cosmic-vault/guardian-drone.jpg',
+    target: 12,
+    bonusMultiplier: 16,
+  },
+  {
+    id: 'nebula',
+    nameEn: 'NEBULA',
+    nameTh: 'เนบิวลา',
+    roleEn: 'CRYSTAL',
+    roleTh: 'ผลึกเนบิวลา',
+    color: '#FF6CA4',
+    brightColor: '#FFC2DB',
+    accentBg: '#230C1B',
+    shapeGlyph: '◆',
+    tokenKind: 'crystal',
+    portraitSrc: '/assets/cosmic-vault/guardian-nebula.jpg',
+    target: 18,
+    bonusMultiplier: 24,
+  },
+];
+
+function extractCosmicVaultHits(
+  board: readonly number[],
+  hitLinesCount: number,
+  lockedCount: number,
+): Record<string, number> {
+  let coreHits = 0;
+  let keyWildHits = 0;
+  let crystalHits = 0;
+  for (const sym of board) {
+    if (sym === CORE) coreHits += 1;
+    else if (sym === KEY || sym === WILD) keyWildHits += 1;
+    else if (sym === 4 || sym === 5) crystalHits += 1;
+  }
+  return {
+    starcore: Math.min(3, coreHits + (lockedCount >= 6 ? 1 : 0)),
+    drone: Math.min(3, keyWildHits),
+    nebula: Math.min(3, (crystalHits >= 4 ? 2 : crystalHits >= 2 ? 1 : 0) + (hitLinesCount >= 2 ? 1 : 0)),
+  };
+}
+
 function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModuleProps) {
   const tr = (en: string, th: string) => (locale === 'th' ? th : en);
   const [balance, setBalance] = useState(wallet.getSnapshot?.().balance ?? 0);
   const [history, setHistory] = useState<SpinHistoryEntry[]>([]);
   const [stake, setStake] = useState(3),
     bet = bets[stake];
+  const betRef = useRef(bet);
+  betRef.current = bet;
+  const vaultStore = useMemo(
+    () => new PerBetGuardianVaultStore('cosmic-vault', COSMIC_GUARDIAN_CONFIGS),
+    [],
+  );
+  const [vaults, setVaults] = useState<Record<string, SharedVaultSnapshot>>(() =>
+    vaultStore.getVaults(bet),
+  );
+  const [recentDeltas, setRecentDeltas] = useState<Record<string, number>>({});
+  const [pulseNonce, setPulseNonce] = useState(0);
+  const [eruptingIds, setEruptingIds] = useState<string[]>([]);
+  const eruptTimer = useRef<number | null>(null);
+  const roundSeq = useRef(0);
   const [panel, setPanel] = useState<Panel>();
   const [sound, setSound] = useState(false),
     [turbo, setTurbo] = useState(false);
@@ -132,6 +221,16 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
       if (e.shiftKey && e.code === 'KeyD' && !running.current && !e.repeat) {
         setAuto(0);
         setPanel((v) => (v === 'director' ? undefined : 'director'));
+      } else if (e.shiftKey && e.code === 'KeyF' && !e.repeat) {
+        e.preventDefault();
+        const activeBet = betRef.current;
+        for (const cfg of COSMIC_GUARDIAN_CONFIGS) {
+          vaultStore.forceSetStage(activeBet, cfg.id, cfg.target - 1);
+        }
+        setVaults(vaultStore.getVaults(activeBet));
+        setRecentDeltas({ starcore: 1, drone: 1, nebula: 1 });
+        setPulseNonce((n) => n + 1);
+        setMessage('STAGE 4 · OVERFLOWING VAULT!');
       }
     };
     const hidden = () => {
@@ -147,6 +246,7 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
       gone.current = true;
       skip.current = true;
       clearTimeout(launch);
+      if (eruptTimer.current !== null) clearTimeout(eruptTimer.current);
       window.removeEventListener('keydown', director);
       document.removeEventListener('visibilitychange', hidden);
       reels.current?.destroy();
@@ -160,6 +260,11 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
       if (!running.current) setBalance(s.balance);
     });
   }, [wallet]);
+  useEffect(() => {
+    setVaults(vaultStore.getVaults(bet));
+    setRecentDeltas({});
+    setEruptingIds([]);
+  }, [bet, vaultStore]);
   useEffect(() => {
     const d = modal.current!;
     if (panel) {
@@ -185,7 +290,7 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
   function stop() {
     setAuto(0);
     skip.current = true;
-    audio.current?.stop();
+    audio.current?.cancel();
     fx.current?.clear();
   }
   function changeStake(step: number) {
@@ -200,7 +305,6 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
   function toggleSound() {
     audio.current?.enable(!sound);
     setSound(!sound);
-    if (!sound) audio.current?.tick(2);
   }
   async function play(buy = false, show?: Showcase) {
     const scene = reels.current,
@@ -247,14 +351,14 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
       const roll = quiet ? 180 : turbo ? 460 : 1150,
         suspense = kind && !quiet ? (turbo ? 420 : 1150) : 0;
       scene.spin(o.board, roll + suspense, suspense);
-      a.launch();
+      a.launch(turbo);
       setMessage(tr('Scanning the laser grid…', 'กำลังสแกนแนวเลเซอร์…'));
       let t = 0;
-      for (const portion of [0.42, 0.61, 0.8, 1]) {
+      for (const [index, portion] of [0.42, 0.61, 0.8, 1].entries()) {
         const end = roll * portion * (suspense ? 1 : 0.83);
         await pause(end - t);
         t = end;
-        if (!aborted()) a.tick(Math.floor(portion * 5));
+        if (!aborted()) a.tick(index + 1);
       }
       await pause(roll - t);
       if (suspense && !aborted()) {
@@ -262,19 +366,55 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
         a.suspense(suspense);
         await pause(suspense);
         setTease(undefined);
-        a.stop(!!o.start.length || o.win >= 5 * bet);
+        a.stop(aborted() ? undefined : !!o.start.length || o.win >= 5 * bet);
       }
       if (gone.current) return;
       scene.land();
       setBoard(o.board);
       if (!aborted()) a.tick(5);
+
+      let vaultBonusWin = 0;
+      if (!show) {
+        roundSeq.current += 1;
+        const vaultKey = `cv-${Date.now()}-${roundSeq.current}`;
+        const hits = extractCosmicVaultHits(o.board, o.hits.length, o.start.length);
+        const commit = vaultStore.commitRound(bet, hits, vaultKey);
+        setVaults(commit.vaultsAfter);
+        const deltaMap: Record<string, number> = {};
+        for (const d of commit.deltas) {
+          if (d.points > 0) deltaMap[d.id] = d.points;
+        }
+        if (Object.keys(deltaMap).length > 0) {
+          setRecentDeltas(deltaMap);
+          setPulseNonce((n) => n + 1);
+        }
+        if (commit.triggeredIds.length > 0 && commit.bonusWin > 0) {
+          vaultBonusWin = commit.bonusWin;
+          setEruptingIds([...commit.triggeredIds]);
+          if (eruptTimer.current !== null) window.clearTimeout(eruptTimer.current);
+          eruptTimer.current = window.setTimeout(() => {
+            if (!gone.current) setEruptingIds([]);
+          }, 1350);
+          await wallet.credit(commit.bonusWin, {
+            gameId: 'cosmic-vault',
+            roundId: `${vaultKey}:vault`,
+          });
+          if (!aborted()) {
+            a.celebrate(commit.synergyTier === 'TRIPLE');
+            fire(-1, commit.synergyTier === 'TRIPLE' ? 6 : 4);
+            setBanner(`${commit.synergyTier} VAULT +${money(commit.bonusWin)}`);
+            await pause(turbo ? 620 : 1080);
+            if (!gone.current) setBanner('');
+          }
+        }
+      }
       if (o.hits.length) {
         scene.strike(o.hits);
         setMessage(
           tr('Laser lines', 'เส้นเลเซอร์') + ' × ' + o.hits.length + '   +' + money(o.base * bet),
         );
         if (!aborted()) {
-          a.strike();
+          a.lines(o.hits.length);
           o.hits.slice(0, 3).forEach((h) => fire(h.cells[h.cells.length - 1]));
           if (o.base >= 5 && !o.start.length) a.speak('lock');
         }
@@ -311,7 +451,7 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
         }
         for (const step of o.steps) {
           if (aborted()) break;
-          a.tick(held.length - 5);
+          a.scan(turbo);
           const ms = turbo ? 210 : 530;
           scene.scan(ms, step.drop?.cell);
           await pause(ms);
@@ -319,7 +459,7 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
           if (step.drop) {
             held = [...held, step.drop];
             update(3, step.drop.cell);
-            a.strike(held.length);
+            a.latch(step.drop.boost);
             fire(step.drop.cell, step.drop.boost > 1 ? 2 : 1);
           } else update(step.left);
           await pause(turbo ? 230 : 520);
@@ -333,38 +473,39 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
         }
       }
       if (gone.current) return;
-      setWin(o.win);
+      const finalWin = Math.round((o.win + vaultBonusWin) * 100) / 100;
+      setWin(finalWin);
       const title = o.prize
         ? o.prize.name + ' JACKPOT'
-        : o.win >= 35 * bet
+        : finalWin >= 35 * bet
           ? 'COSMIC WIN'
-          : o.win >= 15 * bet
+          : finalWin >= 15 * bet
             ? 'MEGA WIN'
-            : o.win >= 5 * bet
+            : finalWin >= 5 * bet
               ? 'BIG WIN'
               : '';
       setMessage(
         title ||
-          (o.win > 0
-            ? tr('Laser payout', 'รางวัลเลเซอร์') + '  +' + money(o.win)
+          (finalWin > 0
+            ? tr('Laser payout', 'รางวัลเลเซอร์') + '  +' + money(finalWin)
             : tr('3 keys or 6 stars open the vault', 'กุญแจ 3 ดอก หรือดาว 6 ดวง เปิดตู้โบนัส')),
       );
       if (title && !aborted()) {
         if (o.prize) a.speak('jackpot');
-        a.strike(8);
+        a.celebrate(o.prize?.name === 'GRAND' || finalWin >= 35 * bet);
         fire(-1, o.prize?.name === 'GRAND' ? 7 : 4);
         setAward(title);
         const begin = performance.now(),
           duration = quiet ? 1 : turbo ? 460 : 1100;
         while (!aborted()) {
           const p = Math.min(1, (performance.now() - begin) / duration);
-          setDisplay(o.win * (1 - (1 - p) ** 3));
+          setDisplay(finalWin * (1 - (1 - p) ** 3));
           if (p >= 1) break;
           await pause(25);
         }
-        setDisplay(o.win);
+        setDisplay(finalWin);
         await pause(turbo ? 630 : 1100);
-      } else if (!aborted() && o.win) await pause(280);
+      } else if (!aborted() && finalWin) await pause(280);
     } catch {
       setAuto(0);
       setMessage(
@@ -374,7 +515,7 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
       );
     } finally {
       if (!gone.current) {
-        a.stop();
+        a.finish();
         setAward('');
         setBanner('');
         setTease(undefined);
@@ -495,6 +636,17 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
             </button>
           ))}
         </section>
+        <TreasurePileDock
+          compact
+          className="cv-vault-dock"
+          configs={COSMIC_GUARDIAN_CONFIGS}
+          vaults={vaults}
+          recentDeltas={recentDeltas}
+          pulseNonce={pulseNonce}
+          eruptingIds={eruptingIds}
+          locale={locale}
+          themeAccent="#00F0FF"
+        />
         <div className="cv-rig">
           <div className="cv-casing">
             <div className="cv-board" ref={host} />
@@ -741,7 +893,7 @@ function VaultGame({ wallet, locale, onExitToHub, onLocaleChange }: GameModulePr
                 <button
                   onClick={() => {
                     setPanel(undefined);
-                    audio.current?.strike(10);
+                    audio.current?.celebrate(true);
                     fx.current?.fire(host.current!, -1, 7);
                   }}
                 >

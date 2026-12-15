@@ -13,6 +13,7 @@ import {
 } from '../../../core/anticipation';
 import { GOLDEN_TRINITY_GAME } from '../../../core/catalog';
 import type { GameModuleProps } from '../../../core/contracts';
+import { getVisualFillStage } from '../../../core/guardianCollection';
 import { formatCredits, getDictionary } from '../../../core/i18n';
 import { InsufficientFundsError } from '../../../core/wallet';
 import { useModalDialog } from '../../../hub/useModalDialog';
@@ -274,7 +275,7 @@ export function TrinityGame({
     if (arenaRef.current) {
       charMgr = new CharacterManager(arenaRef.current);
       charMgr.setReducedMotion(reducedMotion);
-      charMgr.syncVaultNearComplete(vaultsRef.current);
+      charMgr.syncVaultPiles(vaultsRef.current, { immediate: true });
       charMgrRef.current = charMgr;
     }
 
@@ -320,12 +321,29 @@ export function TrinityGame({
     };
   }, []);
 
-  // Shift+D Sales Director hotkey
+  // Shift+D Sales Director hotkey & Shift+F Stage-4 Near-Full mound visual showcase
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.shiftKey && e.key.toLowerCase() === 'd') {
         e.preventDefault();
         setDirectorOpen((prev) => !prev);
+      } else if (e.shiftKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        if (spinningRef.current) return;
+        const previewVaults: Record<GuardianId, GuardianVaultState> = {
+          ...vaultsRef.current,
+        };
+        for (const cfg of GUARDIAN_CONFIGS) {
+          const cur = previewVaults[cfg.id];
+          const target = cur?.targetValue ?? cfg.targetValue;
+          previewVaults[cfg.id] = {
+            ...cur,
+            currentCollectionValue: Math.max(0, target - 1),
+          };
+        }
+        vaultsRef.current = previewVaults;
+        setVaults(previewVaults);
+        charMgrRef.current?.syncVaultPiles(previewVaults);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -344,7 +362,7 @@ export function TrinityGame({
         const nextBet = TRINITY_BET_LEVELS[nextIdx] ?? TRINITY_DEFAULT_BET;
         const nextVaults = provider.getVaultsForBet(nextBet);
         setVaults(nextVaults);
-        charMgrRef.current?.syncVaultNearComplete(nextVaults);
+        charMgrRef.current?.syncVaultPiles(nextVaults, { immediate: true });
         setVaultSyncedNotice(true);
         if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current);
         syncTimerRef.current = window.setTimeout(() => {
@@ -473,13 +491,16 @@ export function TrinityGame({
           onCollectionArrive: (event, liveDisplayedCount) => {
             if (!mountedRef.current) return;
             setCollectedCountDisplay((prev) => prev + event.points);
-            setVaults((prev) => ({
-              ...prev,
+            const nextVaults: Record<GuardianId, GuardianVaultState> = {
+              ...vaultsRef.current,
               [event.characterId]: {
-                ...prev[event.characterId],
+                ...vaultsRef.current[event.characterId],
                 currentCollectionValue: liveDisplayedCount,
               },
-            }));
+            };
+            vaultsRef.current = nextVaults;
+            setVaults(nextVaults);
+            charMgrRef.current?.syncVaultPiles(nextVaults);
             setDeltaPops((prev) => ({
               ...prev,
               [event.characterId]: {
@@ -492,6 +513,9 @@ export function TrinityGame({
           onGuardianAwakening: (res) => {
             if (!mountedRef.current) return;
             setAwakeningIds(res.triggeredGuardians);
+            charMgrRef.current?.syncVaultPiles(vaultsRef.current, {
+              triggeredIds: res.triggeredGuardians,
+            });
             triggerShake('lg');
             triggerHaptic(res.triggeredGuardians.length >= 3 ? 'euphoria' : 'mega');
             backdropFwRef.current?.launchSalvo(
@@ -540,12 +564,14 @@ export function TrinityGame({
             if (!mountedRef.current) return;
             setVaults(vaultsAfter);
             setAwakeningIds([]);
+            charMgrRef.current?.syncVaultPiles(vaultsAfter);
           },
         });
       } else {
         setBaseWinDisplay(outcome.baseWin);
         setWinDisplay(outcome.totalWin);
         setVaults(outcome.guardiansAfter);
+        charMgrRef.current?.syncVaultPiles(outcome.guardiansAfter);
       }
 
       if (!mountedRef.current) return;
@@ -658,7 +684,7 @@ export function TrinityGame({
     trinityAudio.setBonusMode(false);
     charMgrRef.current?.setBonusMode(false, []);
     reelBoardRef.current?.setBonusMode(false, []);
-    charMgrRef.current?.syncVaultNearComplete(fresh);
+    charMgrRef.current?.syncVaultPiles(fresh, { immediate: true });
   }, [bet, provider]);
 
   return (
@@ -778,6 +804,7 @@ export function TrinityGame({
                 const pct = Math.min(100, Math.round((current / Math.max(1, target)) * 100));
                 const isOneAway = target - current === 1;
                 const isAwakening = awakeningIds.includes(cfg.id);
+                const fillStage = getVisualFillStage(current, target, isAwakening);
                 const tone =
                   cfg.id === 'guardian_gold'
                     ? 'gold'
@@ -790,6 +817,7 @@ export function TrinityGame({
                   <div
                     key={cfg.id}
                     data-guardian-hud={cfg.id}
+                    data-guardian-stage={fillStage}
                     className={`guardian-hud-pod guardian-hud-pod--${tone}${
                       isOneAway ? ' is-one-away' : ''
                     }${isAwakening ? ' is-triggered' : ''}`}

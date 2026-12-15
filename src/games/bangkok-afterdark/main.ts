@@ -1,4 +1,11 @@
 import type { StageFrame } from './BangkokAfterdarkGame';
+import {
+  PerBetGuardianVaultStore,
+  type SharedGuardianConfig,
+  type SharedVaultSnapshot,
+  type TreasureTokenKind,
+  type VisualFillStage,
+} from '../../core/guardianCollection';
 import { recordRound } from './account';
 import { cascade, chooseRoute, makeRoute, multipliers, goal, bets, draw, fresh, lines, names, rates, resolve, settle, type Wallet } from './engine';
 import { createScene } from './scene';
@@ -12,11 +19,558 @@ if (!pulse) {
   throw new Error('Open this game through Pulse Arcade');
 }
 const { wallet: provider, onExitToHub } = pulse;
+const isThai = pulse.locale === 'th';
 const key = 'pulse_arcade_bangkok_progress_v1';
-$('#lobby').ariaLabel = pulse.locale === 'th' ? 'กลับล็อบบี้' : 'Return to lobby';
+$('#lobby').ariaLabel = isThai ? 'กลับล็อบบี้' : 'Return to lobby';
 $('#lobby').onclick = onExitToHub;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const modal = document.querySelector('dialog')!;
+
+const BKK_GUARDIAN_CONFIGS: readonly SharedGuardianConfig[] = [
+  {
+    id: 'mali',
+    nameEn: 'MALI',
+    nameTh: 'มะลิ',
+    roleEn: 'GOLD COIN',
+    roleTh: 'เหรียญทอง',
+    color: '#FFB830',
+    brightColor: '#FFE596',
+    accentBg: '#241308',
+    shapeGlyph: '⬡',
+    tokenKind: 'coin',
+    portraitSrc: '/assets/bangkok-afterdark/guardian-mali.jpg',
+    target: 15,
+    bonusMultiplier: 18,
+  },
+  {
+    id: 'tuktuk',
+    nameEn: 'TUK-TUK',
+    nameTh: 'ตุ๊กตุ๊ก',
+    roleEn: 'NEON RIDE',
+    roleTh: 'ตุ๊กตุ๊ก',
+    color: '#29F6FF',
+    brightColor: '#B8FDFF',
+    accentBg: '#081E2B',
+    shapeGlyph: '✿',
+    tokenKind: 'tuktuk',
+    portraitSrc: '/assets/bangkok-afterdark/guardian-tuktuk.jpg',
+    target: 12,
+    bonusMultiplier: 15,
+  },
+  {
+    id: 'yaksha',
+    nameEn: 'YAKSHA',
+    nameTh: 'ยักษ์เยาวราช',
+    roleEn: 'RUBY MASK',
+    roleTh: 'ทับทิมยักษ์',
+    color: '#FF5CA8',
+    brightColor: '#FFB8DB',
+    accentBg: '#27091D',
+    shapeGlyph: '◆',
+    tokenKind: 'ruby',
+    portraitSrc: '/assets/bangkok-afterdark/guardian-yaksha.jpg',
+    target: 18,
+    bonusMultiplier: 24,
+  },
+];
+
+const vaultStore = new PerBetGuardianVaultStore('bangkok-afterdark', BKK_GUARDIAN_CONFIGS);
+
+interface BkkPyramidSlot {
+  nx: number;
+  ny: number;
+  rot: number;
+  scale: number;
+  isOverflow: boolean;
+}
+const BKK_PYRAMID: readonly BkkPyramidSlot[] = [
+  { nx: -0.36, ny: 0.04, rot: -0.18, scale: 0.94, isOverflow: false },
+  { nx: -0.22, ny: 0.02, rot: 0.1, scale: 1.0, isOverflow: false },
+  { nx: -0.08, ny: 0.05, rot: -0.05, scale: 1.02, isOverflow: false },
+  { nx: 0.07, ny: 0.02, rot: 0.06, scale: 1.02, isOverflow: false },
+  { nx: 0.21, ny: 0.05, rot: -0.1, scale: 0.98, isOverflow: false },
+  { nx: 0.35, ny: 0.04, rot: 0.16, scale: 0.94, isOverflow: false },
+  { nx: -0.31, ny: 0.24, rot: -0.14, scale: 0.98, isOverflow: false },
+  { nx: -0.18, ny: 0.26, rot: 0.08, scale: 1.02, isOverflow: false },
+  { nx: -0.05, ny: 0.23, rot: -0.04, scale: 1.04, isOverflow: false },
+  { nx: 0.08, ny: 0.26, rot: 0.09, scale: 1.02, isOverflow: false },
+  { nx: 0.2, ny: 0.24, rot: -0.12, scale: 0.98, isOverflow: false },
+  { nx: 0.32, ny: 0.25, rot: 0.14, scale: 0.96, isOverflow: false },
+  { nx: -0.24, ny: 0.45, rot: -0.12, scale: 1.0, isOverflow: false },
+  { nx: -0.11, ny: 0.48, rot: 0.06, scale: 1.05, isOverflow: false },
+  { nx: 0.01, ny: 0.46, rot: -0.03, scale: 1.08, isOverflow: false },
+  { nx: 0.13, ny: 0.48, rot: 0.08, scale: 1.04, isOverflow: false },
+  { nx: 0.24, ny: 0.44, rot: 0.14, scale: 0.98, isOverflow: false },
+  { nx: -0.14, ny: 0.68, rot: -0.08, scale: 1.05, isOverflow: false },
+  { nx: 0.0, ny: 0.72, rot: 0.03, scale: 1.1, isOverflow: false },
+  { nx: 0.14, ny: 0.68, rot: 0.09, scale: 1.04, isOverflow: false },
+  { nx: -0.06, ny: 0.9, rot: -0.05, scale: 1.06, isOverflow: false },
+  { nx: 0.06, ny: 0.93, rot: 0.05, scale: 1.12, isOverflow: false },
+  { nx: -0.47, ny: 0.14, rot: -0.4, scale: 0.95, isOverflow: true },
+  { nx: 0.47, ny: 0.14, rot: 0.4, scale: 0.95, isOverflow: true },
+  { nx: -0.21, ny: -0.05, rot: -0.2, scale: 1.0, isOverflow: true },
+  { nx: 0.21, ny: -0.04, rot: 0.2, scale: 1.0, isOverflow: true },
+];
+
+function hexToRgb(hex: string): [number, number, number] {
+  const c = hex.replace('#', '');
+  const n = Number.parseInt(c, 16);
+  return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [255, 184, 48];
+}
+
+function darken(hex: string, f = 0.36): string {
+  const [r, g, b] = hexToRgb(hex);
+  return `rgb(${Math.round(r * f)},${Math.round(g * f)},${Math.round(b * f)})`;
+}
+
+function bkkVisibleCount(current: number, target: number, stage: VisualFillStage): number {
+  if (stage === 0 || current <= 0) return 0;
+  if (stage >= 4) return BKK_PYRAMID.length;
+  const ratio = Math.max(0, Math.min(1, current / Math.max(1, target)));
+  if (stage === 1) return Math.min(7, Math.max(4, Math.round(4 + (ratio / 0.3) * 3)));
+  if (stage === 2) return Math.min(14, Math.max(8, Math.round(8 + ((ratio - 0.3) / 0.3) * 6)));
+  return Math.min(22, Math.max(15, Math.round(15 + ((ratio - 0.6) / 0.25) * 7)));
+}
+
+function drawBkkToken(
+  ctx: CanvasRenderingContext2D,
+  kind: TreasureTokenKind,
+  r: number,
+  color: string,
+  bright: string,
+) {
+  const deep = darken(color, 0.36);
+  if (kind === 'tuktuk') {
+    ctx.beginPath();
+    ctx.roundRect(-r * 0.85, -r * 0.72, r * 1.7, r * 1.25, r * 0.36);
+    const g = ctx.createLinearGradient(0, -r * 0.75, 0, r * 0.55);
+    g.addColorStop(0, bright);
+    g.addColorStop(0.5, color);
+    g.addColorStop(1, deep);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = bright;
+    ctx.stroke();
+    ctx.fillStyle = '#0A0E20';
+    ctx.fillRect(-r * 0.56, -r * 0.42, r * 1.12, r * 0.4);
+    ctx.fillStyle = '#FFF9C4';
+    ctx.beginPath();
+    ctx.arc(-r * 0.46, r * 0.24, r * 0.17, 0, Math.PI * 2);
+    ctx.arc(r * 0.46, r * 0.24, r * 0.17, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (kind === 'ruby') {
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.98);
+    ctx.lineTo(r * 0.82, -r * 0.12);
+    ctx.lineTo(r * 0.56, r * 0.72);
+    ctx.lineTo(0, r * 0.98);
+    ctx.lineTo(-r * 0.56, r * 0.72);
+    ctx.lineTo(-r * 0.82, -r * 0.12);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, '#FFFFFF');
+    g.addColorStop(0.3, bright);
+    g.addColorStop(0.7, color);
+    g.addColorStop(1, deep);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = bright;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.56);
+    ctx.lineTo(r * 0.34, 0);
+    ctx.lineTo(0, r * 0.52);
+    ctx.lineTo(-r * 0.34, 0);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.48)';
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.16, r, r * 0.78, 0, 0, Math.PI * 2);
+    ctx.fillStyle = deep;
+    ctx.fill();
+    const g = ctx.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, bright);
+    g.addColorStop(0.45, color);
+    g.addColorStop(1, deep);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r, r * 0.78, 0, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = bright;
+    ctx.stroke();
+    const sq = r * 0.28;
+    ctx.fillStyle = '#1E0E04';
+    ctx.fillRect(-sq, -sq * 0.8, sq * 2, sq * 1.6);
+  }
+}
+
+function createVaultDock() {
+  const host = document.getElementById('vault-dock');
+  const canvas = document.getElementById('vault-canvas') as HTMLCanvasElement | null;
+  const grid = document.getElementById('vault-grid');
+  if (!host || !canvas || !grid) {
+    return {
+      sync: () => {},
+      deposit: () => {},
+      erupt: () => {},
+      destroy: () => {},
+    };
+  }
+
+  type SlotAnim = {
+    current: number;
+    target: number;
+    stage: VisualFillStage;
+    visTarget: number;
+    vis: Float32Array;
+    sx: number;
+    sy: number;
+    vx: number;
+    vy: number;
+    eruptT: number;
+  };
+  type Drop = {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    ty: number;
+    rot: number;
+    rs: number;
+    life: number;
+    max: number;
+    kind: TreasureTokenKind;
+    color: string;
+    bright: string;
+  };
+  type Burst = {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    g: number;
+    rot: number;
+    rs: number;
+    life: number;
+    max: number;
+    sz: number;
+    kind: TreasureTokenKind;
+    color: string;
+    bright: string;
+  };
+
+  const anims = new Map<string, SlotAnim>();
+  const cols = new Map<
+    string,
+    { el: HTMLDivElement; count: HTMLSpanElement; ready: HTMLSpanElement }
+  >();
+  const drops: Drop[] = [];
+  const bursts: Burst[] = [];
+  let width = 390;
+  let height = 72;
+  let rafId = 0;
+  let lastT = performance.now();
+
+  grid.innerHTML = '';
+  for (const cfg of BKK_GUARDIAN_CONFIGS) {
+    anims.set(cfg.id, {
+      current: 0,
+      target: cfg.target,
+      stage: 0,
+      visTarget: 0,
+      vis: new Float32Array(BKK_PYRAMID.length),
+      sx: 1,
+      sy: 1,
+      vx: 0,
+      vy: 0,
+      eruptT: 0,
+    });
+    const col = document.createElement('div');
+    col.className = 'vd-col';
+    col.style.setProperty('--vd-color', cfg.color);
+    col.style.setProperty('--vd-bright', cfg.brightColor);
+    col.style.setProperty('--vd-bg', cfg.accentBg);
+    col.innerHTML =
+      `<div class="vd-head">` +
+      `<span class="vd-port"><img src="${cfg.portraitSrc ?? ''}" alt="" loading="lazy" /></span>` +
+      `<span class="vd-name">${isThai ? cfg.nameTh : cfg.nameEn}</span>` +
+      `</div>` +
+      `<div class="vd-foot">` +
+      `<span class="vd-ready" hidden>${isThai ? 'พร้อมแตก!' : 'READY!'}</span>` +
+      `<span class="vd-pill"><i class="vd-g">${cfg.shapeGlyph}</i><span class="vd-num">0/${cfg.target}</span></span>` +
+      `</div>`;
+    grid.append(col);
+    cols.set(cfg.id, {
+      el: col,
+      count: col.querySelector('.vd-num') as HTMLSpanElement,
+      ready: col.querySelector('.vd-ready') as HTMLSpanElement,
+    });
+  }
+
+  const slotGeo = (idx: number) => {
+    const colW = width / BKK_GUARDIAN_CONFIGS.length;
+    const cx = colW * idx + colW * 0.56;
+    const basinW = Math.min(colW * 0.66, height * 1.18);
+    const pileMaxH = Math.max(20, height * 0.44);
+    const basinY = height - Math.max(15, height * 0.24);
+    return { cx, basinY, basinW, pileMaxH };
+  };
+
+  const resize = () => {
+    const rect = host.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = rect.width;
+    height = rect.height;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    const ctx = canvas.getContext('2d');
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+  ro?.observe(host);
+  resize();
+
+  const render = (now: number) => {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+    lastT = now;
+    const ctx = canvas.getContext('2d');
+    if (ctx && width > 10 && height > 10) {
+      ctx.clearRect(0, 0, width, height);
+      const t = now / 1000;
+
+      BKK_GUARDIAN_CONFIGS.forEach((cfg, idx) => {
+        const a = anims.get(cfg.id);
+        if (!a) return;
+        const { cx, basinY, basinW, pileMaxH } = slotGeo(idx);
+        const rgb = hexToRgb(cfg.color);
+
+        // Spring squash & stretch
+        const k = 210;
+        const d = 14;
+        a.vx += ((1 - a.sx) * k - a.vx * d) * dt;
+        a.vy += ((1 - a.sy) * k - a.vy * d) * dt;
+        a.sx += a.vx * dt;
+        a.sy += a.vy * dt;
+        if (a.eruptT > 0) a.eruptT = Math.max(0, a.eruptT - dt);
+
+        // Smooth piece reveals
+        for (let i = 0; i < BKK_PYRAMID.length; i += 1) {
+          const want = i < a.visTarget ? 1 : 0;
+          a.vis[i] += (want - a.vis[i]) * Math.min(1, dt * 11);
+        }
+
+        // Ambient stage glow behind mound
+        if (a.stage >= 1) {
+          const glowR = basinW * (a.stage >= 4 ? 0.72 : 0.54);
+          const alpha = a.stage >= 4 ? 0.3 + Math.sin(t * 7 + idx) * 0.08 : 0.14 + a.stage * 0.04;
+          const aura = ctx.createRadialGradient(cx, basinY - pileMaxH * 0.38, 2, cx, basinY - pileMaxH * 0.38, glowR);
+          aura.addColorStop(0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`);
+          aura.addColorStop(1, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(cx, basinY - pileMaxH * 0.38, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Basin back rim
+        ctx.fillStyle = 'rgba(10, 4, 20, 0.92)';
+        ctx.beginPath();
+        ctx.ellipse(cx, basinY + 2, basinW * 0.52, Math.max(5.5, height * 0.095), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = a.stage >= 4 ? 1.8 : 1.1;
+        ctx.strokeStyle = a.stage >= 4 ? cfg.brightColor : cfg.color;
+        ctx.stroke();
+
+        // Mound pyramid pieces
+        const tremorX = !reduced && a.stage >= 4 ? Math.sin(t * 24 + idx * 1.7) * 1.1 : 0;
+        const tremorY = !reduced && a.stage >= 4 ? Math.cos(t * 19 + idx) * 0.65 : 0;
+        const tokenR = Math.max(4.4, Math.min(7.8, basinW * 0.105));
+
+        ctx.save();
+        ctx.translate(cx + tremorX, basinY + tremorY);
+        ctx.scale(a.sx, a.sy);
+        for (let i = 0; i < BKK_PYRAMID.length; i += 1) {
+          const vis = a.vis[i];
+          if (vis < 0.04) continue;
+          const s = BKK_PYRAMID[i];
+          const px = s.nx * basinW;
+          const py = -s.ny * pileMaxH;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(s.rot);
+          const sc = s.scale * (0.55 + 0.45 * vis);
+          ctx.scale(sc, sc);
+          ctx.globalAlpha = Math.min(1, vis * 1.2);
+          drawBkkToken(ctx, cfg.tokenKind, tokenR, cfg.color, cfg.brightColor);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Sculpted front basin lip
+        const lipG = ctx.createLinearGradient(cx - basinW * 0.5, basinY, cx + basinW * 0.5, basinY + 9);
+        lipG.addColorStop(0, darken(cfg.color, 0.35));
+        lipG.addColorStop(0.5, cfg.color);
+        lipG.addColorStop(1, darken(cfg.color, 0.32));
+        ctx.fillStyle = lipG;
+        ctx.beginPath();
+        ctx.ellipse(cx, basinY + 4, basinW * 0.49, Math.max(4, height * 0.068), 0, 0, Math.PI);
+        ctx.fill();
+      });
+
+      // Bouncing drop tokens
+      for (let i = drops.length - 1; i >= 0; i -= 1) {
+        const p = drops[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          drops.splice(i, 1);
+          continue;
+        }
+        p.vy += 420 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.rs * dt;
+        if (p.y > p.ty) {
+          p.y = p.ty;
+          p.vy = -Math.abs(p.vy) * 0.38;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.min(1, p.life / (p.max * 0.35));
+        drawBkkToken(ctx, p.kind, 6, p.color, p.bright);
+        ctx.restore();
+      }
+
+      // Stage-5 eruption fountain
+      for (let i = bursts.length - 1; i >= 0; i -= 1) {
+        const b = bursts[i];
+        b.life -= dt;
+        if (b.life <= 0) {
+          bursts.splice(i, 1);
+          continue;
+        }
+        b.vy += b.g * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rot += b.rs * dt;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.rot);
+        ctx.globalAlpha = Math.min(1, b.life / (b.max * 0.4));
+        drawBkkToken(ctx, b.kind, b.sz, b.color, b.bright);
+        ctx.restore();
+      }
+    }
+    if (!reduced) rafId = window.requestAnimationFrame(render);
+  };
+
+  if (!reduced) rafId = window.requestAnimationFrame(render);
+
+  return {
+    sync(snaps: Record<string, SharedVaultSnapshot>, eruptIds: readonly string[] = []) {
+      const eruptSet = new Set(eruptIds);
+      for (const cfg of BKK_GUARDIAN_CONFIGS) {
+        const snap = snaps[cfg.id];
+        const a = anims.get(cfg.id);
+        const ui = cols.get(cfg.id);
+        if (!snap || !a || !ui) continue;
+        a.current = snap.current;
+        a.target = snap.target;
+        a.stage = eruptSet.has(cfg.id) ? 5 : snap.stage;
+        a.visTarget = bkkVisibleCount(snap.current, snap.target, a.stage);
+        ui.count.textContent = `${snap.current}/${snap.target}`;
+        ui.ready.hidden = !snap.isNearFull;
+        ui.el.classList.toggle('is-near-full', snap.isNearFull);
+        ui.el.classList.toggle('is-erupting', eruptSet.has(cfg.id));
+        ui.el.dataset.stage = String(a.stage);
+      }
+      if (reduced) render(performance.now());
+    },
+    deposit(guardianId: string, points: number) {
+      const idx = BKK_GUARDIAN_CONFIGS.findIndex((c) => c.id === guardianId);
+      if (idx < 0 || points <= 0) return;
+      const cfg = BKK_GUARDIAN_CONFIGS[idx];
+      const a = anims.get(guardianId);
+      const ui = cols.get(guardianId);
+      if (a) {
+        a.sx = points >= 2 ? 1.2 : 1.15;
+        a.sy = points >= 2 ? 0.8 : 0.85;
+      }
+      if (!reduced) {
+        const { cx, basinY, basinW, pileMaxH } = slotGeo(idx);
+        const count = points >= 2 ? 4 : 3;
+        for (let i = 0; i < count; i += 1) {
+          drops.push({
+            x: cx + (i - (count - 1) * 0.5) * basinW * 0.18,
+            y: basinY - pileMaxH - 14 - Math.random() * 8,
+            vx: (Math.random() - 0.5) * 28,
+            vy: -22 - Math.random() * 18,
+            ty: basinY - pileMaxH * 0.45,
+            rot: (Math.random() - 0.5) * 0.5,
+            rs: (Math.random() - 0.5) * 8,
+            life: 0.55,
+            max: 0.55,
+            kind: cfg.tokenKind,
+            color: cfg.color,
+            bright: cfg.brightColor,
+          });
+        }
+      }
+      if (ui) {
+        const pop = document.createElement('span');
+        pop.className = 'vd-pop';
+        pop.textContent = `+${points}`;
+        ui.el.append(pop);
+        window.setTimeout(() => pop.remove(), 820);
+      }
+    },
+    erupt(guardianId: string) {
+      const idx = BKK_GUARDIAN_CONFIGS.findIndex((c) => c.id === guardianId);
+      if (idx < 0) return;
+      const cfg = BKK_GUARDIAN_CONFIGS[idx];
+      const a = anims.get(guardianId);
+      if (a) {
+        a.eruptT = 1.05;
+        a.sx = 1.24;
+        a.sy = 0.78;
+      }
+      if (!reduced) {
+        const { cx, basinY, basinW, pileMaxH } = slotGeo(idx);
+        for (let i = 0; i < 20; i += 1) {
+          const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+          const spd = 85 + Math.random() * 130;
+          bursts.push({
+            x: cx + (Math.random() - 0.5) * basinW * 0.5,
+            y: basinY - pileMaxH * 0.4,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            g: 310,
+            rot: Math.random() * Math.PI * 2,
+            rs: (Math.random() - 0.5) * 10,
+            life: 0.85,
+            max: 0.85,
+            sz: 5 + Math.random() * 2.5,
+            kind: cfg.tokenKind,
+            color: cfg.color,
+            bright: cfg.brightColor,
+          });
+        }
+      }
+    },
+    destroy() {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+    },
+  };
+}
+
+const vaultDock = createVaultDock();
+let vaultRoundSeq = 0;
 function read(): Wallet {
   try {
     const w = JSON.parse(localStorage.getItem(key) ?? 'null');
@@ -97,6 +651,7 @@ function rest() {
   describe(board);
   counter(choosing() ? goal : wallet.lights[wallet.stake] ?? 0);
   shift(0, !choosing() && !!wallet.free);
+  vaultDock.sync(vaultStore.getVaults(wallet.stake));
   controls();
   idle();
 }
@@ -405,6 +960,56 @@ async function play(preview = false, row?: number) {
         label + (picking ? 'WILD' : stages.filter(s => s.round.win).length + ' คอมโบ') +
         ' • ×' + Number((result.win / (preview ? 10 : before.stake)).toFixed(2)), result.tier);
     if (!skip && result.bonus) await prize('NIGHT RIDE', -1, 'รางวัลทุกเส้น ×2', 2);
+
+    // Commit honest per-bet 3-Guardian Yaowarat Vault collection on real spins
+    if (!demo && !picking) {
+      vaultRoundSeq += 1;
+      const bkkKey = `bkk-${Date.now()}-${vaultRoundSeq}`;
+      const board = first.board;
+      const highCount = board.filter((v) => v === 0 || v === 3 || v === 4).length;
+      const tukCount = board.filter((v) => v === 2).length;
+      const yakCount = board.filter((v) => v === 1).length;
+      const winCombos = stages.filter((s) => s.round.win).length;
+      const hits: Record<string, number> = {
+        mali: Math.min(3, (highCount >= 4 ? 2 : highCount >= 2 ? 1 : 0) + (result.win > 0 ? 1 : 0)),
+        tuktuk: Math.min(3, tukCount),
+        yaksha: Math.min(3, yakCount + (winCombos >= 2 ? 1 : 0)),
+      };
+      const commit = vaultStore.commitRound(before.stake, hits, bkkKey);
+      for (const d of commit.deltas) {
+        if (d.points > 0) vaultDock.deposit(d.id, d.points);
+      }
+      vaultDock.sync(commit.vaultsAfter, commit.triggeredIds);
+      if (commit.triggeredIds.length > 0 && commit.bonusWin > 0) {
+        for (const id of commit.triggeredIds) vaultDock.erupt(id);
+        try {
+          const tx = await provider.credit(commit.bonusWin, {
+            gameId: 'bangkok-afterdark',
+            roundId: `${bkkKey}:vault`,
+          });
+          wallet.balance = tx.balanceAfter;
+          wallet.last = Math.round((wallet.last + commit.bonusWin) * 100) / 100;
+          $('#balance').textContent = fmt(wallet.balance);
+          $('#win').textContent = fmt(wallet.last);
+        } catch {
+          // Ignore vault credit failure if frame unmounted
+        }
+        if (commit.synergyTier === 'TRIPLE' || commit.synergyTier === 'DUAL') {
+          voiceMegaWin();
+        } else {
+          voiceTukTuk();
+        }
+        showVoiceBanner(
+          isThai
+            ? `คลังเยาวราชปะทุ · ${commit.synergyTier}`
+            : `YAOWARAT VAULT · ${commit.synergyTier}`,
+          `+${fmt(commit.bonusWin)}`,
+          '#ffb830',
+          '#29f6ff',
+        );
+        window.setTimeout(() => vaultDock.sync(vaultStore.getVaults(wallet.stake)), 1250);
+      }
+    }
   } finally {
     practice = undefined;
     $('#prize').hidden = true;
@@ -496,6 +1101,21 @@ function bind() {
       rest();
     };
   addEventListener('keydown', (e) => {
+    if (e.shiftKey && e.code === 'KeyF' && !e.repeat) {
+      e.preventDefault();
+      for (const cfg of BKK_GUARDIAN_CONFIGS) {
+        vaultStore.forceSetStage(wallet.stake, cfg.id, cfg.target - 1);
+      }
+      vaultDock.sync(vaultStore.getVaults(wallet.stake));
+      for (const cfg of BKK_GUARDIAN_CONFIGS) vaultDock.deposit(cfg.id, 1);
+      showVoiceBanner(
+        isThai ? 'คลังเยาวราชใกล้ล้น · STAGE 4' : 'YAOWARAT VAULT · STAGE 4',
+        isThai ? 'สมบัติล้นถังพร้อมปะทุ!' : 'OVERFLOWING TREASURE!',
+        '#ffb830',
+        '#29f6ff',
+      );
+      return;
+    }
     if (e.code !== 'Space' || modal.open) return;
     if (e.target instanceof HTMLButtonElement && e.target !== btn('#spin')) return;
     e.preventDefault();
@@ -507,6 +1127,7 @@ function bind() {
   window.addEventListener('pagehide', (e) => {
     cancel();
     if (!e.persisted) {
+      vaultDock.destroy();
       scene.destroy();
       release();
     }

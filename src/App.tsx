@@ -7,6 +7,7 @@ import './styles/dragon.css';
 import './styles/koi.css';
 import './styles/solaris.css';
 import './styles/trinity.css';
+import './styles/treasureVault.css';
 import './styles/anticipation.css';
 import './styles/voiceBanner.css';
 

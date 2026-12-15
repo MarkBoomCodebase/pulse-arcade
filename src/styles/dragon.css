@@ -229,12 +229,18 @@
 /* Upper PixiJS v8 2.5D Breathing Dragon Arena (~30% height) */
 .dragon-arena {
   position: relative;
-  height: clamp(186px, 30.5%, 268px);
-  min-height: 184px;
+  height: clamp(148px, 24%, 212px);
+  min-height: 146px;
   flex-shrink: 0;
   background: #070810;
   border-bottom: 1px solid #634723;
   overflow: hidden;
+}
+
+.dragon-shell .tv-dock {
+  background: linear-gradient(180deg, #180E16 0%, #0F0912 100%);
+  border-top-color: #634723;
+  border-bottom-color: #593E20;
 }
 
 .dragon-arena .arena-mode-badge {
@@ -1140,8 +1146,8 @@
   }
 
   .dragon-arena {
-    height: clamp(180px, 28dvh, 240px);
-    min-height: 176px;
+    height: clamp(138px, 21dvh, 184px);
+    min-height: 136px;
   }
 
   .dragon-spin-trigger {

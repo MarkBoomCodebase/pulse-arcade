@@ -43,9 +43,9 @@
 .cv-stars {
   z-index: -2;
   background-image:
-    radial-gradient(1px 1px at 12% 13%, #fff, transparent),
-    radial-gradient(1.6px 1.6px at 70% 36%, #94eaff, transparent),
-    radial-gradient(1px 1px at 55% 88%, #ffedef, transparent);
+    radial-gradient(1px 1px at 12% 13%, #fff 0 1px, transparent 1.2px),
+    radial-gradient(1.5px 1.5px at 70% 36%, #fff2d6 0 1.2px, transparent 1.5px),
+    radial-gradient(1px 1px at 55% 88%, #ffedef 0 1px, transparent 1.2px);
   background-size:
     177px 120px,
     307px 265px,
@@ -62,9 +62,8 @@
   left: -22%;
   width: 78%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #53eaff 60%, #fff, transparent);
+  background: linear-gradient(90deg, transparent, #f5c35e 60%, #fff7e0, transparent);
   transform: rotate(15deg);
-  filter: drop-shadow(0 0 5px #00bcff);
   animation: cv-sweep 8s ease-in-out infinite alternate;
 }
 .cv-orbit i:nth-child(2) {
@@ -74,8 +73,7 @@
 }
 .cv-orbit i:nth-child(n + 3) {
   left: 46%;
-  background: linear-gradient(90deg, transparent, #fff, #ff2a86, transparent);
-  filter: drop-shadow(0 0 5px #ff0066);
+  background: linear-gradient(90deg, transparent, #fff, #f07898, transparent);
   transform: rotate(-11deg);
   animation-delay: -4s;
 }
@@ -128,7 +126,7 @@
 }
 .cv-hero {
   width: 100%;
-  min-height: 0;
+  min-height: 94px;
   flex: 1;
   position: relative;
   display: grid;
@@ -181,30 +179,30 @@
 
 .cv-hero img {
   position: absolute;
-  width: 70%;
-  height: 105%;
+  width: 66%;
+  height: 76%;
   object-fit: contain;
-  top: 4%;
+  top: 2%;
   filter: drop-shadow(0 6px 4px #03020c);
   animation: cv-title 0.75s cubic-bezier(0.16, 1, 0.32, 1) both;
 }
 .cv-signal {
   position: absolute;
-  bottom: 3%;
+  bottom: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 2cqw;
   width: 84%;
   background: linear-gradient(90deg, transparent, #060a19 31% 69%, transparent);
-  font: 800 max(11.6px, 2.45cqw) / 1.7 var(--font-display);
+  font: 800 max(11.6px, 2.35cqw) / 1.55 var(--font-display);
   letter-spacing: 0.18em;
   color: #a2f8ff;
 }
 .cv-signal span {
   width: 17%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #00eaff);
+  background: linear-gradient(90deg, transparent, #f5c35e);
 }
 .cv-signal span:last-child {
   rotate: 180deg;
@@ -222,10 +220,10 @@
   display: grid;
   place-items: center;
   align-content: center;
-  height: 14.6cqw;
-  padding-bottom: 1cqw;
+  height: 12.8cqw;
+  padding-bottom: 0.8cqw;
   line-height: 1.05;
-  background: linear-gradient(#fef6cd, var(--metal) 16%, #142038 55%, var(--metal));
+  background: var(--metal);
   clip-path: polygon(0 16%, 9% 0, 91% 0, 100% 16%, 100% 84%, 91% 100%, 9% 100%, 0 84%);
   color: var(--metal);
 }
@@ -234,12 +232,7 @@
   position: absolute;
   inset: 2px;
   clip-path: inherit;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--metal) 33%, #05071c),
-    #070c24 42%,
-    #030617
-  );
+  background: #080d22;
   z-index: -1;
 }
 .cv-pots strong {
@@ -258,21 +251,10 @@
   gap: 0.7cqw;
 }
 .cv-pots small i {
-  width: 1em;
-  height: 1em;
+  width: 0.9em;
+  height: 0.9em;
   background: var(--metal);
-  clip-path: polygon(
-    50% 0,
-    62% 35%,
-    100% 39%,
-    70% 61%,
-    79% 100%,
-    50% 77%,
-    21% 100%,
-    30% 61%,
-    0 39%,
-    38% 35%
-  );
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 .cv-pots > button:disabled {
   opacity: 1;
@@ -309,8 +291,8 @@
 .cv-rig {
   position: relative;
   width: 100%;
-  margin-top: 1.7cqw;
-  padding: 2.2cqw 3.1cqw 1.2cqw;
+  margin-top: 0.8cqw;
+  padding: 1.7cqw 2.9cqw 0.9cqw;
   background: linear-gradient(
     127deg,
     #574129,
@@ -359,7 +341,7 @@
   bottom: 22%;
   left: 0.95%;
   width: 1.35%;
-  background: repeating-linear-gradient(#d0fbff 0%, #00bbff 13%, #0a2640 15% 17%);
+  background: linear-gradient(180deg, #ffe296 0%, #c9862c 48%, #283a5c 100%);
   clip-path: polygon(0 3%, 100% 0, 100% 97%, 0 100%);
 }
 .cv-sides.cv-right {
@@ -403,7 +385,7 @@
   display: flex;
   align-items: center;
   justify-content: space-evenly;
-  height: 7.6cqw;
+  height: 6.4cqw;
   gap: 1cqw;
   font: 800 max(11.6px, 2.3cqw) / 1 var(--font-display);
   color: #ffe2a1;
@@ -443,9 +425,9 @@
   width: 98%;
   text-align: center;
   color: #fff0bc;
-  font-size: max(12px, 2.8cqw);
+  font-size: max(12px, 2.7cqw);
   font-weight: 700;
-  line-height: 6.7cqw;
+  line-height: 5.6cqw;
   background: linear-gradient(90deg, transparent, #070923 8% 92%, transparent);
   white-space: nowrap;
 }
@@ -456,7 +438,7 @@
   isolation: isolate;
   width: 100%;
   position: relative;
-  padding: 1.3cqw 2cqw 1.1cqw;
+  padding: 1.1cqw 2cqw 0.9cqw;
 }
 .cv-console:before,
 .cv-console:after {
@@ -464,34 +446,16 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  clip-path: polygon(
-    0 10%,
-    5% 0,
-    31% 0,
-    33% 4%,
-    67% 4%,
-    69% 0,
-    95% 0,
-    100% 10%,
-    100% 81%,
-    93% 98%,
-    62% 98%,
-    58% 89%,
-    42% 89%,
-    38% 98%,
-    7% 98%,
-    0 81%
-  );
+  clip-path: polygon(0 8%, 4% 0, 96% 0, 100% 8%, 100% 92%, 96% 100%, 4% 100%, 0 92%);
   background: linear-gradient(
     110deg,
-    #3a6180,
-    #aaf4ff 15%,
-    #20446a 29%,
-    #608cb3 33%,
-    #142f52 40% 60%,
-    #9af6ff 71%,
-    #486284 77%,
-    #c4fbff
+    #3a4e72,
+    #c9a66b 18%,
+    #253758 34%,
+    #526c92 50%,
+    #253758 68%,
+    #d4b274 84%,
+    #485e82
   );
 }
 .cv-console:after {
@@ -566,11 +530,11 @@
 .cv-deck {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 27cqw 1fr;
-  grid-template-rows: repeat(2, 11.4cqw);
+  grid-template-columns: 1fr 25.5cqw 1fr;
+  grid-template-rows: repeat(2, 10.6cqw);
   align-items: center;
   gap: 0.8cqw 0;
-  margin: 0 0 0.8cqw;
+  margin: 0 0 0.6cqw;
 }
 .cv-deck button:not(.cv-spin) {
   --lamp: #58ddff;
@@ -600,12 +564,13 @@
 .cv-deck button:not(.cv-spin):after {
   content: '';
   position: absolute;
-  width: 14%;
-  height: 32%;
-  left: 2%;
-  top: 33%;
-  background: repeating-linear-gradient(106deg, var(--lamp) 0 9%, transparent 10% 19%);
-  opacity: 0.72;
+  width: 3px;
+  height: 36%;
+  left: 3%;
+  top: 32%;
+  border-radius: 2px;
+  background: var(--lamp);
+  opacity: 0.8;
 }
 .cv-deck button:not(.cv-spin):hover,
 .cv-deck button:not(.cv-spin):focus-visible {
@@ -668,7 +633,7 @@
   place-content: center;
   justify-items: center;
   border-radius: 50%;
-  width: 27cqw;
+  width: 25.5cqw;
   aspect-ratio: 1;
   color: #fff;
   font: 800 2.85cqw/1.2 var(--font-display);
@@ -689,9 +654,8 @@
   animation: cv-turn 28s linear infinite;
 }
 .cv-spin:before {
-  inset: -8%;
-  background: repeating-conic-gradient(#45eaff 0deg 3deg, transparent 3deg 8deg);
-  mask: radial-gradient(circle, transparent 62%, black 63% 66%, transparent 67%);
+  inset: -5%;
+  border: 2px dashed rgba(255, 210, 102, 0.72);
   animation: cv-turn 22s linear reverse infinite;
 }
 .cv-spin:after {
@@ -715,14 +679,20 @@
   height: 9.5cqw;
   stroke-width: 2.6;
 }
+.cv-spin > svg:not(.cv-charge),
+.cv-spin > span {
+  position: relative;
+  z-index: 2;
+}
 .cv-spin .cv-charge {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   rotate: -90deg;
+  z-index: 0;
+  pointer-events: none;
   color: #61ffff;
-  filter: drop-shadow(0 0 3px #00f0ff);
 }
 .cv-live .cv-spin:after {
   background: radial-gradient(ellipse at 50% 0, #ffce6b, #c93861 40%, #a70046 75%, #ffbf27);
@@ -736,6 +706,7 @@
 }
 .cv-spin b {
   position: absolute;
+  z-index: 3;
   right: -4%;
   top: -1%;
   background: #0e1937;
@@ -803,9 +774,7 @@
   width: min(92vw, 420px);
   max-height: 86dvh;
   padding: 20px;
-  background:
-    linear-gradient(125deg, #163456f5, #060b1efc 42% 84%, #25102ef5),
-    url('/assets/cosmic-vault/orbit.webp') center / cover;
+  background: linear-gradient(155deg, #142244, #091026 52%, #1b102c);
   color: #f1f7ff;
   border: 1px solid #596c97;
   border-radius: 0;
@@ -1023,7 +992,14 @@
 }
 .cv-open .cv-light {
   animation-duration: 1.2s;
-  background: repeating-conic-gradient(#78ebff66, transparent 5deg 15deg);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 18%,
+    rgba(255, 212, 102, 0.42) 24%,
+    transparent 32% 68%,
+    rgba(255, 212, 102, 0.42) 74%,
+    transparent 82%
+  );
 }
 .cv-power {
   position: absolute;
@@ -1198,6 +1174,13 @@
 }
 .cv-nav button:focus-visible {
   background: #005895;
+}
+.cv-vault-dock {
+  width: 97%;
+  height: 68px;
+  min-height: 68px;
+  margin: 2px 0;
+  border-radius: 8px;
 }
 .cv footer {
   margin-top: 1cqw;

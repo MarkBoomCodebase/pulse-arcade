@@ -5,6 +5,12 @@ import {
   getAnticipationLabel,
   type AnticipationKind,
 } from '../../../core/anticipation';
+import {
+  PerBetGuardianVaultStore,
+  type SharedGuardianConfig,
+  type SharedVaultSnapshot,
+} from '../../../core/guardianCollection';
+import { TreasurePileDock } from '../../../core/visual/TreasurePileDock';
 import { formatCredits } from '../../../core/i18n';
 import { InsufficientFundsError } from '../../../core/wallet';
 import { useModalDialog } from '../../../hub/useModalDialog';
@@ -24,6 +30,7 @@ import type {
   KoiGridMatrix,
   KoiOutcomeProvider,
   KoiSalesTriggerType,
+  KoiSpinOutcome,
   KoiSymbolId,
 } from '../types';
 import {
@@ -62,6 +69,83 @@ const INITIAL_KOI_GRID: KoiGridMatrix = [
   [mk('FAN'), mk('INGOT'), mk('KOI_GOLD'), mk('CIRCLE')],
 ];
 
+const KOI_GUARDIANS: readonly SharedGuardianConfig[] = [
+  {
+    id: 'gold_koi',
+    nameEn: 'GOLD KOI',
+    nameTh: 'คาร์ฟทองจักรพรรดิ',
+    roleEn: 'Golden Sycee Vault',
+    roleTh: 'คลังตำลึงทอง',
+    color: '#FFB830',
+    brightColor: '#FFE596',
+    accentBg: '#231707',
+    shapeGlyph: '⬡',
+    tokenKind: 'sycee',
+    portraitSrc: '/assets/cyber-koi/sym-ingot.jpg',
+    target: 15,
+    bonusMultiplier: 18,
+  },
+  {
+    id: 'cyan_koi',
+    nameEn: 'CYBER KOI',
+    nameTh: 'คาร์ฟนีออนฟ้า',
+    roleEn: 'Cyber Lotus Vault',
+    roleTh: 'คลังบัวนีออน',
+    color: '#00F0FF',
+    brightColor: '#B0FAFF',
+    accentBg: '#07202B',
+    shapeGlyph: '✿',
+    tokenKind: 'lotus',
+    portraitSrc: '/assets/cyber-koi/sym-wild.jpg',
+    target: 12,
+    bonusMultiplier: 16,
+  },
+  {
+    id: 'sakura_koi',
+    nameEn: 'SAKURA KOI',
+    nameTh: 'คาร์ฟซากุระ',
+    roleEn: 'Lantern Blessing Vault',
+    roleTh: 'คลังโคมไฟซากุระ',
+    color: '#FF2A85',
+    brightColor: '#FF9AC6',
+    accentBg: '#260A19',
+    shapeGlyph: '◆',
+    tokenKind: 'lantern',
+    portraitSrc: '/assets/cyber-koi/sym-scatter.jpg',
+    target: 18,
+    bonusMultiplier: 24,
+  },
+];
+
+function extractKoiVaultHits(outcome: KoiSpinOutcome): Record<string, number> {
+  let goldRaw = 0;
+  let cyanRaw = 0;
+  let sakuraRaw = 0;
+
+  for (const col of outcome.initialGrid) {
+    for (const cell of col) {
+      if (cell.isGold || cell.symbol === 'INGOT' || cell.symbol === 'COIN') {
+        goldRaw += 1;
+      }
+      if (cell.symbol === 'WILD' || cell.symbol === 'KOI_GOLD') {
+        cyanRaw += 1;
+      }
+      if (cell.symbol === 'SCATTER' || cell.symbol === 'FAN') {
+        sakuraRaw += 1;
+      }
+    }
+  }
+
+  cyanRaw += outcome.goldTransformationsTotal;
+  if (outcome.steps.length >= 2) sakuraRaw += 2;
+
+  return {
+    gold_koi: goldRaw > 0 ? Math.min(3, Math.ceil(goldRaw / 3)) : 0,
+    cyan_koi: cyanRaw > 0 ? Math.min(3, Math.ceil(cyanRaw / 2)) : 0,
+    sakura_koi: sakuraRaw > 0 ? Math.min(3, Math.ceil(sakuraRaw / 2)) : 0,
+  };
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
@@ -90,6 +174,18 @@ export function CyberKoiGame({
   );
   const bet = KOI_BET_LEVELS[betIndex] ?? KOI_DEFAULT_BET;
   const [anteBet, setAnteBet] = useState(false);
+
+  const vaultStore = useMemo(
+    () => new PerBetGuardianVaultStore('cyber-koi', KOI_GUARDIANS),
+    [],
+  );
+  const [vaults, setVaults] = useState<Record<string, SharedVaultSnapshot>>(() =>
+    vaultStore.getVaults(bet),
+  );
+  const [recentDeltas, setRecentDeltas] = useState<Record<string, number>>({});
+  const [pulseNonce, setPulseNonce] = useState(0);
+  const [eruptingIds, setEruptingIds] = useState<readonly string[]>([]);
+  const eruptTimerRef = useRef<number | null>(null);
 
   const [isSpinning, setIsSpinning] = useState(false);
   const [winDisplay, setWinDisplay] = useState(0);
@@ -192,8 +288,17 @@ export function CyberKoiGame({
       arenaCtrlRef.current = null;
       reelsCtrlRef.current?.destroy();
       reelsCtrlRef.current = null;
+      if (voTimerRef.current !== null) window.clearTimeout(voTimerRef.current);
+      if (eruptTimerRef.current !== null) window.clearTimeout(eruptTimerRef.current);
     };
   }, [wallet]);
+
+  // Sync Per-Bet Guardian Vaults whenever bet changes
+  useEffect(() => {
+    setVaults(vaultStore.getVaults(bet));
+    setRecentDeltas({});
+    setEruptingIds([]);
+  }, [bet, vaultStore]);
 
   // Sync Free Spins mode into PixiJS arena, reels, and audio tempo (124 -> 134 BPM)
   useEffect(() => {
@@ -202,17 +307,27 @@ export function CyberKoiGame({
     reelsCtrlRef.current?.setFreeSpinsMode(isFreeSpins);
   }, [isFreeSpins]);
 
-  // Global Shift+D Director toggle & Spacebar spin shortcut
+  // Global Shift+D Director toggle & Shift+F Stage-4 near-full pile showcase
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.shiftKey && e.key.toLowerCase() === 'd') {
         e.preventDefault();
         setDirectorOpen((prev) => !prev);
+        return;
+      }
+      if (e.shiftKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        vaultStore.forceSetStage(bet, 'gold_koi', 14);
+        vaultStore.forceSetStage(bet, 'cyan_koi', 11);
+        const nextVaults = vaultStore.forceSetStage(bet, 'sakura_koi', 17);
+        setVaults(nextVaults);
+        setRecentDeltas({ gold_koi: 1, cyan_koi: 1, sakura_koi: 1 });
+        setPulseNonce((n) => n + 1);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [bet, vaultStore]);
 
   const triggerShake = useCallback((size: 'sm' | 'lg') => {
     setShakeClass(size === 'lg' ? 'koi-shake-lg' : 'koi-shake-sm');
@@ -404,6 +519,54 @@ export function CyberKoiGame({
 
       if (!mountedRef.current) return;
 
+      // Commit Honest Per-Bet 3-Koi Vault Collection
+      const vaultHits = extractKoiVaultHits(outcome);
+      const vaultCommit = vaultStore.commitRound(bet, vaultHits, outcome.spinId);
+      const nextDeltas: Record<string, number> = {};
+      for (const delta of vaultCommit.deltas) {
+        if (delta.points > 0) nextDeltas[delta.id] = delta.points;
+      }
+      setVaults(vaultCommit.vaultsAfter);
+      if (Object.keys(nextDeltas).length > 0) {
+        setRecentDeltas(nextDeltas);
+        setPulseNonce((n) => n + 1);
+      }
+
+      if (vaultCommit.triggeredIds.length > 0) {
+        setEruptingIds(vaultCommit.triggeredIds);
+        if (eruptTimerRef.current !== null) window.clearTimeout(eruptTimerRef.current);
+        eruptTimerRef.current = window.setTimeout(() => {
+          if (mountedRef.current) setEruptingIds([]);
+        }, 1800);
+
+        if (vaultCommit.bonusWin > 0) {
+          setWinDisplay((prev) => Math.round((prev + vaultCommit.bonusWin) * 100) / 100);
+          const bonusTx = await wallet.credit(vaultCommit.bonusWin, {
+            gameId: 'cyber-koi',
+            roundId: `${outcome.spinId}-vault`,
+            reason: `guardian-vault-${vaultCommit.synergyTier.toLowerCase()}`,
+            totalWin: vaultCommit.bonusWin,
+          });
+          if (mountedRef.current) setBalance(bonusTx.balanceAfter);
+        }
+        koiAudio.playMajorCelebration(vaultCommit.synergyTier === 'TRIPLE');
+        arenaCtrlRef.current?.triggerCelebration(
+          vaultCommit.synergyTier === 'TRIPLE' ? 'grand' : 'major',
+        );
+        backdropFwRef.current?.launchSalvo(
+          vaultCommit.synergyTier === 'TRIPLE' ? 'euphoria' : 'mega',
+        );
+        triggerShake(vaultCommit.synergyTier === 'TRIPLE' ? 'lg' : 'sm');
+        showVoiceCallout(
+          isTh
+            ? 'คลังปลาคาร์ฟระเบิดโชค!'
+            : `${vaultCommit.synergyTier} KOI VAULT ERUPTION!`,
+          `+${formatCredits(vaultCommit.bonusWin)}`,
+          '#FFB830',
+          '#00F0FF',
+        );
+      }
+
       // Credit winnings to unified PULSE Virtual Wallet
       if (outcome.totalWin > 0) {
         const creditTx = await wallet.credit(outcome.totalWin, {
@@ -490,7 +653,7 @@ export function CyberKoiGame({
       spinningRef.current = false;
       setIsSpinning(false);
     },
-    [bet, isTh, provider, triggerShake, wallet],
+    [bet, isTh, provider, showVoiceCallout, triggerShake, vaultStore, wallet],
   );
 
   // Auto-spin & Free Spins auto-advance loop
@@ -684,6 +847,18 @@ export function CyberKoiGame({
             </div>
           )}
         </div>
+
+        {/* 3-Koi Per-Bet Growing Treasure Mound Dock */}
+        <TreasurePileDock
+          compact
+          configs={KOI_GUARDIANS}
+          vaults={vaults}
+          recentDeltas={recentDeltas}
+          pulseNonce={pulseNonce}
+          eruptingIds={eruptingIds}
+          locale={locale}
+          themeAccent="#2D6288"
+        />
 
         {/* PG Soft Mahjong-Ways Signature Cascade Multiplier Ribbon */}
         <div className={`koi-mult-ribbon${isFreeSpins ? ' is-freespins' : ''}`}>

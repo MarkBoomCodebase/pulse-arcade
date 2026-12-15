@@ -5,6 +5,12 @@ import {
   getAnticipationLabel,
   type AnticipationKind,
 } from '../../../core/anticipation';
+import {
+  PerBetGuardianVaultStore,
+  type SharedGuardianConfig,
+  type SharedVaultSnapshot,
+} from '../../../core/guardianCollection';
+import { TreasurePileDock } from '../../../core/visual/TreasurePileDock';
 import { formatCredits, getDictionary } from '../../../core/i18n';
 import { InsufficientFundsError } from '../../../core/wallet';
 import { useModalDialog } from '../../../hub/useModalDialog';
@@ -19,6 +25,7 @@ import type {
   GridMatrix,
   OutcomeProvider,
   SalesTriggerType,
+  SpinOutcome,
 } from '../../aetherland/types';
 import { DropMultiplierLadder } from '../../aetherland/ui/HypeMeterBar';
 import {
@@ -50,6 +57,80 @@ const INITIAL_DRAGON_GRID: GridMatrix = [
   ['A', 'PRISM', 'J'],
 ];
 
+const DRAGON_GUARDIANS: readonly SharedGuardianConfig[] = [
+  {
+    id: 'dragon',
+    nameEn: 'EMPEROR',
+    nameTh: 'จักรพรรดิมังกร',
+    roleEn: 'Imperial Coin Vault',
+    roleTh: 'คลังเหรียญจักรพรรดิ',
+    color: '#FFB830',
+    brightColor: '#FFE596',
+    accentBg: '#23160A',
+    shapeGlyph: '⬡',
+    tokenKind: 'coin',
+    portraitSrc: '/assets/dragon-bass/guardian-dragon.jpg',
+    target: 15,
+    bonusMultiplier: 20,
+  },
+  {
+    id: 'phoenix',
+    nameEn: 'PHOENIX',
+    nameTh: 'หงส์หยกสวรรค์',
+    roleEn: 'Jade Pearl Vault',
+    roleTh: 'คลังไข่มุกหยก',
+    color: '#10E8A0',
+    brightColor: '#A8FFE0',
+    accentBg: '#092119',
+    shapeGlyph: '✿',
+    tokenKind: 'pearl',
+    portraitSrc: '/assets/dragon-bass/guardian-phoenix.jpg',
+    target: 12,
+    bonusMultiplier: 16,
+  },
+  {
+    id: 'taiko',
+    nameEn: 'TAIKO',
+    nameTh: 'เทพกลองอัสนี',
+    roleEn: 'Thunder Drum Vault',
+    roleTh: 'คลังกลองอัสนี',
+    color: '#FF2A55',
+    brightColor: '#FF94AA',
+    accentBg: '#240B13',
+    shapeGlyph: '◆',
+    tokenKind: 'taiko',
+    portraitSrc: '/assets/dragon-bass/guardian-taiko.jpg',
+    target: 18,
+    bonusMultiplier: 25,
+  },
+];
+
+function extractDragonVaultHits(outcome: SpinOutcome): Record<string, number> {
+  let dragonCount = 0;
+  let phoenixCount = 0;
+  let taikoCount = 0;
+
+  for (const col of outcome.initialGrid) {
+    for (const sym of col) {
+      if (sym === 'CROWN' || sym === 'OWL') dragonCount += 1;
+      else if (sym === 'WILD' || sym === 'PRISM') phoenixCount += 1;
+      else if (sym === 'SCATTER' || sym === 'SYNTH') taikoCount += 1;
+    }
+  }
+
+  const hasBreathWilds = outcome.cascades.some(
+    (step) => step.encoreWildPositions && step.encoreWildPositions.length > 0,
+  );
+  if (hasBreathWilds) phoenixCount += 2;
+  if (outcome.cascades.length >= 2) taikoCount += 2;
+
+  return {
+    dragon: dragonCount > 0 ? Math.min(3, Math.ceil(dragonCount / 2)) : 0,
+    phoenix: phoenixCount > 0 ? Math.min(3, Math.ceil(phoenixCount / 2)) : 0,
+    taiko: taikoCount > 0 ? Math.min(3, Math.ceil(taikoCount / 2)) : 0,
+  };
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
@@ -77,6 +158,18 @@ export function DragonBassGame({
     Math.max(0, BET_LEVELS.indexOf(DEFAULT_BET)),
   );
   const bet = BET_LEVELS[betIndex] ?? DEFAULT_BET;
+
+  const vaultStore = useMemo(
+    () => new PerBetGuardianVaultStore('dragon-bass', DRAGON_GUARDIANS),
+    [],
+  );
+  const [vaults, setVaults] = useState<Record<string, SharedVaultSnapshot>>(() =>
+    vaultStore.getVaults(bet),
+  );
+  const [recentDeltas, setRecentDeltas] = useState<Record<string, number>>({});
+  const [pulseNonce, setPulseNonce] = useState(0);
+  const [eruptingIds, setEruptingIds] = useState<readonly string[]>([]);
+  const eruptTimerRef = useRef<number | null>(null);
 
   const [isSpinning, setIsSpinning] = useState(false);
   const [winDisplay, setWinDisplay] = useState(0);
@@ -169,6 +262,13 @@ export function DragonBassGame({
   // Sync Dragon Audio state
   useEffect(() => dragonAudio.subscribeState(setAudioState), []);
 
+  // Sync Per-Bet Guardian Vaults whenever bet changes
+  useEffect(() => {
+    setVaults(vaultStore.getVaults(bet));
+    setRecentDeltas({});
+    setEruptingIds([]);
+  }, [bet, vaultStore]);
+
   // Mount PixiJS v8 Dragon Arena & 5x3 GPU Reel Board
   useEffect(() => {
     mountedRef.current = true;
@@ -210,6 +310,7 @@ export function DragonBassGame({
       if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current);
       if (showResetTimerRef.current !== null) window.clearTimeout(showResetTimerRef.current);
       if (voTimerRef.current !== null) window.clearTimeout(voTimerRef.current);
+      if (eruptTimerRef.current !== null) window.clearTimeout(eruptTimerRef.current);
     };
   }, []);
 
@@ -457,9 +558,58 @@ export function DragonBassGame({
       setStepToast(null);
       arenaCtrlRef.current?.setRageLevel(outcome.hypeAfter / 100);
 
+      // Commit Honest Per-Bet 3-Guardian Vault Collection
+      const vaultHits = extractDragonVaultHits(outcome);
+      const vaultCommit = vaultStore.commitRound(bet, vaultHits, outcome.roundId);
+      const nextDeltas: Record<string, number> = {};
+      for (const delta of vaultCommit.deltas) {
+        if (delta.points > 0) nextDeltas[delta.id] = delta.points;
+      }
+      setVaults(vaultCommit.vaultsAfter);
+      if (Object.keys(nextDeltas).length > 0) {
+        setRecentDeltas(nextDeltas);
+        setPulseNonce((n) => n + 1);
+      }
+
+      if (vaultCommit.triggeredIds.length > 0) {
+        setEruptingIds(vaultCommit.triggeredIds);
+        if (eruptTimerRef.current !== null) window.clearTimeout(eruptTimerRef.current);
+        eruptTimerRef.current = window.setTimeout(() => {
+          if (mountedRef.current) setEruptingIds([]);
+        }, 1800);
+
+        if (vaultCommit.bonusWin > 0) {
+          setWinDisplay(Math.round((outcome.totalWin + vaultCommit.bonusWin) * 100) / 100);
+          await wallet.credit(vaultCommit.bonusWin, {
+            gameId: 'dragon-bass',
+            roundId: `${outcome.roundId}-vault`,
+            reason: `guardian-vault-${vaultCommit.synergyTier.toLowerCase()}`,
+            totalWin: vaultCommit.bonusWin,
+          });
+        }
+        dragonAudio.playDragonRoar();
+        dragonAudio.playShockwaveBoom();
+        arenaCtrlRef.current?.triggerDragonBreath(1.0);
+        arenaCtrlRef.current?.triggerShockwave(1.0);
+        backdropFwRef.current?.launchSalvo(
+          vaultCommit.synergyTier === 'TRIPLE' ? 'euphoria' : 'mega',
+        );
+        triggerCabinetShake(vaultCommit.synergyTier === 'TRIPLE' ? 'lg' : 'md');
+        showVoiceCallout(
+          locale === 'th'
+            ? 'คลังผู้พิทักษ์ระเบิดพลัง!'
+            : `${vaultCommit.synergyTier} VAULT ERUPTION!`,
+          `+${formatCredits(vaultCommit.bonusWin, locale)}`,
+          '#FFB830',
+          '#10E8A0',
+        );
+      }
+
       // Settle Virtual Wallet
       if (outcome.totalWin > 0) {
-        setWinDisplay(outcome.totalWin);
+        setWinDisplay(
+          Math.round((outcome.totalWin + (vaultCommit.triggeredIds.length > 0 ? vaultCommit.bonusWin : 0)) * 100) / 100,
+        );
         await wallet.credit(outcome.totalWin, {
           gameId: 'dragon-bass',
           roundId: outcome.roundId,
@@ -581,7 +731,9 @@ export function DragonBassGame({
       provider,
       queuedTrigger,
       rage,
+      showVoiceCallout,
       triggerCabinetShake,
+      vaultStore,
       wallet,
     ],
   );
@@ -617,12 +769,22 @@ export function DragonBassGame({
     turbo,
   ]);
 
-  // Keyboard shortcuts: Shift+D toggles Director; Space spins
+  // Keyboard shortcuts: Shift+D toggles Director; Shift+F previews Stage-4 piles; Space spins
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.shiftKey && (e.key === 'D' || e.key === 'd')) {
         e.preventDefault();
         setDirectorOpen((prev) => !prev);
+        return;
+      }
+      if (e.shiftKey && (e.key === 'F' || e.key === 'f')) {
+        e.preventDefault();
+        vaultStore.forceSetStage(bet, 'dragon', 14);
+        vaultStore.forceSetStage(bet, 'phoenix', 11);
+        const nextVaults = vaultStore.forceSetStage(bet, 'taiko', 17);
+        setVaults(nextVaults);
+        setRecentDeltas({ dragon: 1, phoenix: 1, taiko: 1 });
+        setPulseNonce((n) => n + 1);
         return;
       }
       if (
@@ -643,7 +805,7 @@ export function DragonBassGame({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [celebration, executeSpin, passDialogOpen, paytableOpen]);
+  }, [bet, celebration, executeSpin, passDialogOpen, paytableOpen, vaultStore]);
 
   const handleSpinOrStop = () => {
     if (autoRemaining > 0) {
@@ -930,6 +1092,18 @@ export function DragonBassGame({
               </div>
             )}
           </div>
+
+          {/* 3-Guardian Per-Bet Growing Treasure Mound Dock */}
+          <TreasurePileDock
+            compact
+            configs={DRAGON_GUARDIANS}
+            vaults={vaults}
+            recentDeltas={recentDeltas}
+            pulseNonce={pulseNonce}
+            eruptingIds={eruptingIds}
+            locale={locale}
+            themeAccent="#B07E2E"
+          />
 
           {/* Middle Imperial Multiplier Ladder + Dragon Rage Gauge */}
           <div className="dragon-telemetry-bar">
