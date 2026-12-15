@@ -226,21 +226,15 @@
     inset 0 -2px 0 rgba(18, 3, 7, 0.84);
 }
 
-/* Upper PixiJS v8 2.5D Breathing Dragon Arena (~30% height) */
+/* Upper PixiJS v8 2.5D Breathing Dragon Arena (balanced with 124px Hero Imperial Shrine) */
 .dragon-arena {
   position: relative;
-  height: clamp(148px, 24%, 212px);
-  min-height: 146px;
+  height: clamp(114px, 17.5%, 148px);
+  min-height: 112px;
   flex-shrink: 0;
   background: #070810;
   border-bottom: 1px solid #634723;
   overflow: hidden;
-}
-
-.dragon-shell .tv-dock {
-  background: linear-gradient(180deg, #180E16 0%, #0F0912 100%);
-  border-top-color: #634723;
-  border-bottom-color: #593E20;
 }
 
 .dragon-arena .arena-mode-badge {
@@ -1146,8 +1140,8 @@
   }
 
   .dragon-arena {
-    height: clamp(138px, 21dvh, 184px);
-    min-height: 136px;
+    height: clamp(98px, 15.5dvh, 130px);
+    min-height: 96px;
   }
 
   .dragon-spin-trigger {

@@ -33,6 +33,8 @@ export interface SharedGuardianConfig {
   readonly shapeGlyph: string;
   readonly tokenKind: TreasureTokenKind;
   readonly portraitSrc?: string;
+  readonly vesselSpriteSrc?: string;
+  readonly tokenSpriteSrc?: string;
   readonly target: number;
   readonly bonusMultiplier: number;
 }

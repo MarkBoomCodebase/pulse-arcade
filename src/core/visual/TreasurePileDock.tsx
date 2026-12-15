@@ -1276,7 +1276,8 @@ export const TreasurePileDock = forwardRef<TreasurePileDockHandle, TreasurePileD
                         src={cfg.portraitSrc}
                         alt={name}
                         className="tv-portrait-img"
-                        loading="lazy"
+                        loading="eager"
+                        decoding="sync"
                       />
                     ) : (
                       <span className="tv-portrait-glyph" aria-hidden="true">

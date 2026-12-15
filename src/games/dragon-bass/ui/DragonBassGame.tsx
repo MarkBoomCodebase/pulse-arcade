@@ -10,7 +10,7 @@ import {
   type SharedGuardianConfig,
   type SharedVaultSnapshot,
 } from '../../../core/guardianCollection';
-import { TreasurePileDock } from '../../../core/visual/TreasurePileDock';
+import { StudioVaultShrine } from '../../../core/visual/StudioVaultShrine';
 import { formatCredits, getDictionary } from '../../../core/i18n';
 import { InsufficientFundsError } from '../../../core/wallet';
 import { useModalDialog } from '../../../hub/useModalDialog';
@@ -70,6 +70,8 @@ const DRAGON_GUARDIANS: readonly SharedGuardianConfig[] = [
     shapeGlyph: '⬡',
     tokenKind: 'coin',
     portraitSrc: '/assets/dragon-bass/guardian-dragon.jpg',
+    vesselSpriteSrc: '/assets/dragon-bass/vessel-dragon.png',
+    tokenSpriteSrc: '/assets/dragon-bass/token-dragon-ingot.png',
     target: 15,
     bonusMultiplier: 20,
   },
@@ -85,6 +87,8 @@ const DRAGON_GUARDIANS: readonly SharedGuardianConfig[] = [
     shapeGlyph: '✿',
     tokenKind: 'pearl',
     portraitSrc: '/assets/dragon-bass/guardian-phoenix.jpg',
+    vesselSpriteSrc: '/assets/dragon-bass/vessel-phoenix.png',
+    tokenSpriteSrc: '/assets/dragon-bass/token-phoenix-pearl.png',
     target: 12,
     bonusMultiplier: 16,
   },
@@ -100,6 +104,8 @@ const DRAGON_GUARDIANS: readonly SharedGuardianConfig[] = [
     shapeGlyph: '◆',
     tokenKind: 'taiko',
     portraitSrc: '/assets/dragon-bass/guardian-taiko.jpg',
+    vesselSpriteSrc: '/assets/dragon-bass/vessel-taiko.png',
+    tokenSpriteSrc: '/assets/dragon-bass/token-taiko-orb.png',
     target: 18,
     bonusMultiplier: 25,
   },
@@ -1093,16 +1099,16 @@ export function DragonBassGame({
             )}
           </div>
 
-          {/* 3-Guardian Per-Bet Growing Treasure Mound Dock */}
-          <TreasurePileDock
-            compact
+          {/* 3-Guardian Imperial Studio-Sprite Treasure Shrine */}
+          <StudioVaultShrine
+            themeVariant="dragon-temple"
             configs={DRAGON_GUARDIANS}
             vaults={vaults}
             recentDeltas={recentDeltas}
             pulseNonce={pulseNonce}
             eruptingIds={eruptingIds}
             locale={locale}
-            themeAccent="#B07E2E"
+            themeAccent="#B4822F"
           />
 
           {/* Middle Imperial Multiplier Ladder + Dragon Rage Gauge */}
