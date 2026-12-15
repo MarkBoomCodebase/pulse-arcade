@@ -1,0 +1,848 @@
+/* ============================================================================
+   SOLARIS RELIC (PLS-004) — Astral Sun-God 3D + PixiJS v8 6x5 Pay-Anywhere
+   Powered by Magnific Rigged 3D GLB, ElevenLabs Voiceovers & Google Lyria BGM
+   ============================================================================ */
+
+.solaris-stage-page {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  background-color: #070914;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  overflow-x: hidden;
+  color: #f4f7ff;
+  font-family: var(--font-body);
+}
+
+.solaris-backdrop-scrim {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 9, 20, 0.72) 0%, rgba(7, 9, 20, 0.88) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.solaris-backdrop-fw {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+
+.solaris-cabinet {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 454px;
+  background: #0b1022;
+  border: 1px solid #354778;
+  border-radius: 18px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 0 18px 42px rgba(2, 4, 14, 0.84);
+}
+
+.solaris-stage-page.is-eclipse .solaris-cabinet {
+  border-color: #ffb830;
+}
+
+@keyframes solarisShakeSm {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-3px, 2px, 0); }
+  50% { transform: translate3d(3px, -2px, 0); }
+  75% { transform: translate3d(-2px, -1px, 0); }
+}
+
+@keyframes solarisShakeLg {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-6px, 3px, 0); }
+  40% { transform: translate3d(6px, -3px, 0); }
+  60% { transform: translate3d(-4px, -2px, 0); }
+  80% { transform: translate3d(4px, 2px, 0); }
+}
+
+.solaris-shake-sm { animation: solarisShakeSm 0.26s ease-out; }
+.solaris-shake-lg { animation: solarisShakeLg 0.46s ease-out; }
+
+/* Header */
+.solaris-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 2px 4px;
+}
+
+.solaris-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.solaris-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid #314373;
+  background: #121a35;
+  color: #e4ecff;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.solaris-brand-title {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffd76b;
+  white-space: nowrap;
+}
+
+.solaris-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.solaris-top-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid #2c3e6b;
+  background: #111932;
+  color: #cddbff;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.solaris-top-btn.is-live {
+  border-color: #00f0ff;
+  color: #6df4ff;
+}
+
+.solaris-top-btn.is-armed {
+  border-color: #ffb830;
+  color: #ffd870;
+  background: #291c07;
+}
+
+/* 3D Rigged Solaris Deity Arena */
+.solaris-arena-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 8.1;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #070914;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid #35497d;
+}
+
+.solaris-arena-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.solaris-arena-hud {
+  position: absolute;
+  inset: 8px 8px auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.solaris-hud-chip {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(7, 9, 20, 0.84);
+  border: 1px solid #30477a;
+  color: #9fe8ff;
+}
+
+.solaris-hud-chip--gold {
+  border-color: #a8761c;
+  color: #ffe085;
+}
+
+/* Status & Eclipse Global Multiplier Strip */
+.solaris-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #101730;
+  border: 1px solid #2b3c69;
+}
+
+.solaris-status-bar.is-eclipse {
+  background: #241807;
+  border-color: #d4941e;
+}
+
+.solaris-status-pill {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #ffd870;
+  white-space: nowrap;
+}
+
+.solaris-status-msg {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #a4bce3;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.solaris-status-msg.tone-win { color: #6ef4ff; }
+.solaris-status-msg.tone-orb { color: #ffe48f; }
+.solaris-status-msg.tone-fs { color: #ff9bc0; }
+
+/* 6x5 GPU PixiJS Reel Bezel */
+.solaris-reels-bezel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 6 / 4.85;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #070914;
+  border: 1.5px solid #3a5087;
+}
+
+.solaris-reels-bezel.is-eclipse {
+  border-color: #ffb830;
+}
+
+.solaris-reels-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* Alert */
+.solaris-alert-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #2d1222;
+  border: 1px solid #d44270;
+  color: #ffd4e3;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.solaris-alert-bar button {
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: none;
+  background: #ffb830;
+  color: #160c00;
+  font-weight: 800;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+/* Control Deck */
+.solaris-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 2px;
+}
+
+.solaris-feature-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+}
+
+.solaris-ante-btn,
+.solaris-buy-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #2f4373;
+  background: #111a34;
+  color: #e4eeff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.solaris-ante-btn.is-active {
+  border-color: #00f0ff;
+  background: #08293b;
+}
+
+.solaris-ante-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #74f2ff;
+}
+
+.solaris-ante-sub {
+  font-size: 0.75rem;
+  color: #9cb4dc;
+}
+
+.solaris-buy-btn {
+  border-color: #9c6f1a;
+  background: #241907;
+}
+
+.solaris-buy-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #ffd870;
+}
+
+.solaris-buy-cost {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #f7e9c3;
+}
+
+.solaris-info-btn {
+  width: 42px;
+  border-radius: 10px;
+  border: 1px solid #2f4373;
+  background: #111a34;
+  color: #cde0ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.solaris-ante-btn:disabled,
+.solaris-buy-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Flat hairline telemetry row (zero nested cards!) */
+.solaris-telemetry-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  padding: 6px 4px;
+  border-top: 1px solid #24345c;
+  border-bottom: 1px solid #24345c;
+}
+
+.solaris-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.solaris-stat--center { align-items: center; }
+.solaris-stat--right { align-items: flex-end; }
+
+.solaris-stat-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #91a9d4;
+}
+
+.solaris-stat-val-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.solaris-stat-value {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #f5f8ff;
+}
+
+.solaris-stat-value--gold { color: #ffd76b; }
+.solaris-stat-value--cyan { color: #61f0ff; }
+
+.solaris-mini-topup {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid #35578a;
+  background: #13284a;
+  color: #72f2ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Primary Spin Row */
+.solaris-spin-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.solaris-side-btn {
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid #2c3f6e;
+  background: #101830;
+  color: #d4e3ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.solaris-side-btn.is-active {
+  border-color: #00f0ff;
+  background: #0a2d40;
+  color: #8df7ff;
+}
+
+.solaris-step-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 1px solid #32487a;
+  background: #131f3d;
+  color: #e6f0ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.solaris-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.solaris-spin-orb {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  border-radius: 999px;
+  border: 2px solid #ffe8a3;
+  background: linear-gradient(150deg, #ffe07d 0%, #f59c12 56%, #ad5900 100%);
+  color: #160a00;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.solaris-spin-orb:hover { transform: scale(1.04); }
+.solaris-spin-orb:active { transform: scale(0.96); }
+
+.solaris-spin-orb.is-eclipse {
+  border-color: #7ef9ff;
+  background: linear-gradient(150deg, #3bf5ff 0%, #0092c2 60%, #103c70 100%);
+  color: #02121f;
+}
+
+.solaris-spin-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(22, 10, 0, 0.45);
+  pointer-events: none;
+}
+
+.solaris-spin-orb.is-spinning .solaris-spin-ring {
+  animation: solarisSpinRing 1s linear infinite;
+}
+
+@keyframes solarisSpinRing {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.solaris-spin-text {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+/* Major Win Overlay */
+.solaris-win-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  background: rgba(5, 7, 18, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.solaris-win-card {
+  width: 100%;
+  max-width: 330px;
+  padding: 20px 18px;
+  border-radius: 16px;
+  background: #10162e;
+  border: 2px solid #ffb830;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.solaris-win-badge {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #332005;
+  color: #ffe38f;
+}
+
+.solaris-win-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #ffd870;
+}
+
+.solaris-win-amount {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.solaris-win-hint {
+  font-size: 0.78rem;
+  color: #a9c4eb;
+}
+
+/* Sales Director */
+.solaris-director {
+  border-radius: 12px;
+  background: #101730;
+  border: 1px solid #c98c1e;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.solaris-director-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.solaris-director-eyebrow {
+  display: block;
+  font-size: 0.75rem;
+  color: #70f0ff;
+}
+
+.solaris-director-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  color: #ffd870;
+}
+
+.solaris-director-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.solaris-director-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px;
+  border-radius: 9px;
+  border: 1px solid #2d4272;
+  background: #152142;
+  color: #eef4ff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.solaris-director-name {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #ffd970;
+}
+
+.solaris-director-desc {
+  font-size: 0.75rem;
+  color: #b0c7eb;
+  line-height: 1.3;
+}
+
+.solaris-director-show-btn {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid #00f0ff;
+  background: #0a2d42;
+  color: #8df7ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Native <dialog> Modals */
+.solaris-modal {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(560px, 94vw);
+  width: 100%;
+  color: #f2f6ff;
+}
+
+.solaris-modal--sm { max-width: min(420px, 92vw); }
+.solaris-modal::backdrop { background: rgba(4, 6, 16, 0.84); }
+
+.solaris-modal-shell {
+  background: #0d1329;
+  border: 1px solid #354c82;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.solaris-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #23335c;
+}
+
+.solaris-modal-code {
+  display: block;
+  font-size: 0.75rem;
+  color: #70f0ff;
+}
+
+.solaris-modal-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  color: #ffd870;
+}
+
+.solaris-icon-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #31477a;
+  background: #152142;
+  color: #dde8ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.solaris-modal-body {
+  padding: 14px 16px 16px;
+  max-height: 70dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.solaris-rules-lead {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #d6e4ff;
+}
+
+.solaris-pay-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.solaris-pay-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #131c3a;
+}
+
+.solaris-pay-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 9px;
+  border: 1.5px solid #38508a;
+  overflow: hidden;
+  background: #070914;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.solaris-pay-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.solaris-gem-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  transform: rotate(45deg);
+}
+
+.solaris-pay-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.solaris-pay-meta strong { font-size: 0.78rem; color: #f4f7ff; }
+.solaris-pay-meta p { margin: 0; font-size: 0.75rem; color: #abc0e6; line-height: 1.3; }
+
+.solaris-pay-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #ffd870;
+  font-weight: 700;
+}
+
+.solaris-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.solaris-btn-ghost {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #334a80;
+  background: #141f3f;
+  color: #dce8ff;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.solaris-btn-gold {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: none;
+  background: #ffb830;
+  color: #160c00;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 680px) {
+  .solaris-stage-page {
+    padding: 4px;
+    align-items: flex-start;
+  }
+
+  .solaris-cabinet {
+    border-radius: 14px;
+    padding: 6px;
+    gap: 5px;
+  }
+
+  .solaris-brand-title {
+    font-size: 0.74rem;
+    letter-spacing: 0.02em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .solaris-nav-btn {
+    padding: 0 8px;
+  }
+
+  .solaris-top-btn {
+    padding: 0 6px;
+    min-width: 30px;
+  }
+
+  .solaris-pay-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .solaris-spin-orb {
+    width: 64px;
+    height: 64px;
+  }
+}

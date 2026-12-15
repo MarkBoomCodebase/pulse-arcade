@@ -147,6 +147,7 @@ describe('GAME_CATALOG', () => {
       'dragon-bass',
       'cyber-koi',
       'bangkok-afterdark',
+      'solaris-relic',
     ]);
     expect(WEBGL_GAMES.map((g) => g.id)).toEqual([
       'aetherland',
@@ -155,9 +156,10 @@ describe('GAME_CATALOG', () => {
       'dragon-bass',
       'cyber-koi',
       'bangkok-afterdark',
+      'solaris-relic',
     ]);
     expect(HUB_SHELF_GAMES).toHaveLength(8);
-    expect(UPCOMING_GAMES).toHaveLength(3);
+    expect(UPCOMING_GAMES).toHaveLength(2);
     expect(UPCOMING_GAMES.every((g) => g.status === 'coming_soon')).toBe(true);
     expect(getCatalogEntry('aetherland')?.title).toBe('AETHERLAND: MAIN STAGE');
     expect(getCatalogEntry('santa-countdown')?.title).toBe('SANTA COUNTDOWN 2027');
@@ -199,7 +201,7 @@ describe('i18n', () => {
     expect(th.santa.openNewTab.length).toBeGreaterThan(0);
     expect(en.hub.playNow).toBe('PLAY NOW');
     expect(th.hub.playNow.length).toBeGreaterThan(0);
-    expect(en.hub.shelfCountLabel).toBe('06 LIVE / 03 UPCOMING');
+    expect(en.hub.shelfCountLabel).toBe('07 LIVE / 02 UPCOMING');
     expect(en.hub.lobbyTitle).toBe('ARCADE GAME HALL');
     expect(en.hub.filterAll).toBe('ALL GAMES');
     expect(en.hub.lobbyBgmOn).toBe('LOBBY BGM');
@@ -269,7 +271,8 @@ describe('router', () => {
       name: 'play', gameId: 'bangkok-afterdark',
     });
     expect(isLiveGameId('dragon-bass')).toBe(true);
-    expect(isLiveGameId('solaris-relic')).toBe(false);
+    expect(isLiveGameId('solaris-relic')).toBe(true);
+    expect(isLiveGameId('cosmic-vault')).toBe(false);
     expect(getRouteHref({ name: 'hub' })).toBe('/');
     expect(getRouteHref({ name: 'play', gameId: 'aetherland' })).toBe('/play/aetherland');
     expect(getRouteHref({ name: 'play', gameId: 'santa-countdown' })).toBe('/play/santa-countdown');

@@ -5,6 +5,7 @@ import './styles/cabinet.css';
 import './styles/drift.css';
 import './styles/dragon.css';
 import './styles/koi.css';
+import './styles/solaris.css';
 import './styles/anticipation.css';
 
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -41,6 +42,12 @@ const DragonBassGame = lazy(() =>
 const CyberKoiGame = lazy(() =>
   import('./games/cyber-koi/ui/CyberKoiGame').then((m) => ({
     default: m.CyberKoiGame,
+  })),
+);
+
+const SolarisRelicGame = lazy(() =>
+  import('./games/solaris-relic/ui/SolarisRelicGame').then((m) => ({
+    default: m.SolarisRelicGame,
   })),
 );
 
@@ -190,6 +197,31 @@ export default function App() {
       <>
         <Suspense fallback={<StageLoadingFallback />}>
           <CyberKoiGame
+            wallet={demoWallet}
+            locale={locale}
+            mode="standalone"
+            onExitToHub={() => navigateToHub()}
+            onLocaleChange={setLocale}
+            onOpenHistory={() => setStandaloneHistoryOpen(true)}
+          />
+        </Suspense>
+        <SpinHistoryDrawer
+          open={standaloneHistoryOpen}
+          balance={walletSnap.balance}
+          history={walletSnap.history}
+          locale={locale}
+          onClose={() => setStandaloneHistoryOpen(false)}
+          onTopUp={handleTopUp}
+        />
+      </>
+    );
+  }
+
+  if (route.name === 'play' && route.gameId === 'solaris-relic') {
+    return (
+      <>
+        <Suspense fallback={<StageLoadingFallback />}>
+          <SolarisRelicGame
             wallet={demoWallet}
             locale={locale}
             mode="standalone"

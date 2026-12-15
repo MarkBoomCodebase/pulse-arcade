@@ -223,34 +223,40 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
   {
     id: 'solaris-relic',
     code: 'PLS-004',
-    status: 'coming_soon',
+    status: 'live',
     category: 'fantasy',
+    isWebgl3d: true,
     title: 'SOLARIS RELIC',
-    subtitle: 'Astral Clockwork Temple Cluster Module',
-    subtitleTh: 'เกมโมดูลวิหารนาฬิกาสุริยะระบบคลัสเตอร์',
-    rtp: '96.6% (Target)',
-    volatility: 'Medium-High',
-    volatilityTh: 'ปานกลาง-สูง',
+    subtitle: '3D Rigged Sun-God · 6×5 Pay-Anywhere ×500 Orbs',
+    subtitleTh: 'สล็อตสุริยเทพ 3D · 6×5 แตกตรงไหนก็ได้ ลูกแก้วคูณ ×500',
+    rtp: '96.6%',
+    volatility: 'High',
+    volatilityTh: 'สูง',
     grid: '6×5',
-    paylines: 'Cluster Pays',
-    maxMultiplier: 'x25 Eclipse',
+    paylines: 'Pay-Anywhere (8+)',
+    maxMultiplier: '×500 Orbs',
     accentColor: '#FFB830',
     thumbnail: '/assets/thumbnails/solaris-relic.jpg',
-    bpm: 120,
+    bpm: 124,
+    routePath: '/play/solaris-relic',
     features: [
-      '6×5 Orbital Cluster Cascades with radial shockwaves',
-      'Solar Dial Multiplier Rings locking across active cells',
-      'Eclipse Free Spins transforming relic tiles into super symbols',
+      '6×5 Pay-Anywhere (8+ matching anywhere) with Cascading Tumbles on PixiJS v8 GPU',
+      'Live Three.js Rigged 3D Solaris Sun-God GLB slamming solar lightning onto the reels',
+      'Celestial Multiplier Orbs (×2–×500) stacking permanently in 15 Eclipse Free Spins',
+      'ElevenLabs Deity Voiceovers ("MULTIPLIER TIMES FIVE HUNDRED!") & Lyria Studio BGM',
+      'SOLAR BOOST +25% Ante Bet, ECLIPSE PASS 100× Buy Feature & Slow-Mo Anticipation',
     ],
     featuresTh: [
-      'ระบบคอมโบคลัสเตอร์ 6×5 พร้อมคลื่นกระแทกวงแหวนสุริยะ',
-      'วงแหวนตัวคูณหน้าปัดสุริยะล็อกตำแหน่งบนกระดาน',
-      'รอบฟรีสปินสุริยุปราคาเปลี่ยนสัญลักษณ์เป็นรูปแบบพิเศษ',
+      'กระดาน 6×5 แตกตรงไหนก็ได้ (8+ ช่อง) พร้อมคอมโบไหลต่อเนื่องบน PixiJS v8 GPU',
+      'สุริยเทพ 3D Rigged โมเดลจริงลอยเหนือวิหาร ยิงสายฟ้าฟาดลงกระดานเมื่อลูกแก้วคูณแตก',
+      'ลูกแก้วตัวคูณสุริยะ ×2 ถึง ×500 รวมตัวคูณสะสมถาวรไม่รีเซ็ตตลอด 15 ฟรีสปินสุริยุปราคา',
+      'เสียงพากย์สุริยเทพ ElevenLabs จริง + เพลงสตูดิโอ Lyria 124 BPM + เอฟเฟกต์ฟ้าผ่าและเหรียญ',
+      'ปุ่ม SOLAR BOOST +25% เพิ่มโอกาสฟรีสปิน 2×, ซื้อฟรีสปิน 100× และจังหวะสโลว์ลุ้นระทึก',
     ],
     descriptionEn:
-      'Upcoming celestial clockwork Game Module demonstrating how PULSE ARCADE scales beyond line slots into 6×5 cluster mechanics while sharing the unified Virtual Wallet, bilingual i18n layer, and white-label Operator shell.',
+      'Command the Astral Sun-Temple in SOLARIS RELIC — powered by a live rigged 3D Solaris Deity (Three.js GLB), PixiJS v8 6×5 Pay-Anywhere reels, ×2–×500 Celestial Multiplier Orbs, ElevenLabs voiceovers, and studio orchestral-EDM audio.',
     descriptionTh:
-      'เกมโมดูลธีมวิหารนาฬิกาสุริยะที่แสดงศักยภาพการขยายสู่ระบบคลัสเตอร์ 6×5 บนแพลตฟอร์ม PULSE ARCADE โดยใช้ Virtual Wallet กลาง ระบบสองภาษา และโครงสร้างไวท์เลเบลชุดเดียวกัน',
+      'ปลุกพลังวิหารสุริยเทพใน SOLARIS RELIC มาพร้อมโมเดลสุริยเทพ 3D Rigged เคลื่อนไหวสด, กระดาน 6×5 แตกตรงไหนก็ได้บน PixiJS v8, ลูกแก้วตัวคูณสูงสุด ×500, เสียงพากย์ ElevenLabs และเพลงสตูดิโอจัดเต็ม',
   },
   {
     id: 'cosmic-vault',
@@ -327,6 +333,8 @@ export const NEON_DRIFT_GAME: GameCatalogEntry = GAME_CATALOG[2];
 export const DRAGON_BASS_GAME: GameCatalogEntry = GAME_CATALOG[3];
 
 export const CYBER_KOI_GAME: GameCatalogEntry = GAME_CATALOG[4];
+
+export const SOLARIS_RELIC_GAME: GameCatalogEntry = GAME_CATALOG[6];
 
 export const LIVE_GAMES: readonly GameCatalogEntry[] = GAME_CATALOG.filter(
   (entry) => entry.status === 'live',
