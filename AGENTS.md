@@ -16,6 +16,7 @@ description: PULSE ARCADE workspace architecture, Windows CLI, audio, visual, an
 - Give each new game a distinct reel silhouette and visual identity (prefer `PixiJS v8` + studio key-art sprites + GLSL shaders for PG Soft–grade titles).
 - For roaming/swimming arena characters, use real-time articulated actors over a clean character-free environment plate (reserve `MeshPlane` warping for anchored boss busts only).
 - Wire every built-in slot game with slow-mo anticipation (`src/core/anticipation.ts` + `src/styles/anticipation.css`): decelerating reel crawl, non-active column dimming, bilingual tease banner, `cancellableSleep` tap-skip, and accelerating heartbeat tension riser on 2+ Scatters and major final-reel wins.
+- Wire every built-in slot game with theme-matched studio voiceovers & SFX via `StudioAudioBank` (`src/core/studioAudio.ts`, with automatic BGM ducking and anti-overlap voice channel) plus a floating broadcast callout banner (`src/styles/voiceBanner.css`) and signature theme VFX bursts on features, Free Spins, and Major/Grand wins.
 - Wire every Web Audio engine through `src/games/aetherland/audio/iosUnlock.ts` so sound works on iPhone even with the physical Silent Switch enabled and recovers from iOS `'interrupted'` states.
 - Include a discreet `DIRECTOR` (`Shift+D`) sales trigger panel in every playable game module.
 

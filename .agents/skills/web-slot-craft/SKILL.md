@@ -2,10 +2,11 @@
 name: web-slot-craft
 description: >-
   Production playbook for building commercial white-label web slot and arcade
-  platforms (PixiJS v8, Three.js WebGL, Studio Key-Art sprites, GLSL shaders,
-  iOS Safari silent-mode Web Audio, and Cloudflare Workers SPA deployment).
-  Use when designing, building, or upgrading web slot games, multi-game arcade
-  lobbies, or real-time WebGL/PixiJS game effects.
+  platforms (PixiJS v8, Three.js WebGL, Magnific MCP 3D rigged GLB, ElevenLabs
+  themed voiceovers & studio SFX, Studio Key-Art sprites, GLSL shaders, iOS
+  Safari silent-mode Web Audio, and Cloudflare Workers SPA deployment). Use when
+  designing, building, or upgrading web slot games, multi-game arcade lobbies,
+  or real-time WebGL/PixiJS game effects.
 ---
 
 # Commercial Web Slot & Arcade Craft
@@ -43,6 +44,21 @@ theatrical backdrop) web slot games and multi-game arcade hubs.
     so nocturnal scenes never wash out into milky glare.
   - Never mount duplicate hero characters or hero vehicles inside the wide
     desktop `backdrop` canvas behind a centered 9:16 cabinet.
+
+## 1b. Magnific AAA Asset, 3D GLB & ElevenLabs Voiceover Pipeline
+
+When Magnific MCP is connected, use it to elevate every game to AAA commercial polish:
+
+- **Session & Concurrency Discipline:** Call `magnific_start` first to verify plan/credits and concurrency caps (`image: 24`, `video: 8`, `audio: 4`). Batch `creations_wait` with 1–8 IDs (omit `timeoutSeconds`, never re-submit queued/running jobs), and never display internal Magnific creation IDs in user-facing responses.
+- **3D Rigged Hero Characters (`models3d_generate` + `Tripo-P1`):**
+  - Generate an isolated full-body 3D character turnaround/key-art image first, then run `models3d_generate` (`Tripo-P1`, `rig: true`).
+  - **Orientation Gotcha:** Tripo rigged humanoid GLBs export facing **`+X`** by default — apply `root.rotation.y = -Math.PI / 2` in Three.js (`GLTFLoader`) so the hero faces straight toward the `+Z` camera, then animate rigged spine/arm/staff bones procedurally on beat ticks and feature triggers.
+- **Theme-Matched ElevenLabs Voiceovers & Studio SFX (`audio_tts` + `audio_sfx_generate`):**
+  - Always call `audio_tts_direction` before authoring `audio_tts` scripts. For `eleven_v3`, use short inline `[tag]` cues (`[excited]`, `[shouting]`, `[commanding]`, `[enchanted]`, `[playful]`), `stability: 0.35`, CAPITALS + ellipses for punch (never SSML tags).
+  - Cast **one distinct ElevenLabs voice per game** from `audio_voices_list` matching its world (e.g., EDM MC, gritty drift announcer, thunderous dragon guardian, Japanese shrine spirit, midnight Bangkok host).
+  - Generate **3 event voiceovers** (signature feature/wild trigger, Free Spins trigger, Major/Grand Win) + **1 signature 3s studio SFX** (`audio_sfx_generate`) per game under `public/assets/<gameId>/`.
+  - Play all voiceovers & SFX via `StudioAudioBank` (`src/core/studioAudio.ts`) with **automatic BGM ducking (`duckRatio: 0.34–0.40`)**, exclusive anti-overlap VO channel, and cooldown guards, paired with a floating broadcast callout banner (`src/styles/voiceBanner.css`) and a signature theme VFX burst (laser cones, warp speedlines, flame vortex, lotus petals, sky-lanterns/neon arcs).
+- **Audio Asset Verification:** Confirm every MP3 under `public/assets/<gameId>/` is served at `/assets/<gameId>/*.mp3` (absolute path so nested routes and iframes resolve cleanly) and returns HTTP `200 OK` on `vite preview`.
 
 ## 2. Multi-Game Arcade Lobby UX
 
@@ -116,9 +132,11 @@ Every game/lobby audio engine MUST:
 
 - Keep RNG math and balances behind async `OutcomeProvider` and
   `WalletProvider` interfaces (client demo out of the box, RGS-ready for B2B).
-  For high-volatility multi-way (`1,024 Ways`) or cascade-wild math, calibrate
-  reel-strip asymmetry (complementary Col 0 / Col 1 weights) and verify long-run
-  RTP over **80,000–200,000+ Monte Carlo spins** before shipping.
+  For high-volatility multi-way (`1,024 Ways`), cascade-wild, or `6×5`
+  Pay-Anywhere (`8+` matching + `×2–×500` persistent Free Spins Multiplier Orbs)
+  math, calibrate symbol/orb/scatter weights and verify long-run RTP, hit rate,
+  and Buy-Feature average return over **80,000–200,000+ Monte Carlo spins**
+  before shipping.
 - Ship a discreet `DIRECTOR` (`Shift+D`) sales panel in every game with
   deterministic triggers for combos, feature wilds, free spins, top jackpots,
   and an instant Grand Pyro/Show button for live client demos.
