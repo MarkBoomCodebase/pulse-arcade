@@ -1,0 +1,129 @@
+let ctx: AudioContext | undefined;
+let master: GainNode;
+let enabled = false;
+const clips = ['spin', 'stop', 'win', 'crowd', 'coins', 'laugh'] as const;
+type Cue = (typeof clips)[number];
+const buffers = new Map<Cue, AudioBuffer>();
+const live = new Map<AudioBufferSourceNode, GainNode>();
+async function preload(context: AudioContext) {
+  await Promise.allSettled(
+    clips.map(async (key) => {
+      const response = await fetch('./' + key + '.mp3');
+      if (response.ok) buffers.set(key, await context.decodeAudioData(await response.arrayBuffer()));
+    }),
+  );
+}
+function sample(key: Cue, volume: number, rate = 1, delay = 0, cut = 10, hz = 16000) {
+  const b = buffers.get(key);
+  if (!enabled || !ctx || !b) return;
+  const src = ctx.createBufferSource(),
+    env = ctx.createGain(),
+    filter = ctx.createBiquadFilter();
+  src.buffer = b;
+  src.playbackRate.value = rate;
+  filter.type = 'lowpass';
+  filter.frequency.value = hz;
+  const start = ctx.currentTime + delay,
+    len = Math.min(cut, b.duration / rate);
+  env.gain.setValueAtTime(volume, start);
+  env.gain.setValueAtTime(volume, start + len * 0.7);
+  env.gain.linearRampToValueAtTime(0, start + len);
+  src.connect(filter).connect(env).connect(master);
+  live.set(src, env);
+  src.onended = () => {
+    live.delete(src);
+    src.disconnect();
+    env.disconnect();
+    filter.disconnect();
+  };
+  src.start(start);
+  src.stop(start + len);
+}
+export function silence() {
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  for (const [src, env] of live) {
+    env.gain.cancelScheduledValues(now);
+    env.gain.setTargetAtTime(0.0001, now, 0.015);
+    src.stop(now + 0.06);
+  }
+  live.clear();
+}
+export function toggleSound() {
+  if (ctx && enabled) {
+    enabled = false;
+    silence();
+    master.gain.setTargetAtTime(0, ctx.currentTime, 0.012);
+    return false;
+  }
+  if (!ctx) {
+    ctx = new AudioContext();
+    master = ctx.createGain();
+    master.gain.value = 0.58;
+    const limiter = ctx.createDynamicsCompressor();
+    master.connect(limiter).connect(ctx.destination);
+    void preload(ctx);
+  }
+  enabled = true;
+  master.gain.setTargetAtTime(0.65, ctx.currentTime, 0.02);
+  void ctx.resume();
+  note(660, 910, 0.18, 0, 0.1);
+  return true;
+}
+function note(
+  from: number,
+  to: number,
+  len: number,
+  delay: number,
+  vol: number,
+  type: OscillatorType = 'sine',
+) {
+  if (!enabled || !ctx) return;
+  const t = ctx.currentTime + delay,
+    o = ctx.createOscillator(),
+    env = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + len);
+  env.gain.setValueAtTime(0.0001, t);
+  env.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+  env.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(env).connect(master);
+  o.start(t);
+  o.stop(t + len);
+}
+export function beat(turbo = false) {
+  silence();
+  sample('spin', 0.35, turbo ? 1.22 : 0.9, 0, turbo ? 0.72 : 1.38, 2900);
+  note(190, 36, 0.37, 0, 0.84);
+  note(60, 450, 0.7, 0, 0.12, 'triangle');
+  for (let j = 0; j < 5; j++) {
+    note(j % 2 ? 110 : 82, 46, 0.19, j * 0.125, 0.3, 'triangle');
+    note(5100, 650, 0.044, j * 0.125 + 0.07, 0.044, 'square');
+  }
+}
+export function hit(i: number) {
+  if (i < 5) sample('stop', 0.34, 0.81 + i * 0.078, 0, 0.31, 8000);
+  else sample('coins', 0.29, 1.13, 0, 0.75);
+  note(700 + i * 135, 122, 0.09, 0, 0.17, 'triangle');
+  note(128, 48, 0.22, 0, 0.4);
+}
+export function fanfare(tier: number, turbo = false) {
+  const length = (1.25 + tier * 0.525) / (turbo ? 2 : 1);
+  sample('win', 0.58, 0.95 + 0.04 * tier, 0, length);
+  sample('coins', 0.46, 1.03, 0.1, length * 0.72);
+  if (tier === 3) sample('crowd', 0.51, 1, 0.15, length * 0.9);
+  else if (tier === 2) sample('laugh', 0.45, 0.83, 0.34, length * 0.67);
+  note(178, 35, 0.66, 0, 0.93);
+  const notes = [330, 392, 494, 660, 784, 988, 1320, 1568, 1976, 2637, 1976, 2637];
+  for (let j = 0; j < 3 + tier * 3; j++) {
+    const n = notes[j];
+    note(n, n * 1.006, 0.4, j * 0.09, 0.18, 'triangle');
+    note(n * 2, n * 2, 0.25, j * 0.09, 0.06);
+    if (j % 3 === 0) note(n / 5, n / 6, 0.59, j * 0.09, 0.33, 'triangle');
+  }
+}
+export function release() {
+  silence();
+  void ctx?.close();
+}

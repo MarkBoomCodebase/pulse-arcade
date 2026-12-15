@@ -43,6 +43,8 @@ const CyberKoiGame = lazy(() =>
   })),
 );
 
+const BangkokAfterdarkGame = lazy(() => import('./games/bangkok-afterdark/BangkokAfterdarkGame'));
+
 const SantaCountdownGame = lazy(() =>
   import('./games/santa-countdown/SantaCountdownGame').then((m) => ({
     default: m.SantaCountdownGame,
@@ -103,6 +105,19 @@ export default function App() {
   const handleTopUp = () => {
     void demoWallet.topUpDemo(5000);
   };
+
+  if (route.name === 'play' && route.gameId === 'bangkok-afterdark') {
+    return (
+      <Suspense fallback={<StageLoadingFallback />}>
+        <BangkokAfterdarkGame
+          wallet={demoWallet}
+          locale={locale}
+          mode="standalone"
+          onExitToHub={() => navigateToHub()}
+        />
+      </Suspense>
+    );
+  }
 
   if (route.name === 'play' && route.gameId === 'santa-countdown') {
     return (

@@ -99,14 +99,15 @@ describe('LocalDemoWalletProvider', () => {
 });
 
 describe('GAME_CATALOG', () => {
-  it('lists 8 games (5 live playable + 3 coming soon) with categories and valid cover thumbnails', () => {
-    expect(GAME_CATALOG).toHaveLength(8);
+  it('lists 9 games (6 live playable + 3 coming soon) with categories and valid cover thumbnails', () => {
+    expect(GAME_CATALOG).toHaveLength(9);
     expect(GAME_CATALOG.map((g) => g.code)).toEqual([
       'PLS-001',
       'PLS-002',
       'PLS-003',
       'PLS-006',
       'PLS-005',
+      'PLS-009',
       'PLS-004',
       'PLS-007',
       'PLS-008',
@@ -145,6 +146,7 @@ describe('GAME_CATALOG', () => {
       'neon-drift',
       'dragon-bass',
       'cyber-koi',
+      'bangkok-afterdark',
     ]);
     expect(WEBGL_GAMES.map((g) => g.id)).toEqual([
       'aetherland',
@@ -152,8 +154,9 @@ describe('GAME_CATALOG', () => {
       'neon-drift',
       'dragon-bass',
       'cyber-koi',
+      'bangkok-afterdark',
     ]);
-    expect(HUB_SHELF_GAMES).toHaveLength(7);
+    expect(HUB_SHELF_GAMES).toHaveLength(8);
     expect(UPCOMING_GAMES).toHaveLength(3);
     expect(UPCOMING_GAMES.every((g) => g.status === 'coming_soon')).toBe(true);
     expect(getCatalogEntry('aetherland')?.title).toBe('AETHERLAND: MAIN STAGE');
@@ -169,6 +172,7 @@ describe('GAME_CATALOG', () => {
       '/assets/thumbnails/neon-drift.jpg',
       '/assets/thumbnails/dragon-bass.jpg',
       '/assets/thumbnails/cyber-koi.jpg',
+      '/assets/thumbnails/bangkok-afterdark.jpg',
       '/assets/thumbnails/solaris-relic.jpg',
       '/assets/thumbnails/cosmic-vault.jpg',
       '/assets/thumbnails/phantom-heist.jpg',
@@ -195,7 +199,7 @@ describe('i18n', () => {
     expect(th.santa.openNewTab.length).toBeGreaterThan(0);
     expect(en.hub.playNow).toBe('PLAY NOW');
     expect(th.hub.playNow.length).toBeGreaterThan(0);
-    expect(en.hub.shelfCountLabel).toBe('05 LIVE / 03 UPCOMING');
+    expect(en.hub.shelfCountLabel).toBe('06 LIVE / 03 UPCOMING');
     expect(en.hub.lobbyTitle).toBe('ARCADE GAME HALL');
     expect(en.hub.filterAll).toBe('ALL GAMES');
     expect(en.hub.lobbyBgmOn).toBe('LOBBY BGM');
@@ -260,6 +264,10 @@ describe('router', () => {
     expect(isLiveGameId('aetherland')).toBe(true);
     expect(isLiveGameId('santa-countdown')).toBe(true);
     expect(isLiveGameId('neon-drift')).toBe(true);
+    expect(isLiveGameId('bangkok-afterdark')).toBe(true);
+    expect(parseRoute(getCatalogEntry('bangkok-afterdark')!.routePath!)).toEqual({
+      name: 'play', gameId: 'bangkok-afterdark',
+    });
     expect(isLiveGameId('dragon-bass')).toBe(true);
     expect(isLiveGameId('solaris-relic')).toBe(false);
     expect(getRouteHref({ name: 'hub' })).toBe('/');

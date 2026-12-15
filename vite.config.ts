@@ -18,6 +18,7 @@ export default defineConfig({
     target: 'es2022',
     chunkSizeWarningLimit: 700,
     rollupOptions: {
+      input: ['index.html', 'games/bangkok-afterdark/index.html'],
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
