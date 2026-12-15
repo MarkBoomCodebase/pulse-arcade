@@ -18,6 +18,22 @@
   overflow-x: hidden;
   color: #f0f6ff;
   font-family: var(--font-body);
+  scrollbar-color: #3888A8 #071322;
+}
+
+.koi-stage-page * {
+  scrollbar-color: #3888A8 #071322;
+}
+
+.koi-stage-page :focus-visible {
+  outline: 2px solid #5CEEFF;
+  outline-offset: 2px;
+}
+
+.koi-buy-btn:focus-visible,
+.koi-btn-gold:focus-visible,
+.koi-spin-medallion:focus-visible {
+  outline-color: #FFD466;
 }
 
 .koi-backdrop-scrim {
@@ -43,18 +59,23 @@
   z-index: 2;
   width: 100%;
   max-width: 448px;
-  background: #081322;
-  border: 1px solid #1e4260;
+  background: linear-gradient(180deg, #0D1E34 0%, #071222 46%, #0B192D 100%);
+  border: 1.5px solid #2B5E82;
   border-radius: 18px;
   padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  box-shadow: 0 18px 42px rgba(2, 6, 14, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(124, 244, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 214, 112, 0.1);
 }
 
 .koi-stage-page.is-freespins .koi-cabinet {
-  border-color: #ffb830;
+  border-color: #E8A82C;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 160, 0.34),
+    inset 0 0 0 1px rgba(124, 248, 255, 0.14);
 }
 
 @keyframes koiShakeSm {
@@ -80,14 +101,16 @@
   animation: koiShakeLg 0.45s ease-out;
 }
 
-/* Top Sanctuary Bar */
+/* Kintsugi-Gold Rimmed Sanctuary Top Bar */
 .koi-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-height: 40px;
-  padding: 2px 4px;
+  padding: 4px 6px 6px;
+  border-bottom: 1px solid #224B6B;
+  box-shadow: inset 0 -1px 0 rgba(255, 208, 96, 0.24);
 }
 
 .koi-topbar-left {
@@ -102,21 +125,42 @@
   align-items: center;
   gap: 5px;
   height: 32px;
-  padding: 0 10px;
-  border-radius: 9px;
-  border: 1px solid #234766;
-  background: #0d1d33;
-  color: #dbeeff;
+  padding: 0 11px 2px;
+  border-radius: 13px 4px 13px 4px;
+  border: 1px solid #2A597D;
+  background: linear-gradient(165deg, #16304E 0%, #0C1D33 58%, #071222 100%);
+  color: #E2F2FF;
+  box-shadow:
+    inset 0 1px 0 rgba(124, 244, 255, 0.26),
+    inset 0 -2.5px 0 rgba(2, 8, 20, 0.72);
   font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   cursor: pointer;
+  transition:
+    transform 130ms var(--ease-snap),
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
 }
 
-.koi-nav-btn:hover {
-  border-color: #00f0ff;
-  color: #ffffff;
+.koi-nav-btn:hover:not(:disabled) {
+  border-color: #4CE8FF;
+  background: linear-gradient(165deg, #1E446C 0%, #112B4A 58%, #09182E 100%);
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(176, 250, 255, 0.44),
+    inset 0 -2.5px 0 rgba(2, 8, 20, 0.78);
+  transform: translateY(-1px);
+}
+
+.koi-nav-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.72),
+    inset 0 -1px 0 rgba(124, 244, 255, 0.18);
 }
 
 .koi-brand {
@@ -131,18 +175,18 @@
   font-size: 0.88rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #ffd66e;
+  color: #FFE08A;
   white-space: nowrap;
 }
 
 .koi-engine-pill {
   font-size: 0.72rem;
   font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: #0e263b;
-  border: 1px solid #1f5373;
-  color: #6ceeff;
+  padding: 2px 8px;
+  border-radius: 10px 3px 10px 3px;
+  background: linear-gradient(165deg, #14324E 0%, #0A1D32 100%);
+  border: 1px solid #2A6388;
+  color: #84F3FF;
   white-space: nowrap;
 }
 
@@ -160,26 +204,67 @@
   gap: 4px;
   min-width: 32px;
   height: 32px;
-  padding: 0 8px;
-  border-radius: 9px;
-  border: 1px solid #20405e;
-  background: #0c1b2f;
-  color: #c2dcf5;
+  padding: 0 8px 2px;
+  border-radius: 13px 4px 13px 4px;
+  border: 1px solid #285578;
+  background: linear-gradient(165deg, #142D4A 0%, #0C1B30 58%, #071222 100%);
+  color: #D2E8FC;
+  box-shadow:
+    inset 0 1px 0 rgba(124, 244, 255, 0.24),
+    inset 0 -2.5px 0 rgba(2, 8, 20, 0.72);
   font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    transform 130ms var(--ease-snap),
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.koi-top-icon-btn:hover:not(:disabled) {
+  border-color: #4CE8FF;
+  background: linear-gradient(165deg, #1E4268 0%, #112A48 58%, #09182E 100%);
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(176, 250, 255, 0.42),
+    inset 0 -2.5px 0 rgba(2, 8, 20, 0.78);
+  transform: translateY(-1px);
+}
+
+.koi-top-icon-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.72),
+    inset 0 -1px 0 rgba(124, 244, 255, 0.16);
 }
 
 .koi-top-icon-btn.is-live {
-  border-color: #1ef5b8;
-  color: #1ef5b8;
+  border-color: #2EF5BD;
+  background: linear-gradient(165deg, #0D3C36 0%, #072423 60%, #041617 100%);
+  color: #7CFFE0;
+  box-shadow:
+    inset 0 1px 0 rgba(138, 255, 224, 0.38),
+    inset 0 -2.5px 0 rgba(2, 16, 16, 0.78);
 }
 
 .koi-top-icon-btn.is-armed {
-  border-color: #ffb830;
-  color: #ffd66e;
-  background: #241906;
+  border-color: #FFCA52;
+  background: linear-gradient(165deg, #422B08 0%, #281804 60%, #190F02 100%);
+  color: #FFE394;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 164, 0.42),
+    inset 0 -2.5px 0 rgba(14, 7, 1, 0.82);
+}
+
+.koi-top-icon-btn.is-armed:hover:not(:disabled) {
+  border-color: #FFE08A;
+  color: #FFF6D6;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 198, 0.56),
+    inset 0 -2.5px 0 rgba(14, 7, 1, 0.84);
 }
 
 /* Hero Twin-Koi Arena */
@@ -190,7 +275,8 @@
   border-radius: 12px;
   overflow: hidden;
   background: #050c16;
-  border: 1px solid #1b3d59;
+  border: 1px solid #27587B;
+  box-shadow: inset 0 0 0 1px rgba(255, 212, 110, 0.14);
 }
 
 .koi-arena-canvas {
@@ -211,39 +297,45 @@
 .koi-hud-chip {
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 7px;
-  background: rgba(5, 12, 22, 0.84);
-  border: 1px solid #1e4d6b;
-  color: #9ae8ff;
+  padding: 3px 9px;
+  border-radius: 10px 3px 10px 3px;
+  background: rgba(7, 18, 34, 0.88);
+  border: 1px solid #286085;
+  color: #A6EEFF;
 }
 
 .koi-hud-chip--gold {
-  border-color: #8c6318;
-  color: #ffd875;
+  border-color: #B88420;
+  color: #FFE18C;
 }
 
 .koi-hud-chip--fs {
-  border-color: #ffb830;
-  background: rgba(48, 28, 4, 0.9);
-  color: #ffe28f;
+  border-color: #FFD166;
+  background: rgba(54, 30, 5, 0.92);
+  color: #FFEAAD;
 }
 
-/* PG Soft Mahjong-Ways Cascade Multiplier Ribbon */
+/* Asymmetric Petal-Styled Porcelain Cascade Multiplier Ribbon */
 .koi-mult-ribbon {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 8px;
-  border-radius: 11px;
-  background: #0b192c;
-  border: 1px solid #1b3c58;
+  padding: 6px 9px;
+  border-radius: 15px 4px 15px 4px;
+  background: linear-gradient(165deg, #112640 0%, #0A182B 100%);
+  border: 1px solid #265477;
+  box-shadow:
+    inset 0 1px 0 rgba(124, 244, 255, 0.2),
+    inset 0 -2px 0 rgba(2, 8, 20, 0.65);
 }
 
 .koi-mult-ribbon.is-freespins {
-  background: #1d1507;
-  border-color: #c28518;
+  background: linear-gradient(165deg, #322107 0%, #1C1204 100%);
+  border-color: #D69B28;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 160, 0.34),
+    inset 0 -2px 0 rgba(14, 7, 1, 0.72);
 }
 
 .koi-mult-steps {
@@ -256,22 +348,23 @@
   min-width: 34px;
   height: 26px;
   padding: 0 7px;
-  border-radius: 7px;
+  border-radius: 10px 3px 10px 3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 0.78rem;
   font-weight: 800;
-  background: #081220;
-  border: 1px solid #203d59;
-  color: #7ea3c7;
-  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  background: linear-gradient(165deg, #0D1D32 0%, #071120 100%);
+  border: 1px solid #254D70;
+  color: #9FC3E4;
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .koi-mult-pill.is-active {
-  background: #ffb830;
-  border-color: #ffe8a3;
-  color: #140b00;
+  background: linear-gradient(165deg, #FFE28C 0%, #F2A41A 65%, #C97604 100%);
+  border-color: #FFF2C2;
+  color: #160B00;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 234, 0.68);
   transform: scale(1.08);
 }
 
@@ -283,37 +376,37 @@
 }
 
 .koi-gold-reel-hint {
-  color: #8eb5d9;
+  color: #9FC4E6;
 }
 
 .koi-gold-reel-tag {
-  color: #ffd875;
+  color: #FFE08A;
 }
 
 .koi-toast {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: 6px;
+  padding: 2px 9px;
+  border-radius: 10px 3px 10px 3px;
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 .koi-toast--win {
   background: #0b2d3c;
-  color: #6ef3ff;
+  color: #7EF5FF;
 }
 
 .koi-toast--gold {
   background: #362204;
-  color: #ffe28a;
+  color: #FFE492;
 }
 
 .koi-toast--fs {
   background: #3a0d22;
-  color: #ff9bc0;
+  color: #FFAED0;
 }
 
-/* 5x4 GPU PixiJS Reel Bezel */
+/* 5x4 GPU PixiJS Porcelain-Gold Reel Bezel */
 .koi-reels-bezel {
   position: relative;
   width: 100%;
@@ -321,11 +414,13 @@
   border-radius: 14px;
   overflow: hidden;
   background: #050c16;
-  border: 1.5px solid #245073;
+  border: 1.5px solid #2D6288;
+  box-shadow: inset 0 0 0 1px rgba(255, 212, 110, 0.16);
 }
 
 .koi-reels-bezel.is-freespins {
-  border-color: #ffb830;
+  border-color: #FFCA52;
+  box-shadow: inset 0 0 0 1px rgba(124, 248, 255, 0.24);
 }
 
 .koi-reels-canvas {
@@ -349,11 +444,14 @@
 }
 
 .koi-alert-bar button {
-  padding: 4px 10px;
-  border-radius: 7px;
-  border: none;
-  background: #ffb830;
-  color: #160c00;
+  padding: 5px 11px 6px;
+  border-radius: 13px 4px 13px 4px;
+  border: 1px solid #FFE28C;
+  background: linear-gradient(165deg, #FFD86E 0%, #F0A218 65%, #C97604 100%);
+  color: #170C00;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 232, 0.62),
+    inset 0 -2px 0 rgba(84, 40, 0, 0.55);
   font-weight: 800;
   font-size: 0.75rem;
   cursor: pointer;
@@ -373,26 +471,65 @@
   gap: 6px;
 }
 
+/* Asymmetric Japanese Fan/Petal Omamori Amulet Charms */
 .koi-ante-btn,
 .koi-buy-btn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   gap: 2px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  border: 1px solid #224666;
-  background: #0d1d32;
-  color: #dceeff;
+  padding: 7px 11px 9px;
+  border-radius: 16px 4px 16px 4px;
+  border: 1px solid #2A5B7E;
+  background: linear-gradient(165deg, #16314F 0%, #0D1E35 52%, #071222 100%);
+  color: #E2F2FF;
+  box-shadow:
+    inset 0 1px 0 rgba(124, 244, 255, 0.26),
+    inset 0 -3px 0 rgba(2, 8, 20, 0.72);
   cursor: pointer;
   text-align: left;
+  transition:
+    transform 130ms var(--ease-snap),
+    border-color 150ms ease,
+    background 150ms ease,
+    box-shadow 150ms ease;
 }
 
+.koi-ante-btn:hover:not(:disabled) {
+  border-color: #4AE8FF;
+  background: linear-gradient(165deg, #1E446A 0%, #122B4A 52%, #09182E 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(168, 249, 255, 0.44),
+    inset 0 -3px 0 rgba(2, 8, 20, 0.78);
+  transform: translateY(-1px);
+}
+
+.koi-ante-btn:active:not(:disabled),
+.koi-buy-btn:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.72),
+    inset 0 -1px 0 rgba(124, 244, 255, 0.18);
+}
+
+/* Luminous Jade-Emerald Sanctuary Glow on Active Ante Charm */
 .koi-ante-btn.is-active {
-  border-color: #1ef5b8;
-  background: #072924;
-  color: #d6fff4;
+  border-color: #2EF5BD;
+  background: linear-gradient(165deg, #105046 0%, #09322D 56%, #051D1B 100%);
+  color: #E0FFF6;
+  box-shadow:
+    inset 0 1px 0 rgba(138, 255, 220, 0.48),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.76);
+}
+
+.koi-ante-btn.is-active:hover:not(:disabled) {
+  border-color: #70FFD6;
+  background: linear-gradient(165deg, #146054 0%, #0C3D37 56%, #062422 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(176, 255, 232, 0.58),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.78);
 }
 
 .koi-ante-title {
@@ -401,49 +538,96 @@
   gap: 5px;
   font-size: 0.75rem;
   font-weight: 800;
-  color: #6cf0ff;
+  color: #7EF4FF;
 }
 
 .koi-ante-btn.is-active .koi-ante-title {
-  color: #1ef5b8;
+  color: #64FFD2;
 }
 
 .koi-ante-sub {
   font-size: 0.75rem;
-  color: #93b7d8;
+  color: #A9CBE8;
 }
 
+.koi-ante-btn.is-active .koi-ante-sub {
+  color: #BDF7E6;
+}
+
+/* Gleaming Lacquered Kintsugi Gold-Fan Charm */
 .koi-buy-btn {
-  border-color: #8f6517;
-  background: #221706;
+  border-color: #D69D2B;
+  background: linear-gradient(165deg, #4B3109 0%, #2F1D05 52%, #1C1002 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 146, 0.46),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.78);
 }
 
 .koi-buy-btn:hover:not(:disabled) {
-  border-color: #ffb830;
+  border-color: #FFD466;
+  background: linear-gradient(165deg, #5E3E0C 0%, #3C2506 52%, #241503 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 182, 0.6),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.8);
+  transform: translateY(-1px);
+}
+
+.koi-buy-btn:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.78),
+    inset 0 -1px 0 rgba(255, 224, 142, 0.24);
 }
 
 .koi-buy-label {
   font-size: 0.75rem;
   font-weight: 800;
-  color: #ffd770;
+  color: #FFE082;
 }
 
 .koi-buy-cost {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #f3e4bd;
+  color: #FFF3D1;
 }
 
+/* Porcelain-Kintsugi Info Seal Button */
 .koi-info-btn {
   width: 42px;
-  border-radius: 10px;
-  border: 1px solid #224666;
-  background: #0d1d32;
-  color: #c2dff7;
+  padding-bottom: 2px;
+  border-radius: 13px 4px 13px 4px;
+  border: 1px solid #2A597D;
+  background: linear-gradient(165deg, #16304E 0%, #0C1D33 58%, #071222 100%);
+  color: #D2E8FC;
+  box-shadow:
+    inset 0 1px 0 rgba(124, 244, 255, 0.24),
+    inset 0 -3px 0 rgba(2, 8, 20, 0.72);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition:
+    transform 130ms var(--ease-snap),
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.koi-info-btn:hover:not(:disabled) {
+  border-color: #FFD166;
+  background: linear-gradient(165deg, #2D3D56 0%, #19283F 58%, #0C1729 100%);
+  color: #FFE8A3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 160, 0.46),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.76);
+  transform: translateY(-1px);
+}
+
+.koi-info-btn:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.74),
+    inset 0 -1px 0 rgba(255, 224, 148, 0.18);
 }
 
 .koi-ante-btn:disabled,
@@ -452,14 +636,22 @@
   cursor: not-allowed;
 }
 
-/* Telemetry Row (flat hairline divider inside cabinet — zero nested card borders) */
+/* Luminous Sanctuary Hairline Telemetry Row (flat hairline divider — ZERO nested card borders) */
 .koi-telemetry-row {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 6px;
   padding: 6px 4px;
-  border-top: 1px solid #183650;
-  border-bottom: 1px solid #183650;
+  border-top: 1px solid #224F70;
+  border-bottom: 1px solid #224F70;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(124, 244, 255, 0.05) 35%,
+    rgba(255, 214, 112, 0.06) 50%,
+    rgba(124, 244, 255, 0.05) 65%,
+    transparent 100%
+  );
 }
 
 .koi-stat {
@@ -479,7 +671,7 @@
 .koi-stat-label {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #82a8cc;
+  color: #9AC0E2;
   letter-spacing: 0.03em;
 }
 
@@ -507,17 +699,44 @@
   color: #5ceeff;
 }
 
+/* Circular Carved Porcelain-Pearl Mini Top-Up Disc */
 .koi-mini-topup {
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  border: 1px solid #285a7d;
-  background: #102a42;
-  color: #6ef0ff;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #3A7A9E;
+  background: radial-gradient(circle at 35% 28%, #204E6E 0%, #102B44 62%, #081829 100%);
+  color: #96F5FF;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.36),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.68),
+    inset 0 0 0 1px rgba(255, 214, 112, 0.16);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition:
+    transform 130ms var(--ease-snap),
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.koi-mini-topup:hover:not(:disabled) {
+  border-color: #FFD166;
+  color: #FFF4D2;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.48),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(255, 204, 88, 0.36);
+  transform: translateY(-1px);
+}
+
+.koi-mini-topup:active:not(:disabled) {
+  transform: translateY(1px) scale(0.92);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.74),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.22);
 }
 
 /* Primary Spin Row */
@@ -529,12 +748,17 @@
   padding-top: 2px;
 }
 
+/* Porcelain-Kintsugi Asymmetric Petal Side Controls (Turbo / Auto) */
 .koi-side-btn {
   height: 44px;
-  border-radius: 12px;
-  border: 1px solid #224463;
-  background: #0c1b2e;
-  color: #cce3f8;
+  padding: 0 8px 2px;
+  border-radius: 13px 4px 13px 4px;
+  border: 1px solid #2A597D;
+  background: linear-gradient(165deg, #16304E 0%, #0C1D33 58%, #071222 100%);
+  color: #DCEEFF;
+  box-shadow:
+    inset 0 1px 0 rgba(124, 244, 255, 0.24),
+    inset 0 -3px 0 rgba(2, 8, 20, 0.72);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -543,25 +767,88 @@
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    transform 130ms var(--ease-snap),
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.koi-side-btn:hover:not(:disabled) {
+  border-color: #4AE8FF;
+  background: linear-gradient(165deg, #1E446C 0%, #122B4A 58%, #09182E 100%);
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(176, 250, 255, 0.44),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.76);
+  transform: translateY(-1px);
+}
+
+.koi-side-btn:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.74),
+    inset 0 -1px 0 rgba(124, 244, 255, 0.18);
 }
 
 .koi-side-btn.is-active {
-  border-color: #00f0ff;
-  background: #082b3b;
-  color: #8cf7ff;
+  border-color: #38F2FF;
+  background: linear-gradient(165deg, #104961 0%, #082D41 60%, #041A29 100%);
+  color: #B8FCFF;
+  box-shadow:
+    inset 0 1px 0 rgba(164, 252, 255, 0.5),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.76);
 }
 
+.koi-side-btn.is-active:hover:not(:disabled) {
+  border-color: #8CF9FF;
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(208, 254, 255, 0.6),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.78);
+}
+
+/* Circular Carved Porcelain-Pearl Bet Stepper Discs */
 .koi-step-btn {
   width: 40px;
   height: 40px;
-  border-radius: 11px;
-  border: 1px solid #254b6d;
-  background: #0e2036;
-  color: #e2f2ff;
+  border-radius: 50%;
+  border: 1px solid #356991;
+  background: radial-gradient(circle at 35% 28%, #22476D 0%, #112640 58%, #091628 100%);
+  color: #ECF7FF;
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.34),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.68),
+    inset 0 0 0 2px rgba(255, 214, 112, 0.14);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition:
+    transform 130ms var(--ease-snap),
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.koi-step-btn:hover:not(:disabled) {
+  border-color: #FFD166;
+  background: radial-gradient(circle at 35% 28%, #2A5682 0%, #153050 58%, #0B1B30 100%);
+  color: #FFF4D4;
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.46),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 2px rgba(255, 204, 88, 0.34);
+  transform: translateY(-1px);
+}
+
+.koi-step-btn:active:not(:disabled) {
+  transform: translateY(1.5px) scale(0.94);
+  box-shadow:
+    inset 0 3px 5px rgba(0, 0, 0, 0.74),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.24);
 }
 
 .koi-step-btn:disabled {
@@ -569,45 +856,140 @@
   cursor: not-allowed;
 }
 
+/* Domed Kintsugi Gold-and-Pearl Sacred Lotus SPIN Medallion */
 .koi-spin-medallion {
   position: relative;
   width: 72px;
   height: 72px;
-  border-radius: 999px;
-  border: 2px solid #ffe49c;
-  background: linear-gradient(155deg, #ffd464 0%, #f59b14 55%, #b86200 100%);
-  color: #160b00;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #FFE8A8;
+  background: radial-gradient(
+    circle at 38% 28%,
+    #FFF7DC 0%,
+    #FFE08A 24%,
+    #F2A822 60%,
+    #B86506 88%,
+    #7D3E02 100%
+  );
+  color: #170C00;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.76),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.56),
+    inset 0 0 0 3px rgba(138, 72, 4, 0.34);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.14s ease;
+  transition:
+    transform 140ms var(--ease-snap),
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    filter 140ms ease;
 }
 
-.koi-spin-medallion:hover {
-  transform: scale(1.04);
+/* Soft Top Pearl Specular Arc */
+.koi-spin-medallion::before {
+  content: '';
+  position: absolute;
+  inset: 3px 9px auto 9px;
+  height: 42%;
+  border-radius: 50% 50% 45% 45% / 80% 80% 20% 20%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 250, 0.62) 0%,
+    rgba(255, 244, 212, 0.22) 55%,
+    rgba(255, 244, 212, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
 }
 
-.koi-spin-medallion:active {
-  transform: scale(0.96);
+.koi-spin-medallion:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.04);
+  border-color: #FFF4CC;
+  filter: brightness(1.05);
 }
 
+.koi-spin-medallion:active:not(:disabled) {
+  transform: translateY(2px) scale(0.94);
+  box-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.64),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.42),
+    inset 0 0 0 3px rgba(108, 52, 2, 0.45);
+}
+
+.koi-spin-medallion.is-spinning {
+  border-color: #9CFBFF;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.74),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 3px rgba(0, 198, 224, 0.36);
+}
+
+/* Bioluminescent Aqua-Sakura Sanctuary Medallion in Free Spins */
 .koi-spin-medallion.is-freespins {
-  border-color: #7bf8ff;
-  background: linear-gradient(155deg, #2ff5ff 0%, #009fc2 60%, #055270 100%);
-  color: #02141c;
+  border-color: #9AF9FF;
+  background: radial-gradient(
+    circle at 34% 26%,
+    #E8FFFF 0%,
+    #5DF5FF 28%,
+    #10A9C7 58%,
+    #A8286B 92%,
+    #5C1142 100%
+  );
+  color: #04141D;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.76),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 3px rgba(255, 114, 186, 0.34);
 }
 
+.koi-spin-medallion.is-freespins::before {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 240, 250, 0.72) 0%,
+    rgba(124, 248, 255, 0.24) 55%,
+    rgba(124, 248, 255, 0) 100%
+  );
+}
+
+.koi-spin-medallion.is-freespins:active:not(:disabled) {
+  box-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.64),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.46),
+    inset 0 0 0 3px rgba(10, 66, 86, 0.42);
+}
+
+/* Double Concentric Kintsugi Filigree Rings */
 .koi-spin-ring {
   position: absolute;
   inset: 4px;
-  border-radius: 999px;
-  border: 1.5px dashed rgba(20, 10, 0, 0.45);
+  border-radius: 50%;
+  border: 1.5px dashed rgba(68, 34, 0, 0.48);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.koi-spin-ring::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 248, 224, 0.62);
   pointer-events: none;
 }
 
+.koi-spin-medallion.is-freespins .koi-spin-ring {
+  border-color: rgba(4, 34, 48, 0.46);
+}
+
+.koi-spin-medallion.is-freespins .koi-spin-ring::after {
+  border-color: rgba(255, 214, 236, 0.74);
+}
+
 .koi-spin-medallion.is-spinning .koi-spin-ring {
-  animation: koiSpinRing 1.1s linear infinite;
+  animation: koiSpinRing 1.4s linear infinite;
 }
 
 @keyframes koiSpinRing {
@@ -616,6 +998,8 @@
 }
 
 .koi-spin-text {
+  position: relative;
+  z-index: 2;
   font-family: var(--font-display);
   font-size: 0.82rem;
   font-weight: 800;
@@ -639,9 +1023,10 @@
   width: 100%;
   max-width: 320px;
   padding: 20px 18px;
-  border-radius: 16px;
-  background: #0a182b;
-  border: 2px solid #ffb830;
+  border-radius: 20px 6px 20px 6px;
+  background: linear-gradient(170deg, #162E4D 0%, #091628 100%);
+  border: 2px solid #FFCA52;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 188, 0.4);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -677,11 +1062,14 @@
   color: #9ec4e6;
 }
 
-/* Sales Director Drawer */
+/* Frosted Porcelain-Gold Sales Director Drawer */
 .koi-director-panel {
-  border-radius: 12px;
-  background: #0b182b;
-  border: 1px solid #c28518;
+  border-radius: 16px 5px 16px 5px;
+  background: linear-gradient(170deg, #11253E 0%, #091628 100%);
+  border: 1px solid #D49B2A;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 160, 0.3),
+    inset 0 -2px 0 rgba(2, 8, 20, 0.72);
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -718,39 +1106,55 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 8px;
-  border-radius: 9px;
-  border: 1px solid #224462;
-  background: #0f2138;
-  color: #eaf5ff;
+  padding: 8px 10px 10px;
+  border-radius: 13px 4px 13px 4px;
+  border: 1px solid #285578;
+  background: linear-gradient(165deg, #152E4B 0%, #0D1E34 60%, #071222 100%);
+  color: #EAF5FF;
+  box-shadow:
+    inset 0 1px 0 rgba(124, 244, 255, 0.22),
+    inset 0 -2.5px 0 rgba(2, 8, 20, 0.72);
   text-align: left;
   cursor: pointer;
+  transition: transform 130ms var(--ease-snap), border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.koi-director-btn:hover:not(:disabled) {
+  border-color: #4CE8FF;
+  transform: translateY(-1px);
 }
 
 .koi-director-btn.is-armed {
-  border-color: #ffb830;
-  background: #2c1e06;
+  border-color: #FFCA52;
+  background: linear-gradient(165deg, #422B08 0%, #281804 60%, #190F02 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 164, 0.42),
+    inset 0 -2.5px 0 rgba(14, 7, 1, 0.82);
 }
 
 .koi-director-btn-name {
   font-size: 0.75rem;
   font-weight: 800;
-  color: #ffd770;
+  color: #FFE082;
 }
 
 .koi-director-btn-desc {
   font-size: 0.75rem;
-  color: #a9c7e4;
+  color: #B4D1EC;
   line-height: 1.3;
 }
 
 .koi-director-show-btn {
   width: 100%;
   height: 36px;
-  border-radius: 9px;
-  border: 1px solid #00f0ff;
-  background: #092c3e;
-  color: #8af7ff;
+  padding-bottom: 2px;
+  border-radius: 13px 4px 13px 4px;
+  border: 1px solid #38F2FF;
+  background: linear-gradient(165deg, #0D3D52 0%, #072536 60%, #041724 100%);
+  color: #B8FCFF;
+  box-shadow:
+    inset 0 1px 0 rgba(164, 252, 255, 0.44),
+    inset 0 -2.5px 0 rgba(2, 12, 22, 0.8);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -759,6 +1163,13 @@
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
+  transition: transform 130ms var(--ease-snap), border-color 140ms ease;
+}
+
+.koi-director-show-btn:hover:not(:disabled) {
+  border-color: #8CF9FF;
+  color: #FFFFFF;
+  transform: translateY(-1px);
 }
 
 /* Native <dialog> Modals */
@@ -780,9 +1191,12 @@
 }
 
 .koi-modal-shell {
-  background: #0a1627;
-  border: 1px solid #264f73;
-  border-radius: 16px;
+  background: linear-gradient(175deg, #10243D 0%, #081425 100%);
+  border: 1px solid #30648B;
+  border-radius: 20px 6px 20px 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(124, 244, 255, 0.26),
+    inset 0 0 0 1px rgba(255, 214, 112, 0.14);
   overflow: hidden;
 }
 
@@ -792,7 +1206,9 @@
   justify-content: space-between;
   gap: 10px;
   padding: 14px 16px;
-  border-bottom: 1px solid #1a3852;
+  background: linear-gradient(180deg, rgba(20, 46, 74, 0.72) 0%, rgba(10, 24, 43, 0.35) 100%);
+  border-bottom: 1px solid #265678;
+  box-shadow: inset 0 -1px 0 rgba(255, 210, 102, 0.24);
 }
 
 .koi-modal-code {
@@ -811,14 +1227,23 @@
 .koi-icon-close {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  border: 1px solid #244869;
-  background: #0f2136;
-  color: #d6ebff;
+  border-radius: 13px 4px 13px 4px;
+  border: 1px solid #2A597D;
+  background: linear-gradient(165deg, #16304E 0%, #0C1D33 58%, #071222 100%);
+  color: #DCEEFF;
+  box-shadow:
+    inset 0 1px 0 rgba(124, 244, 255, 0.24),
+    inset 0 -2px 0 rgba(2, 8, 20, 0.72);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 130ms var(--ease-snap), border-color 140ms ease, color 140ms ease;
+}
+
+.koi-icon-close:hover:not(:disabled) {
+  border-color: #4CE8FF;
+  color: #FFFFFF;
 }
 
 .koi-modal-body {
@@ -832,9 +1257,10 @@
 
 .koi-rules-banner {
   padding: 10px 12px;
-  border-radius: 10px;
-  background: #0f2238;
-  color: #d7ecff;
+  border-radius: 14px 4px 14px 4px;
+  background: linear-gradient(165deg, #142C48 0%, #0C1C32 100%);
+  border-left: 3px solid #FFCA52;
+  color: #E0F1FF;
   font-size: 0.82rem;
   line-height: 1.5;
 }
@@ -854,8 +1280,8 @@
   align-items: center;
   gap: 10px;
   padding: 8px;
-  border-radius: 10px;
-  background: #0e1e33;
+  border-radius: 13px 4px 13px 4px;
+  background: #0E2138;
 }
 
 .koi-pay-thumb {
@@ -925,27 +1351,50 @@
 
 .koi-btn-ghost {
   height: 38px;
-  padding: 0 14px;
-  border-radius: 10px;
-  border: 1px solid #274d70;
-  background: #0f2136;
-  color: #d6ebff;
+  padding: 0 15px 2px;
+  border-radius: 13px 4px 13px 4px;
+  border: 1px solid #2A597D;
+  background: linear-gradient(165deg, #16304E 0%, #0C1D33 58%, #071222 100%);
+  color: #E2F2FF;
+  box-shadow:
+    inset 0 1px 0 rgba(124, 244, 255, 0.24),
+    inset 0 -2.5px 0 rgba(2, 8, 20, 0.72);
   font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 130ms var(--ease-snap), border-color 140ms ease, color 140ms ease;
+}
+
+.koi-btn-ghost:hover:not(:disabled) {
+  border-color: #4CE8FF;
+  color: #FFFFFF;
+  transform: translateY(-1px);
 }
 
 .koi-btn-gold {
   height: 38px;
-  padding: 0 16px;
-  border-radius: 10px;
-  border: none;
-  background: #ffb830;
-  color: #160c00;
+  padding: 0 17px 2px;
+  border-radius: 16px 4px 16px 4px;
+  border: 1px solid #FFE49C;
+  background: linear-gradient(165deg, #FFE084 0%, #F2A820 56%, #C47104 100%);
+  color: #170C00;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 232, 0.68),
+    inset 0 -3px 0 rgba(88, 42, 0, 0.56);
   font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
+  transition: transform 130ms var(--ease-snap), filter 140ms ease;
+}
+
+.koi-btn-gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.koi-btn-gold:active:not(:disabled) {
+  transform: translateY(1.5px);
 }
 
 @media (max-width: 680px) {
@@ -971,5 +1420,29 @@
   .koi-spin-medallion {
     width: 66px;
     height: 66px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .koi-shake-sm,
+  .koi-shake-lg,
+  .koi-spin-medallion.is-spinning .koi-spin-ring {
+    animation: none;
+  }
+
+  .koi-spin-medallion,
+  .koi-ante-btn,
+  .koi-buy-btn,
+  .koi-info-btn,
+  .koi-side-btn,
+  .koi-step-btn,
+  .koi-mini-topup,
+  .koi-nav-btn,
+  .koi-top-icon-btn,
+  .koi-director-btn,
+  .koi-director-show-btn,
+  .koi-btn-ghost,
+  .koi-btn-gold {
+    transition: none;
   }
 }

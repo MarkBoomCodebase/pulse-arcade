@@ -55,23 +55,120 @@
   background: #090D18;
   color: var(--text-primary);
   overflow: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #FF5D26 #060912;
+}
+
+.drift-stage :focus-visible,
+.drift-shell :focus-visible {
+  outline: 2px solid #FF6A2B;
+  outline-offset: 2px;
+}
+
+.drift-sub-btn.is-active:focus-visible,
+.drift-spin-trigger.is-spinning:focus-visible {
+  outline-color: var(--cyan);
+}
+
+.drift-shell ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.drift-shell ::-webkit-scrollbar-track {
+  background: #060912;
+}
+
+.drift-shell ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #FF6B2E 0%, #9E2B0D 100%);
+  border-radius: 2px;
+}
+
+.drift-shell ::-webkit-scrollbar-thumb:hover {
+  background: var(--cyan);
 }
 
 .drift-shell.is-hypertunnel {
   background: #10091C;
 }
 
-/* Racing Cockpit Top Bar */
+/* Desktop Floating Supercar Cockpit Chrome */
+.drift-stage .btn-truss {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  background: linear-gradient(168deg, rgba(37, 48, 74, 0.94) 0%, rgba(14, 20, 36, 0.96) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(108, 134, 186, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.82);
+  color: #D2E0FA;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease,
+    transform 110ms var(--ease-snap);
+}
+
+.drift-stage .btn-truss:hover:not(:disabled) {
+  background: linear-gradient(168deg, rgba(22, 54, 82, 0.96) 0%, rgba(11, 29, 48, 0.98) 100%);
+  color: var(--cyan);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 240, 255, 0.72),
+    inset 0 1px 0 rgba(160, 250, 255, 0.34),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.85);
+}
+
+.drift-stage .btn-truss:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+
+.drift-stage .btn-truss.is-active,
+.drift-stage .btn-truss[aria-pressed='true'] {
+  background: linear-gradient(155deg, rgba(67, 27, 18, 0.96) 0%, rgba(34, 13, 12, 0.98) 100%);
+  color: #FF9C72;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 92, 38, 0.85),
+    inset 0 1px 0 rgba(255, 198, 130, 0.4),
+    inset 0 -2px 0 rgba(14, 4, 4, 0.86);
+}
+
+/* Angled Motorsport Cockpit Top Bar */
 .drift-topbar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 7px 11px;
-  border-bottom: 1px solid var(--truss-hairline);
-  background: rgba(6, 8, 15, 0.92);
+  border-bottom: 1px solid #2B395B;
+  background: linear-gradient(180deg, #141B2E 0%, #0A0F1D 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
   min-height: 38px;
+}
+
+.drift-topbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    #FF4D1A 0%,
+    #FFB830 34%,
+    #00F0FF 76%,
+    rgba(0, 240, 255, 0.25) 100%
+  );
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.drift-shell.is-hypertunnel .drift-topbar::after {
+  background: linear-gradient(90deg, #E02BFF 0%, #00F0FF 100%);
+  opacity: 0.92;
 }
 
 .drift-brand {
@@ -81,8 +178,8 @@
   font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #FF7A52;
+  letter-spacing: 0.04em;
+  color: #FF875B;
   min-width: 0;
   white-space: nowrap;
 }
@@ -96,6 +193,44 @@
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
+}
+
+.drift-shell .cab-icon-btn {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  background: linear-gradient(168deg, #25304A 0%, #12192B 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(108, 134, 186, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.82);
+}
+
+.drift-shell .cab-icon-btn:hover:not(:disabled) {
+  background: linear-gradient(168deg, #173E5C 0%, #0C2338 100%);
+  color: var(--cyan);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 240, 255, 0.75),
+    inset 0 1px 0 rgba(160, 250, 255, 0.36),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.84);
+}
+
+.drift-shell .cab-icon-btn.is-gold {
+  background: linear-gradient(155deg, #431B12 0%, #240E0D 100%);
+  color: #FF9C72;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 92, 38, 0.85),
+    inset 0 1px 0 rgba(255, 198, 130, 0.4),
+    inset 0 -2px 0 rgba(14, 4, 4, 0.86);
+}
+
+.drift-shell .cab-icon-btn.is-queued {
+  background: linear-gradient(155deg, #3B124B 0%, #20092C 100%);
+  color: #F4A3FF;
+  box-shadow:
+    inset 0 0 0 1px rgba(224, 43, 255, 0.85),
+    inset 0 1px 0 rgba(244, 186, 255, 0.4),
+    inset 0 -2px 0 rgba(14, 3, 22, 0.86);
 }
 
 /* 3D Fantasy Sky-Expressway Arena Header */
@@ -166,14 +301,15 @@
   color: var(--gold);
 }
 
-/* Cockpit Tachometer, Gear-Shift Ladder & Nitro Gauge Bar */
+/* Digital Racing Cockpit Tachometer, Gear-Shift Ladder & Nitro Gauge Bar */
 .tach-bar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
   background: #0C1222;
-  border-bottom: 1px solid var(--truss-hairline);
+  border-bottom: 1px solid #2A385C;
   flex-shrink: 0;
 }
 
@@ -212,7 +348,7 @@
   font-family: var(--font-mono);
   font-size: 0.72rem;
   line-height: 1.1;
-  color: var(--text-muted);
+  color: #96A9CE;
 }
 
 .gear-readout {
@@ -221,16 +357,24 @@
   align-items: center;
   justify-content: center;
   min-width: 74px;
-  padding: 3px 8px;
-  border-radius: var(--radius-xs);
-  border: 1px solid #FF4D1A;
-  background: rgba(255, 77, 26, 0.14);
+  padding: 4px 8px;
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  background: linear-gradient(180deg, #2B1410 0%, #150B0D 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 84, 34, 0.78),
+    inset 0 1px 0 rgba(255, 198, 130, 0.32),
+    inset 0 -2px 0 rgba(6, 4, 8, 0.82);
   flex-shrink: 0;
 }
 
 .gear-readout.is-nitro {
-  border-color: var(--cyan);
-  background: rgba(0, 240, 255, 0.14);
+  background: linear-gradient(180deg, #0E2B40 0%, #081829 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 240, 255, 0.85),
+    inset 0 1px 0 rgba(170, 250, 255, 0.4),
+    inset 0 -2px 0 rgba(3, 8, 16, 0.85);
 }
 
 .gear-readout.is-pop {
@@ -242,7 +386,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   line-height: 1;
-  color: #FF8861;
+  color: #FF946B;
 }
 
 .gear-readout.is-nitro .gear-tag {
@@ -255,7 +399,7 @@
   font-weight: 800;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
-  color: var(--gold);
+  color: var(--gold-bright);
 }
 
 @keyframes gear-shift-pop {
@@ -285,25 +429,31 @@
 .gear-pip {
   text-align: center;
   padding: 2px 1px;
-  border-radius: 3px;
-  background: #070A13;
-  color: var(--text-muted);
+  border-radius: 0;
+  clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+  background: linear-gradient(180deg, #10182C 0%, #070B15 100%);
+  box-shadow: inset 0 0 0 1px rgba(68, 88, 134, 0.36);
+  color: #90A3CA;
   white-space: nowrap;
   overflow: hidden;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
 .gear-pip.is-passed {
-  background: #162039;
-  color: var(--text-secondary);
+  background: linear-gradient(180deg, #1E2C4D 0%, #131D36 100%);
+  box-shadow: inset 0 0 0 1px rgba(108, 136, 194, 0.42);
+  color: #CEDBF6;
 }
 
 .gear-pip.is-current {
-  background: #FF4D1A;
+  background: linear-gradient(180deg, #FF7A38 0%, #FF4612 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 188, 0.65);
   color: #06080F;
 }
 
 .gear-pip.is-nitro-pip.is-current {
-  background: var(--cyan);
+  background: linear-gradient(180deg, #6DF7FF 0%, #00D2E6 100%);
+  box-shadow: inset 0 1px 0 rgba(220, 253, 255, 0.75);
   color: #06080F;
 }
 
@@ -320,11 +470,12 @@
   gap: 6px;
   font-size: 0.72rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .nitro-meter-label {
   font-family: var(--font-body);
-  color: var(--text-secondary);
+  color: #B4C5E6;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -341,17 +492,22 @@
 }
 
 .nitro-track {
-  height: 7px;
-  border-radius: var(--radius-pill);
-  background: #06080F;
-  border: 1px solid var(--truss-hairline);
+  height: 8px;
+  border-radius: 0;
+  border: none;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  background: #050811;
+  box-shadow:
+    inset 0 0 0 1px #27365A,
+    inset 0 2px 3px rgba(0, 0, 0, 0.85);
   overflow: hidden;
 }
 
 .nitro-fill {
   height: 100%;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, #FF4D1A 0%, #FFB830 52%, #00F0FF 100%);
+  border-radius: 0;
+  background: linear-gradient(90deg, #FF4D1A 0%, #FFB830 50%, #00F0FF 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
   transition: width 320ms var(--ease-expo);
 }
 
@@ -687,37 +843,141 @@
   animation: encore-screen-flash 380ms var(--ease-expo) forwards;
 }
 
-/* Single-Thumb Street-Racing Control Deck */
+/* Single-Thumb Street-Racing Control Deck & Chamfered Telemetry Bay */
 .drift-deck {
+  position: relative;
   flex-shrink: 0;
   padding: 6px 11px max(9px, env(safe-area-inset-bottom));
-  background: #0B1120;
-  border-top: 1px solid var(--truss-hairline);
+  background: linear-gradient(180deg, #11182C 0%, #090E1A 56%, #060912 100%);
+  border-top: 1px solid #2D3C61;
+  box-shadow: inset 0 1px 0 rgba(255, 106, 43, 0.24);
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-/* Beveled Chamfered Motorsport ENGINE START / DRIFT Ignition Button */
+.drift-deck .deck-readouts {
+  padding: 4px 6px 8px;
+  border-bottom: 1px solid rgba(255, 92, 38, 0.28);
+  background: linear-gradient(180deg, rgba(22, 32, 56, 0.48) 0%, rgba(10, 15, 29, 0.1) 100%);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%, 0 8px);
+}
+
+.drift-deck .deck-metric-label {
+  color: #93A7CE;
+  letter-spacing: 0.04em;
+}
+
+.drift-deck .deck-metric-val--win {
+  color: var(--gold-bright);
+}
+
+.drift-deck .auto-menu {
+  border-radius: 5px;
+  background: linear-gradient(180deg, #17203A 0%, #0B1020 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 92, 38, 0.52),
+    inset 0 2px 0 rgba(0, 240, 255, 0.36),
+    var(--shadow-popover);
+}
+
+.drift-deck .auto-menu .btn-truss {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: linear-gradient(168deg, #25304A 0%, #12192B 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(108, 134, 186, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.84);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.drift-deck .auto-menu .btn-truss:hover:not(:disabled) {
+  background: linear-gradient(168deg, #173E5C 0%, #0C2338 100%);
+  color: var(--cyan);
+  box-shadow:
+    inset 0 0 0 1px var(--cyan),
+    inset 0 1px 0 rgba(160, 250, 255, 0.36),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.85);
+}
+
+/* Angled Motorsport Paddle-Shifter Bet Steppers */
+.drift-deck .bet-step-btn {
+  width: 28px;
+  height: 24px;
+  border-radius: 0;
+  border: none;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 7px);
+  background: linear-gradient(170deg, #2D3B5C 0%, #172036 56%, #0C1221 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(124, 152, 206, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.85);
+  color: var(--text-primary);
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease,
+    transform 110ms var(--ease-snap);
+}
+
+.drift-deck .bet-step-btn:last-of-type {
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+}
+
+.drift-deck .bet-step-btn:hover:not(:disabled) {
+  background: linear-gradient(170deg, #173E5C 0%, #0D263E 56%, #081829 100%);
+  color: var(--cyan);
+  box-shadow:
+    inset 0 0 0 1px var(--cyan),
+    inset 0 1px 0 rgba(160, 250, 255, 0.4),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.85);
+}
+
+.drift-deck .bet-step-btn:last-of-type:hover:not(:disabled) {
+  background: linear-gradient(170deg, #4B2114 0%, #2D120D 56%, #1A0A09 100%);
+  color: #FF9C72;
+  box-shadow:
+    inset 0 0 0 1px #FF5D26,
+    inset 0 1px 0 rgba(255, 206, 150, 0.42),
+    inset 0 -2px 0 rgba(12, 4, 4, 0.85);
+}
+
+.drift-deck .bet-step-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.92);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.88);
+}
+
+/* Beveled Chamfered Motorsport ENGINE START / NOS Ignition Button */
 .drift-spin-trigger {
   position: relative;
   width: 72px;
-  height: 68px;
+  height: 70px;
   clip-path: polygon(18% 0%, 82% 0%, 100% 18%, 100% 82%, 82% 100%, 18% 100%, 0% 82%, 0% 18%);
-  background: #FF4D1A;
-  padding: 2.5px;
+  background: linear-gradient(145deg, #FFD89B 0%, #FF6A2B 28%, #9A3012 68%, #2E1418 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.68);
+  padding: 3px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 140ms var(--ease-snap), filter 140ms ease;
+  transition: transform 130ms var(--ease-snap), filter 150ms ease, background 180ms ease;
 }
 
 .drift-spin-core {
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   clip-path: polygon(18% 0%, 82% 0%, 100% 18%, 100% 82%, 82% 100%, 18% 100%, 0% 82%, 0% 18%);
-  background: linear-gradient(180deg, #FFB830 0%, #FF571F 55%, #A61F00 100%);
+  background: linear-gradient(180deg, #FFC857 0%, #FF6826 52%, #C42B04 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.56),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.58),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.32);
   color: #06080F;
   display: flex;
   flex-direction: column;
@@ -730,31 +990,76 @@
   letter-spacing: 0.02em;
 }
 
+/* Recessed Cockpit Specular Highlight */
+.drift-spin-core::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 14%;
+  right: 14%;
+  height: 22px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.08) 60%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  clip-path: polygon(16% 0%, 84% 0%, 100% 100%, 0% 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.drift-spin-core > svg:not(.drift-spin-arc),
+.drift-spin-core > span {
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes drift-ignition-pulse {
+  0%, 100% { filter: brightness(1.06); }
+  50% { filter: brightness(1.18); }
+}
+
 .drift-spin-trigger:hover:not(:disabled) {
-  transform: scale(1.04);
-  filter: brightness(1.08);
+  transform: translateY(-1px) scale(1.045);
+  animation: drift-ignition-pulse 1.15s ease-in-out infinite;
 }
 
 .drift-spin-trigger:active:not(:disabled) {
-  transform: scale(0.94);
+  transform: translateY(2px) scale(0.94);
+  animation: none;
+}
+
+.drift-spin-trigger:active:not(:disabled) .drift-spin-core {
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.68),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.28);
 }
 
 .drift-spin-trigger.is-spinning {
-  background: var(--cyan);
+  background: linear-gradient(145deg, #D6FDFF 0%, #00F0FF 32%, #007E99 72%, #052638 100%);
 }
 
 .drift-spin-trigger.is-spinning .drift-spin-core {
-  background: #00D2E6;
+  background: linear-gradient(180deg, #9EFBFF 0%, #1CE8F8 50%, #0092AD 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.68),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.58),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.42);
   color: #06080F;
 }
 
 .drift-spin-trigger.is-hypertunnel {
-  background: #E02BFF;
+  background: linear-gradient(145deg, #F5B8FF 0%, #E02BFF 34%, #7A10A8 72%, #24053B 100%);
 }
 
 .drift-spin-trigger.is-hypertunnel .drift-spin-core {
-  background: #A91CD6;
-  color: var(--text-primary);
+  background: linear-gradient(180deg, #B52AE8 0%, #8614BA 54%, #4E0975 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.54),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.68),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.36);
+  color: #FFFFFF;
 }
 
 .drift-spin-arc {
@@ -763,48 +1068,106 @@
   width: calc(100% - 6px);
   height: calc(100% - 6px);
   pointer-events: none;
+  z-index: 1;
 }
 
+/* 45-degree Chamfered Motorsport Cockpit Rocker Switches */
 .drift-sub-btn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   height: 46px;
-  padding: 3px 2px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--truss-hairline);
-  background: #0E1528;
-  color: var(--text-secondary);
+  padding: 3px 4px 5px;
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  background: linear-gradient(168deg, #25304A 0%, #151C2F 48%, #0B101D 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(108, 134, 186, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.84);
+  color: #BCCBE8;
   font-family: var(--font-body);
   font-size: 0.72rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
   white-space: nowrap;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 110ms var(--ease-snap);
+}
+
+.drift-sub-btn::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 12px;
+  bottom: 4px;
+  height: 2.5px;
+  background: rgba(120, 148, 198, 0.26);
+  pointer-events: none;
+  transition: background-color 150ms ease;
 }
 
 .drift-sub-btn:hover:not(:disabled) {
-  border-color: var(--cyan);
+  background: linear-gradient(168deg, #2D3D61 0%, #19253F 50%, #0E1528 100%);
   color: var(--text-primary);
-  background: var(--bg-surface);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 240, 255, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.86);
+}
+
+.drift-sub-btn:hover:not(:disabled)::after {
+  background: rgba(0, 240, 255, 0.78);
+}
+
+.drift-sub-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.96);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 240, 255, 0.45),
+    inset 0 2px 5px rgba(0, 0, 0, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .drift-sub-btn.is-active {
-  border-color: var(--cyan);
-  background: var(--cyan-tint);
+  background: linear-gradient(168deg, #164161 0%, #0B2034 52%, #071525 100%);
   color: var(--cyan);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 240, 255, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.86);
+}
+
+.drift-sub-btn.is-active::after {
+  background: var(--cyan);
 }
 
 .drift-sub-btn.is-nitro-pass {
-  border-color: #FF4D1A;
-  background: rgba(255, 77, 26, 0.14);
-  color: #FF8861;
+  background: linear-gradient(155deg, #522014 0%, #2B110F 48%, #16090B 100%);
+  color: #FF9C72;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 92, 38, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.88);
+}
+
+.drift-sub-btn.is-nitro-pass::after {
+  background: linear-gradient(90deg, #FF4D1A 0%, #FFB830 100%);
 }
 
 .drift-sub-btn.is-nitro-pass:hover:not(:disabled) {
-  background: rgba(255, 77, 26, 0.28);
+  background: linear-gradient(155deg, #642818 0%, #381612 48%, #1E0B0D 100%);
   color: var(--text-primary);
+  box-shadow:
+    inset 0 0 0 1px #FF8A4C,
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.88);
 }
 
 /* Drift Win Overlay Variants */
@@ -856,19 +1219,202 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 12px;
-  border-radius: var(--radius-xs);
-  background: #FF4D1A;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  background: linear-gradient(180deg, #FFB84D 0%, #FF5D22 54%, #CC2D04 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 200, 0.65),
+    inset 0 -3px 0 rgba(78, 14, 0, 0.72),
+    inset 0 0 0 1px rgba(255, 212, 130, 0.38);
   color: #06080F;
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 700;
-  transition: background-color 140ms ease, transform 140ms var(--ease-snap);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  transition: filter 140ms ease, transform 120ms var(--ease-snap), box-shadow 140ms ease;
 }
 
-.drift-pyro-btn:hover {
-  background: #FF7247;
+.drift-pyro-btn:hover:not(:disabled) {
+  filter: brightness(1.09);
   transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 220, 0.8),
+    inset 0 -3px 0 rgba(78, 14, 0, 0.72),
+    inset 0 0 0 1px rgba(255, 232, 170, 0.55);
+}
+
+.drift-pyro-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.72);
+}
+
+/* Motorsport Race-Control Director Panel & Cockpit Modals */
+.drift-shell .director-panel {
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(19, 27, 48, 0.98) 0%, rgba(9, 13, 25, 0.98) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 92, 38, 0.52),
+    inset 0 2px 0 rgba(255, 184, 48, 0.45),
+    var(--shadow-modal);
+  scrollbar-width: thin;
+  scrollbar-color: #FF5D26 #060912;
+}
+
+.drift-shell .director-head {
+  border-bottom: 1px solid rgba(255, 92, 38, 0.3);
+}
+
+.drift-shell .director-title {
+  color: #FF875B;
+}
+
+.drift-shell .director-queue-badge {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: linear-gradient(180deg, rgba(54, 14, 68, 0.88) 0%, rgba(28, 8, 40, 0.94) 100%);
+  box-shadow: inset 0 0 0 1px rgba(224, 43, 255, 0.72);
+  color: #F4A3FF;
+}
+
+.drift-shell .director-btn {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: linear-gradient(168deg, #212C48 0%, #12192C 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(108, 134, 186, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.8);
+}
+
+.drift-shell .director-btn:hover {
+  background: linear-gradient(168deg, #173E5C 0%, #0C2338 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--cyan),
+    inset 0 1px 0 rgba(160, 250, 255, 0.34),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.84);
+}
+
+.drift-shell .director-btn.is-selected {
+  background: linear-gradient(155deg, #431B12 0%, #240E0D 100%);
+  box-shadow:
+    inset 0 0 0 1px #FF5D26,
+    inset 0 1px 0 rgba(255, 198, 130, 0.42),
+    inset 0 -2px 0 rgba(14, 4, 4, 0.86);
+  color: #FF9C72;
+}
+
+.drift-shell .director-foot {
+  border-top: 1px solid rgba(255, 92, 38, 0.28);
+}
+
+.drift-shell .director-foot .btn-truss {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: linear-gradient(168deg, #25304A 0%, #12192B 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(108, 134, 186, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.82);
+}
+
+.drift-shell dialog.pulse-dialog {
+  border-radius: 6px;
+  background: linear-gradient(180deg, #131B32 0%, #090E1C 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 92, 38, 0.48),
+    inset 0 2px 0 rgba(0, 240, 255, 0.42),
+    var(--shadow-modal);
+}
+
+.drift-shell dialog.pulse-dialog .dialog-head {
+  background: linear-gradient(180deg, #192441 0%, #0F162A 100%);
+  border-bottom: 1px solid rgba(255, 92, 38, 0.35);
+}
+
+.drift-shell dialog.pulse-dialog .dialog-body {
+  scrollbar-width: thin;
+  scrollbar-color: #FF5D26 #060912;
+}
+
+.drift-shell dialog.pulse-dialog .dialog-foot {
+  background: linear-gradient(180deg, #0F162A 0%, #090E1B 100%);
+  border-top: 1px solid rgba(58, 78, 122, 0.5);
+}
+
+.drift-shell dialog.pulse-dialog .dialog-close {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: linear-gradient(168deg, #25304A 0%, #12192B 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(108, 134, 186, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: #C8D6F4;
+}
+
+.drift-shell dialog.pulse-dialog .dialog-close:hover {
+  background: linear-gradient(168deg, #173E5C 0%, #0C2338 100%);
+  color: var(--cyan);
+  box-shadow: inset 0 0 0 1px var(--cyan);
+}
+
+.drift-shell dialog.pulse-dialog .btn-truss {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: linear-gradient(168deg, #222D49 0%, #12192B 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(108, 134, 186, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 0 rgba(4, 6, 12, 0.82);
+}
+
+.drift-shell dialog.pulse-dialog .btn-truss.is-active {
+  background: linear-gradient(155deg, #431B12 0%, #240E0D 100%);
+  color: #FF9C72;
+  box-shadow:
+    inset 0 0 0 1px #FF5D26,
+    inset 0 1px 0 rgba(255, 206, 150, 0.38),
+    inset 0 -2px 0 rgba(14, 4, 4, 0.86);
+}
+
+.drift-shell dialog.pulse-dialog .btn-gold {
+  border-radius: 0;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  background: linear-gradient(180deg, #FFC857 0%, #FF6826 58%, #CF3205 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 200, 0.65),
+    inset 0 -3px 0 rgba(78, 14, 0, 0.72);
+  color: #06080F;
+}
+
+.drift-shell .paytable-item {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  background: linear-gradient(168deg, #18213A 0%, #0E1426 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(72, 94, 142, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.drift-shell .paytable-art {
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: #070B16;
+}
+
+.drift-shell .payline-mini {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: #070B16;
+  box-shadow: inset 0 0 0 1px rgba(64, 84, 130, 0.48);
 }
 
 /* Mobile 390x844 Full-Screen Edge-to-Edge Portrait Cockpit */
@@ -902,7 +1448,7 @@
 
   .drift-spin-trigger {
     width: 68px;
-    height: 64px;
+    height: 68px;
   }
 
   .gear-ladder {
@@ -918,6 +1464,7 @@
   .drift-cell.is-winning,
   .drift-cell.is-nos-wild::after,
   .drift-cell.is-apex-scatter::after,
+  .drift-spin-trigger:hover:not(:disabled),
   .gear-readout.is-pop,
   .drift-win-tier-title {
     animation: none;

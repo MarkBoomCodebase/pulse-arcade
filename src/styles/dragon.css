@@ -9,6 +9,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  scrollbar-color: #9A6F2A #0D0912;
+}
+
+.dragon-stage * {
+  scrollbar-color: #9A6F2A #0D0912;
+}
+
+.dragon-stage :focus-visible {
+  outline: 2px solid #FFB830;
+  outline-offset: 2px;
 }
 
 /* Crisp unobstructed studio nocturnal temple backdrop (opacity 1, zero burying scrim) */
@@ -38,9 +48,10 @@
   height: min(874px, calc(100dvh - 24px));
   min-width: 344px;
   border-radius: var(--radius-lg);
-  border: 2px solid #9A6F2A;
+  border: 2px solid #B07E2E;
+  box-shadow: inset 0 0 0 1px rgba(255, 212, 112, 0.22);
   overflow: hidden;
-  background: #090A14;
+  background: #0B0811;
 }
 
 .dragon-shell {
@@ -49,24 +60,27 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #090A14;
+  background: linear-gradient(180deg, #130B14 0%, #090810 48%, #110A12 100%);
   color: var(--text-primary);
   overflow: hidden;
 }
 
 .dragon-shell.is-freespins {
-  background: #140814;
+  background: linear-gradient(180deg, #240A13 0%, #12060E 52%, #1E0811 100%);
 }
 
-/* Imperial Top Bar */
+/* Gilded Imperial Lacquer Top Bar */
 .dragon-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 7px 11px;
-  border-bottom: 1px solid #3B2F24;
-  background: rgba(8, 9, 18, 0.94);
+  border-bottom: 1px solid #5E4322;
+  background: linear-gradient(180deg, #1C0F18 0%, #0F0912 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 118, 0.22),
+    inset 0 -1px 0 rgba(255, 184, 48, 0.2);
   flex-shrink: 0;
   min-height: 38px;
 }
@@ -79,20 +93,21 @@
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--gold);
+  color: #FFD978;
   min-width: 0;
   white-space: nowrap;
 }
 
 .dragon-engine-pill {
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: 3px;
-  border: 1px solid #594528;
-  background: #18131A;
+  border: 1px solid #7D5B27;
+  background: linear-gradient(180deg, #26161C 0%, #150C13 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 148, 0.22);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--cyan);
+  color: #7CF5FF;
   white-space: nowrap;
 }
 
@@ -107,6 +122,110 @@
   flex-shrink: 0;
 }
 
+/* Imperial Top Bar & Chrome Seal Buttons */
+.dragon-stage .btn-truss {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(
+    5px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px),
+    0 5px
+  );
+  background: linear-gradient(180deg, #24141C 0%, #140B14 64%, #0C070F 100%);
+  color: #EAD8BA;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 184, 48, 0.3),
+    inset 0 1px 0 rgba(255, 228, 162, 0.22),
+    inset 0 -2px 0 rgba(5, 2, 10, 0.78);
+  transition:
+    transform 130ms var(--ease-snap),
+    background 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.dragon-stage .btn-truss:hover:not(:disabled) {
+  background: linear-gradient(180deg, #331C25 0%, #1E101B 64%, #130A13 100%);
+  color: #FFF6E0;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 200, 76, 0.62),
+    inset 0 1px 0 rgba(255, 236, 178, 0.34),
+    inset 0 -2px 0 rgba(5, 2, 10, 0.82);
+  transform: translateY(-1px);
+}
+
+.dragon-stage .btn-truss:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 184, 48, 0.45),
+    inset 0 2px 4px rgba(0, 0, 0, 0.72);
+}
+
+.dragon-stage .btn-truss.is-active,
+.dragon-stage .btn-truss[aria-pressed='true'] {
+  background: linear-gradient(180deg, #5A1522 0%, #3A0C16 62%, #24070E 100%);
+  color: #FFE4A3;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 194, 68, 0.68),
+    inset 0 1px 0 rgba(255, 234, 170, 0.34),
+    inset 0 -2px 0 rgba(20, 3, 7, 0.84);
+}
+
+.dragon-stage .btn-truss:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px #FFB830,
+    inset 0 -2px 0 rgba(5, 2, 10, 0.78);
+}
+
+.dragon-topbar .cab-icon-btn {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(
+    4px 0,
+    calc(100% - 4px) 0,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    0 calc(100% - 4px),
+    0 4px
+  );
+  background: linear-gradient(180deg, #25141C 0%, #150B14 100%);
+  color: #E4D0B0;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 184, 48, 0.3),
+    inset 0 -2px 0 rgba(5, 2, 10, 0.78);
+}
+
+.dragon-topbar .cab-icon-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #341D26 0%, #1F101A 100%);
+  color: #FFF4DC;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 202, 82, 0.62),
+    inset 0 -2px 0 rgba(5, 2, 10, 0.82);
+}
+
+.dragon-topbar .cab-icon-btn.is-gold {
+  background: linear-gradient(180deg, #4B2E0D 0%, #2C1906 100%);
+  color: #FFE08E;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 198, 72, 0.68),
+    inset 0 -2px 0 rgba(12, 6, 2, 0.84);
+}
+
+.dragon-topbar .cab-icon-btn.is-queued {
+  background: linear-gradient(180deg, #6A1524 0%, #3E0A14 100%);
+  color: #FFE4A8;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 134, 146, 0.68),
+    inset 0 -2px 0 rgba(18, 3, 7, 0.84);
+}
+
 /* Upper PixiJS v8 2.5D Breathing Dragon Arena (~30% height) */
 .dragon-arena {
   position: relative;
@@ -114,8 +233,15 @@
   min-height: 184px;
   flex-shrink: 0;
   background: #070810;
-  border-bottom: 1px solid #4A3822;
+  border-bottom: 1px solid #634723;
   overflow: hidden;
+}
+
+.dragon-arena .arena-mode-badge {
+  border-color: #705125;
+  background: rgba(18, 10, 15, 0.88);
+  color: #FFE19C;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 148, 0.2);
 }
 
 .dragon-arena-canvas {
@@ -135,7 +261,8 @@
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid #E63946;
-  background: rgba(24, 7, 14, 0.92);
+  background: linear-gradient(180deg, rgba(46, 10, 20, 0.94) 0%, rgba(22, 6, 12, 0.94) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 212, 118, 0.28);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -147,7 +274,7 @@
   font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 800;
-  color: var(--gold);
+  color: #FFE08E;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -168,14 +295,14 @@
   color: var(--cyan);
 }
 
-/* Middle Imperial Multiplier & Dragon Rage Strip */
+/* Carved Mahogany-Gold Imperial Multiplier & Dragon Rage Strip */
 .dragon-telemetry-bar {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 7px 11px;
-  background: #100E1B;
-  border-bottom: 1px solid #3D2F20;
+  background: #140C14;
+  border-bottom: 1px solid #593E20;
   flex-shrink: 0;
 }
 
@@ -184,27 +311,60 @@
   align-items: center;
   justify-content: center;
   min-width: 72px;
-  padding: 4px 10px;
+  padding: 5px 10px;
   border-radius: var(--radius-xs);
-  border: 1px solid var(--gold);
-  background: rgba(255, 184, 48, 0.14);
+  border: 1.5px solid #E5A636;
+  background: linear-gradient(180deg, #3B230E 0%, #1F110B 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 164, 0.36),
+    inset 0 -2px 0 rgba(10, 4, 6, 0.72);
   font-family: var(--font-display);
   font-size: clamp(1.7rem, 4.4vw, 2rem);
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--gold);
+  color: #FFE18C;
   flex-shrink: 0;
 }
 
 .dragon-mult-val.is-hot {
-  border-color: #FF4D4D;
-  background: rgba(230, 57, 70, 0.18);
-  color: #FF8585;
+  border-color: #FF5D6C;
+  background: linear-gradient(180deg, #54111E 0%, #2D0810 100%);
+  color: #FFE0B0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 198, 160, 0.34),
+    inset 0 -2px 0 rgba(18, 3, 7, 0.78);
 }
 
 .dragon-mult-val.is-pop {
   animation: mult-pop 340ms var(--ease-expo);
+}
+
+/* Imperial Medallion Multiplier Ladder Accents */
+.dragon-telemetry-bar .mult-ladder-step {
+  background: #140C14;
+  border: 1px solid #4A341E;
+  color: #C7B496;
+}
+
+.dragon-telemetry-bar .mult-ladder-step.is-passed {
+  background: #28171B;
+  border-color: #705025;
+  color: #ECDAC0;
+}
+
+.dragon-telemetry-bar .mult-ladder-step.is-current {
+  background: linear-gradient(180deg, #FFE28C 0%, #E09214 100%);
+  border-color: #FFF0B8;
+  color: #140804;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 224, 0.65);
+}
+
+.dragon-telemetry-bar .mult-ladder.is-freespins .mult-ladder-step.is-current {
+  background: linear-gradient(180deg, #D92338 0%, #940D1F 100%);
+  border-color: #FFD166;
+  color: #FFF8EB;
+  box-shadow: inset 0 1px 0 rgba(255, 214, 128, 0.4);
 }
 
 .dragon-rage-meter {
@@ -226,34 +386,40 @@
 
 .dragon-rage-title {
   font-family: var(--font-body);
-  color: #D8C7A8;
+  color: #DFCEA9;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .dragon-rage-meter.is-breath .dragon-rage-title {
-  color: var(--gold);
+  color: #FFE08E;
 }
 
 .dragon-rage-pct {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  color: var(--cyan);
+  color: #7CF5FF;
 }
 
 .dragon-rage-track {
-  height: 8px;
+  height: 9px;
   border-radius: var(--radius-pill);
-  background: #070811;
-  border: 1px solid #3D2F20;
+  background: #0A060D;
+  border: 1px solid #634623;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.82);
   overflow: hidden;
+}
+
+.dragon-rage-meter.is-breath .dragon-rage-track {
+  border-color: #FFB830;
 }
 
 .dragon-rage-fill {
   height: 100%;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, #C82333 0%, #FFB830 58%, #00F0FF 100%);
+  background: linear-gradient(90deg, #B81A2C 0%, #F59E1B 58%, #20EEFA 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.45);
   transition: width 340ms var(--ease-expo);
 }
 
@@ -273,13 +439,26 @@
   flex: 1;
   min-height: 0;
   border-radius: var(--radius-md);
-  border: 1.5px solid #6E5225;
-  background: #06070E;
+  border: 1.5px solid #8A6427;
+  background: #07060D;
+  box-shadow: inset 0 0 0 1px rgba(255, 198, 76, 0.16);
   overflow: hidden;
 }
 
 .dragon-reel-frame.is-freespins {
   border-color: #E63946;
+  box-shadow: inset 0 0 0 1px rgba(255, 114, 128, 0.28);
+}
+
+.dragon-stage .cascade-toast {
+  border-color: #FFB830;
+  background: rgba(20, 10, 16, 0.96);
+  color: #FFE18E;
+}
+
+.dragon-stage .cascade-toast--encore {
+  border-color: #FF4D5E;
+  color: #FFD6A6;
 }
 
 .dragon-reels-canvas {
@@ -302,22 +481,119 @@
 .dragon-deck {
   flex-shrink: 0;
   padding: 7px 11px max(10px, env(safe-area-inset-bottom));
-  background: #0D0B16;
-  border-top: 1px solid #3D2F20;
+  background: linear-gradient(180deg, #170E17 0%, #0D0810 100%);
+  border-top: 1px solid #5C4120;
+  box-shadow: inset 0 1px 0 rgba(255, 204, 96, 0.22);
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
 
-/* Sculpted Crimson-Gold Imperial Gong SPIN Medallion */
+.dragon-deck .deck-readouts {
+  border-bottom: 1px solid #3B291A;
+}
+
+.dragon-deck .deck-metric-label {
+  color: #C4B094;
+}
+
+.dragon-deck .deck-metric-val {
+  color: #FBF2E2;
+}
+
+.dragon-deck .deck-metric-val--win {
+  color: #FFD466;
+}
+
+.dragon-deck .auto-menu {
+  border: none;
+  background: linear-gradient(180deg, #21121A 0%, #120911 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 192, 68, 0.42),
+    var(--shadow-popover);
+}
+
+.dragon-deck .auto-menu-title {
+  color: #E8D4B2;
+}
+
+/* Octagonal Carved Imperial Coin Bet Steppers */
+.dragon-deck .bet-step-btn {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(
+    29% 0%,
+    71% 0%,
+    100% 29%,
+    100% 71%,
+    71% 100%,
+    29% 100%,
+    0% 71%,
+    0% 29%
+  );
+  background: radial-gradient(circle at 36% 28%, #4F351A 0%, #2B1B0F 62%, #170D08 100%);
+  color: #FFE08E;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(242, 182, 66, 0.74),
+    inset 0 1px 0 rgba(255, 236, 178, 0.42),
+    inset 0 -2px 0 rgba(7, 3, 2, 0.86);
+  transition:
+    transform 130ms var(--ease-snap),
+    background 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.dragon-deck .bet-step-btn:hover:not(:disabled) {
+  background: radial-gradient(circle at 36% 28%, #684620 0%, #3A2412 62%, #1F120A 100%);
+  color: #FFF6DC;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 212, 102, 0.92),
+    inset 0 1px 0 rgba(255, 245, 204, 0.54),
+    inset 0 -2px 0 rgba(7, 3, 2, 0.86);
+  transform: translateY(-1px);
+}
+
+.dragon-deck .bet-step-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.94);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(226, 162, 52, 0.7),
+    inset 0 2px 4px rgba(0, 0, 0, 0.78);
+}
+
+.dragon-deck .bet-step-btn:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px #FFB830,
+    inset 0 -2px 0 rgba(7, 3, 2, 0.86);
+}
+
+@keyframes dragon-gong-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Sculpted Embossed Imperial Bronze & Crimson Temple Gong Medallion */
 .dragon-spin-trigger {
   position: relative;
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  border: 2.5px solid var(--gold);
-  background: radial-gradient(circle at 35% 28%, #FFE28C 0%, #D98614 44%, #8F1B2B 100%);
-  color: #070810;
+  border: 2.5px solid #F2B642;
+  background: radial-gradient(
+    circle at 50% 44%,
+    #FFE8A3 0%,
+    #EBA228 44%,
+    #AD4B16 74%,
+    #6B1320 100%
+  );
+  color: #120608;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.68),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.62),
+    inset 0 0 0 3px rgba(86, 26, 10, 0.44);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -327,70 +603,259 @@
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.03em;
-  transition: transform 140ms var(--ease-snap), filter 140ms ease;
+  transition:
+    transform 140ms var(--ease-snap),
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    filter 140ms ease;
+}
+
+/* Concentric Embossed Inner Temple Gong Ring */
+.dragon-spin-trigger::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(64, 16, 8, 0.54);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 232, 164, 0.36),
+    inset 0 1px 2px rgba(0, 0, 0, 0.36);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Warm Domed Lacquer Specular Sheen */
+.dragon-spin-trigger::after {
+  content: '';
+  position: absolute;
+  inset: 3px 8px auto 8px;
+  height: 44%;
+  border-radius: 50% 50% 42% 42% / 76% 76% 24% 24%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 250, 224, 0.46) 0%,
+    rgba(255, 224, 140, 0.16) 56%,
+    rgba(255, 224, 140, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dragon-spin-trigger > svg,
+.dragon-spin-trigger > span:not(.spin-auto-badge) {
+  position: relative;
+  z-index: 2;
+}
+
+.dragon-spin-trigger .spin-auto-badge {
+  z-index: 4;
+  background: #160A0E;
+  border-color: #FFB830;
+  color: #FFE4A3;
 }
 
 .dragon-spin-trigger:hover:not(:disabled) {
-  transform: scale(1.04);
-  filter: brightness(1.08);
+  transform: translateY(-1px) scale(1.04);
+  border-color: #FFE291;
+  filter: brightness(1.06);
 }
 
 .dragon-spin-trigger:active:not(:disabled) {
-  transform: scale(0.94);
+  transform: translateY(2px) scale(0.94);
+  box-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.72),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.36),
+    inset 0 0 0 3px rgba(72, 18, 8, 0.56);
 }
 
+/* Electric Jade-Cyan Surge when Spinning */
 .dragon-spin-trigger.is-spinning {
-  border-color: var(--cyan);
-  background: #00C6D9;
-  color: #06080F;
+  border-color: #7CFBFF;
+  background: radial-gradient(
+    circle at 50% 42%,
+    #C4FFFF 0%,
+    #1CE8F0 46%,
+    #008FA6 82%,
+    #044659 100%
+  );
+  color: #041318;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.72),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.58),
+    inset 0 0 0 3px rgba(0, 74, 92, 0.42);
 }
 
+.dragon-spin-trigger.is-spinning::before {
+  border-color: rgba(4, 34, 42, 0.56);
+  box-shadow:
+    inset 0 0 0 2px rgba(210, 255, 255, 0.48),
+    inset 0 1px 2px rgba(0, 0, 0, 0.36);
+  animation: dragon-gong-spin 2.4s linear infinite;
+}
+
+.dragon-spin-trigger.is-spinning::after {
+  background: linear-gradient(
+    180deg,
+    rgba(232, 255, 255, 0.54) 0%,
+    rgba(124, 248, 255, 0.18) 56%,
+    rgba(124, 248, 255, 0) 100%
+  );
+}
+
+.dragon-spin-trigger.is-spinning:active:not(:disabled) {
+  box-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.72),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.42),
+    inset 0 0 0 3px rgba(0, 62, 78, 0.52);
+}
+
+/* Blazing Imperial Crimson Dragon-Fire State in Free Spins */
 .dragon-spin-trigger.is-freespins {
-  border-color: #FF6B7A;
-  background: #B81D33;
-  color: var(--text-primary);
+  border-color: #FFD166;
+  background: radial-gradient(
+    circle at 50% 42%,
+    #C21A2E 0%,
+    #960E20 48%,
+    #630715 84%,
+    #38040C 100%
+  );
+  color: #FFF9ED;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.38),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 3px rgba(255, 168, 54, 0.42);
 }
 
+.dragon-spin-trigger.is-freespins::before {
+  border-color: rgba(255, 214, 112, 0.74);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 130, 72, 0.36),
+    inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  animation: dragon-gong-spin 4.6s linear infinite;
+}
+
+.dragon-spin-trigger.is-freespins::after {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 224, 152, 0.34) 0%,
+    rgba(255, 110, 92, 0.14) 56%,
+    rgba(255, 110, 92, 0) 100%
+  );
+}
+
+.dragon-spin-trigger.is-freespins:active:not(:disabled) {
+  box-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.76),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.32),
+    inset 0 0 0 3px rgba(255, 148, 52, 0.44);
+}
+
+/* Ornate 4-Corner Notched Imperial Palace Carved Lacquer Seals */
 .dragon-sub-btn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   height: 46px;
-  padding: 3px 2px;
-  border-radius: var(--radius-sm);
-  border: 1px solid #3D2F24;
-  background: #141120;
-  color: #C7B9A0;
+  padding: 4px 3px 6px;
+  border-radius: 0;
+  border: none;
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  background: linear-gradient(180deg, #27151D 0%, #160C15 58%, #0E0810 100%);
+  color: #E6D4B6;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 184, 48, 0.28),
+    inset 0 1px 0 rgba(255, 226, 154, 0.22),
+    inset 0 -3px 0 rgba(5, 2, 10, 0.75);
   font-family: var(--font-body);
   font-size: 0.72rem;
   font-weight: 700;
   white-space: nowrap;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  transition:
+    transform 130ms var(--ease-snap),
+    background 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .dragon-sub-btn:hover:not(:disabled) {
-  border-color: var(--gold);
-  color: var(--text-primary);
-  background: #1C172C;
+  background: linear-gradient(180deg, #351C25 0%, #20101B 60%, #140A13 100%);
+  color: #FFF4DC;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 198, 72, 0.58),
+    inset 0 1px 0 rgba(255, 234, 174, 0.34),
+    inset 0 -3px 0 rgba(5, 2, 10, 0.8);
+  transform: translateY(-1px);
 }
 
+.dragon-sub-btn:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 184, 48, 0.44),
+    inset 0 2px 4px rgba(0, 0, 0, 0.74),
+    inset 0 -1px 0 rgba(255, 210, 120, 0.16);
+}
+
+.dragon-sub-btn:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px #FFB830,
+    inset 0 -3px 0 rgba(5, 2, 10, 0.75);
+}
+
+/* Jade-Cyan Sanctuary Active Seal */
 .dragon-sub-btn.is-active {
-  border-color: var(--cyan);
-  background: var(--cyan-tint);
-  color: var(--cyan);
+  background: linear-gradient(180deg, #10424C 0%, #092832 58%, #05171F 100%);
+  color: #8CF9FF;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 240, 255, 0.72),
+    inset 0 1px 0 rgba(168, 252, 255, 0.42),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.76);
 }
 
+.dragon-sub-btn.is-active:hover:not(:disabled) {
+  background: linear-gradient(180deg, #15525E 0%, #0C323E 58%, #061D26 100%);
+  color: #D4FDFF;
+  box-shadow:
+    inset 0 0 0 1px rgba(96, 248, 255, 0.88),
+    inset 0 1px 0 rgba(204, 254, 255, 0.52),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.78);
+}
+
+/* Royal Vermilion-Gold Lacquer Seal (Dragon Pass) */
 .dragon-sub-btn.is-pass {
-  border-color: #C82333;
-  background: rgba(200, 35, 51, 0.16);
-  color: #FF8C94;
+  background: linear-gradient(180deg, #7A1828 0%, #4E0D1A 58%, #300710 100%);
+  color: #FFE4A3;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 192, 68, 0.62),
+    inset 0 1px 0 rgba(255, 232, 168, 0.36),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.78);
 }
 
 .dragon-sub-btn.is-pass:hover:not(:disabled) {
-  background: rgba(200, 35, 51, 0.3);
-  color: var(--text-primary);
+  background: linear-gradient(180deg, #941E30 0%, #611020 58%, #3D0915 100%);
+  color: #FFF6DC;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 214, 102, 0.84),
+    inset 0 1px 0 rgba(255, 242, 194, 0.48),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.8);
+}
+
+.dragon-sub-btn.is-pass:active:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 192, 68, 0.65),
+    inset 0 2px 5px rgba(0, 0, 0, 0.78),
+    inset 0 -1px 0 rgba(255, 222, 140, 0.24);
 }
 
 /* Dragon 4-Tier Win Celebration Overlay */
@@ -434,6 +899,187 @@
 
 .dragon-win-overlay--EUPHORIA .dragon-win-title {
   color: #FF8585;
+}
+
+/* Imperial Lacquer Director Panel, Alerts & Modals */
+.dragon-stage .cabinet-alert {
+  background: #2C0D16;
+  border-color: #D63447;
+  color: #FFE4DC;
+}
+
+.dragon-stage .director-panel {
+  border: none;
+  background: linear-gradient(180deg, rgba(28, 14, 22, 0.98) 0%, rgba(14, 8, 15, 0.98) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(226, 168, 58, 0.44),
+    var(--shadow-modal);
+}
+
+.dragon-stage .director-head,
+.dragon-stage .director-foot {
+  border-color: #4D351C;
+}
+
+.dragon-stage .director-title {
+  color: #FFE08E;
+}
+
+.dragon-stage .director-sub {
+  color: #D4C0A2;
+}
+
+.dragon-stage .director-queue-badge {
+  border-color: #C82333;
+  background: #2D0C14;
+  color: #FFD9A0;
+}
+
+.dragon-stage .director-pyro-btn {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  background: linear-gradient(180deg, #FFE28C 0%, #E59816 62%, #B86504 100%);
+  color: #140804;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 232, 0.72),
+    inset 0 -3px 0 rgba(68, 30, 0, 0.65);
+}
+
+.dragon-stage .director-pyro-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.dragon-stage .director-btn {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(
+    5px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px),
+    0 5px
+  );
+  background: linear-gradient(180deg, #25141C 0%, #150B14 100%);
+  color: #ECE0CA;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 184, 48, 0.26),
+    inset 0 -2px 0 rgba(5, 2, 10, 0.76);
+}
+
+.dragon-stage .director-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #341C26 0%, #1F101A 100%);
+  color: #FFF6E0;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 204, 82, 0.62),
+    inset 0 -2px 0 rgba(5, 2, 10, 0.8);
+}
+
+.dragon-stage .director-btn.is-selected {
+  background: linear-gradient(180deg, #621523 0%, #3E0B16 100%);
+  color: #FFE4A3;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 200, 74, 0.76),
+    inset 0 -2px 0 rgba(20, 3, 7, 0.84);
+}
+
+.dragon-stage dialog.pulse-dialog {
+  background: #140B14;
+  color: #F9F1E4;
+  box-shadow:
+    inset 0 0 0 1px rgba(212, 155, 48, 0.42),
+    var(--shadow-modal);
+}
+
+.dragon-stage .dialog-head {
+  background: linear-gradient(180deg, #23131C 0%, #160C14 100%);
+  border-bottom-color: #543B1E;
+}
+
+.dragon-stage .dialog-title {
+  color: #FFE08E;
+}
+
+.dragon-stage .dialog-close {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(
+    5px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px),
+    0 5px
+  );
+  background: linear-gradient(180deg, #27151D 0%, #160C14 100%);
+  color: #E8D4B2;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 184, 48, 0.34),
+    inset 0 -2px 0 rgba(5, 2, 10, 0.76);
+}
+
+.dragon-stage .dialog-close:hover {
+  background: linear-gradient(180deg, #371E28 0%, #21111C 100%);
+  color: #FFF6E0;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 206, 86, 0.68),
+    inset 0 -2px 0 rgba(5, 2, 10, 0.8);
+}
+
+.dragon-stage .dialog-foot {
+  background: #170C15;
+  border-top-color: #543B1E;
+}
+
+.dragon-stage .paytable-item {
+  border-color: #4D361D;
+  background: #1B1018;
+}
+
+.dragon-stage .spec-kv,
+.dragon-stage .payline-mini {
+  border-color: #4A341C;
+  background: #1B1018;
+}
+
+.dragon-stage .btn-gold {
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  background: linear-gradient(180deg, #FFE28C 0%, #E59816 64%, #B86504 100%);
+  color: #140804;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 232, 0.72),
+    inset 0 -3px 0 rgba(68, 30, 0, 0.65);
+}
+
+.dragon-stage .btn-gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
 }
 
 /* Studio Symbol Thumbnail inside DragonPaytableModal */
@@ -490,6 +1136,7 @@
     min-width: 0;
     border: none;
     border-radius: 0;
+    box-shadow: none;
   }
 
   .dragon-arena {
@@ -505,7 +1152,19 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dragon-mult-val.is-pop,
-  .dragon-win-title {
+  .dragon-win-title,
+  .dragon-spin-trigger.is-spinning::before,
+  .dragon-spin-trigger.is-freespins::before {
     animation: none;
+  }
+
+  .dragon-spin-trigger,
+  .dragon-sub-btn,
+  .dragon-deck .bet-step-btn,
+  .dragon-stage .btn-truss,
+  .dragon-stage .director-pyro-btn,
+  .dragon-stage .director-btn,
+  .dragon-stage .btn-gold {
+    transition: none;
   }
 }

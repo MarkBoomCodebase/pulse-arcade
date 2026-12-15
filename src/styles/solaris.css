@@ -43,18 +43,25 @@
   z-index: 2;
   width: 100%;
   max-width: 454px;
-  background: #0b1022;
-  border: 1px solid #354778;
+  background: linear-gradient(180deg, #101835 0%, #0a1024 44%, #070b1a 100%);
+  border: 1px solid #445c96;
   border-radius: 18px;
   padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  box-shadow: 0 18px 42px rgba(2, 4, 14, 0.84);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.3),
+    inset 0 0 0 1px rgba(108, 144, 218, 0.14),
+    0 18px 42px rgba(0, 0, 0, 0.84);
 }
 
 .solaris-stage-page.is-eclipse .solaris-cabinet {
-  border-color: #ffb830;
+  border-color: #f0b232;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 168, 0.56),
+    inset 0 0 0 1px rgba(255, 196, 68, 0.2),
+    0 18px 42px rgba(0, 0, 0, 0.86);
 }
 
 @keyframes solarisShakeSm {
@@ -82,7 +89,8 @@
   justify-content: space-between;
   gap: 8px;
   min-height: 38px;
-  padding: 2px 4px;
+  padding: 2px 4px 7px;
+  border-bottom: 1px solid rgba(217, 161, 52, 0.28);
 }
 
 .solaris-topbar-left {
@@ -97,23 +105,56 @@
   align-items: center;
   gap: 5px;
   height: 32px;
-  padding: 0 10px;
-  border-radius: 9px;
-  border: 1px solid #314373;
-  background: #121a35;
-  color: #e4ecff;
+  padding: 0 11px;
+  border-radius: 0;
+  clip-path: polygon(
+    5px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px),
+    0 5px
+  );
+  border: 1px solid #445d96;
+  background: linear-gradient(180deg, #1b2852 0%, #101936 58%, #0b1125 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.3),
+    inset 0 -2px 0 rgba(4, 6, 18, 0.82);
+  color: #eaf2ff;
   font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.solaris-nav-btn:hover {
+  border-color: #6b88c9;
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.solaris-nav-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.78),
+    inset 0 -1px 0 rgba(255, 224, 130, 0.22);
+}
+
+.solaris-nav-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #ffd76b;
 }
 
 .solaris-brand-title {
   font-family: var(--font-display);
   font-size: 0.86rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #ffd76b;
+  letter-spacing: 0.07em;
+  color: #ffe080;
+  text-shadow: 0 1px 0 rgba(20, 10, 0, 0.72);
   white-space: nowrap;
 }
 
@@ -131,26 +172,69 @@
   gap: 4px;
   min-width: 32px;
   height: 32px;
-  padding: 0 8px;
-  border-radius: 9px;
-  border: 1px solid #2c3e6b;
-  background: #111932;
-  color: #cddbff;
+  padding: 0 9px;
+  border-radius: 0;
+  clip-path: polygon(
+    5px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px),
+    0 5px
+  );
+  border: 1px solid #3c538a;
+  background: linear-gradient(180deg, #19264d 0%, #0f1833 58%, #0a1023 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.28),
+    inset 0 -2px 0 rgba(4, 6, 18, 0.82);
+  color: #dce7ff;
   font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.solaris-top-btn:hover {
+  border-color: #6b88c9;
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.solaris-top-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.78),
+    inset 0 -1px 0 rgba(255, 224, 130, 0.2);
+}
+
+.solaris-top-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #ffd76b;
 }
 
 .solaris-top-btn.is-live {
-  border-color: #00f0ff;
-  color: #6df4ff;
+  border-color: #29efff;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(0, 240, 255, 0.26) 0%, transparent 66%),
+    linear-gradient(180deg, #0d4057 0%, #07283a 58%, #051c29 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(164, 252, 255, 0.56),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.84);
+  color: #a6f9ff;
 }
 
 .solaris-top-btn.is-armed {
-  border-color: #ffb830;
-  color: #ffd870;
-  background: #291c07;
+  border-color: #f5b93a;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 198, 72, 0.26) 0%, transparent 66%),
+    linear-gradient(180deg, #4b310b 0%, #2d1c06 58%, #1e1204 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 152, 0.54),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.86);
+  color: #ffe38e;
 }
 
 /* 3D Rigged Solaris Deity Arena */
@@ -163,7 +247,14 @@
   background-color: #070914;
   background-size: cover;
   background-position: center;
-  border: 1px solid #35497d;
+  border: 1px solid #49639e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.3),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.76);
+}
+
+.solaris-stage-page.is-eclipse .solaris-arena-wrap {
+  border-color: #ebb034;
 }
 
 .solaris-arena-canvas {
@@ -184,16 +275,30 @@
 .solaris-hud-chip {
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 7px;
-  background: rgba(7, 9, 20, 0.84);
-  border: 1px solid #30477a;
-  color: #9fe8ff;
+  letter-spacing: 0.03em;
+  padding: 3px 9px;
+  border-radius: 0;
+  clip-path: polygon(
+    5px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px),
+    0 5px
+  );
+  background: linear-gradient(180deg, rgba(16, 26, 56, 0.92), rgba(7, 11, 26, 0.94));
+  border: 1px solid #3f5d9a;
+  box-shadow: inset 0 1px 0 rgba(160, 232, 255, 0.28);
+  color: #a8eeff;
 }
 
 .solaris-hud-chip--gold {
-  border-color: #a8761c;
-  color: #ffe085;
+  border-color: #d49a28;
+  background: linear-gradient(180deg, rgba(58, 37, 8, 0.92), rgba(28, 16, 4, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 228, 144, 0.44);
+  color: #ffe48f;
 }
 
 /* Status & Eclipse Global Multiplier Strip */
@@ -202,37 +307,56 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 9px;
-  border-radius: 10px;
-  background: #101730;
-  border: 1px solid #2b3c69;
+  padding: 6px 11px;
+  border-radius: 0;
+  clip-path: polygon(
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    7px 100%,
+    0 calc(100% - 7px),
+    0 7px
+  );
+  background: linear-gradient(90deg, #131e40 0%, #0e1630 50%, #142044 100%);
+  border: 1px solid #3c548c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.3),
+    inset 0 -2px 0 rgba(4, 6, 18, 0.78);
 }
 
 .solaris-status-bar.is-eclipse {
-  background: #241807;
-  border-color: #d4941e;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 198, 72, 0.26) 0%, transparent 66%),
+    linear-gradient(90deg, #3c2507 0%, #241605 50%, #3c2507 100%);
+  border-color: #f0b232;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 152, 0.56),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.84);
 }
 
 .solaris-status-pill {
   font-size: 0.75rem;
   font-weight: 800;
-  color: #ffd870;
+  letter-spacing: 0.03em;
+  color: #ffe182;
   white-space: nowrap;
 }
 
 .solaris-status-msg {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #a4bce3;
+  color: #b8cef0;
   text-align: right;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.solaris-status-msg.tone-win { color: #6ef4ff; }
-.solaris-status-msg.tone-orb { color: #ffe48f; }
-.solaris-status-msg.tone-fs { color: #ff9bc0; }
+.solaris-status-msg.tone-win { color: #84f6ff; }
+.solaris-status-msg.tone-orb { color: #ffe89b; }
+.solaris-status-msg.tone-fs { color: #ffadd0; }
 
 /* 6x5 GPU PixiJS Reel Bezel */
 .solaris-reels-bezel {
@@ -242,11 +366,17 @@
   border-radius: 14px;
   overflow: hidden;
   background: #070914;
-  border: 1.5px solid #3a5087;
+  border: 1.5px solid #b88628;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 232, 158, 0.34),
+    inset 0 0 16px rgba(0, 0, 0, 0.8);
 }
 
 .solaris-reels-bezel.is-eclipse {
-  border-color: #ffb830;
+  border-color: #ffd364;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(126, 249, 255, 0.45),
+    inset 0 0 16px rgba(0, 0, 0, 0.72);
 }
 
 .solaris-reels-canvas {
@@ -261,23 +391,59 @@
   justify-content: space-between;
   gap: 8px;
   padding: 7px 10px;
-  border-radius: 10px;
-  background: #2d1222;
-  border: 1px solid #d44270;
-  color: #ffd4e3;
+  border-radius: 0;
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  background: linear-gradient(90deg, #351326 0%, #260d1c 100%);
+  border: 1px solid #df4c7c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 168, 198, 0.28),
+    inset 0 -2px 0 rgba(14, 4, 10, 0.8);
+  color: #ffdce8;
   font-size: 0.78rem;
   font-weight: 600;
 }
 
 .solaris-alert-bar button {
-  padding: 4px 10px;
-  border-radius: 7px;
-  border: none;
-  background: #ffb830;
-  color: #160c00;
+  padding: 5px 11px;
+  border-radius: 0;
+  clip-path: polygon(
+    5px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px),
+    0 5px
+  );
+  border: 1px solid #ffe494;
+  background: linear-gradient(180deg, #ffda6e 0%, #f2a218 60%, #c87404 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 224, 0.72),
+    inset 0 -2px 0 rgba(78, 34, 0, 0.7);
+  color: #180b00;
   font-weight: 800;
   font-size: 0.75rem;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.solaris-alert-bar button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.solaris-alert-bar button:active {
+  transform: translateY(1px);
 }
 
 /* Control Deck */
@@ -296,23 +462,67 @@
 
 .solaris-ante-btn,
 .solaris-buy-btn {
+  position: relative;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   gap: 2px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  border: 1px solid #2f4373;
-  background: #111a34;
-  color: #e4eeff;
+  padding: 7px 11px;
+  border-radius: 0;
+  clip-path: polygon(
+    9px 0,
+    calc(100% - 9px) 0,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0 calc(100% - 9px),
+    0 9px
+  );
+  border: 1px solid #445d96;
+  background:
+    radial-gradient(ellipse at 24% 0%, rgba(255, 224, 130, 0.12) 0%, transparent 56%),
+    linear-gradient(180deg, #1d2a55 0%, #111a38 56%, #0a1024 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.34),
+    inset 0 -3px 0 rgba(4, 6, 18, 0.78),
+    inset 0 0 0 1px rgba(108, 146, 224, 0.14);
+  color: #edf3ff;
   cursor: pointer;
   text-align: left;
+  transition: transform 0.14s ease, filter 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.solaris-ante-btn:hover:not(:disabled),
+.solaris-buy-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.solaris-ante-btn:active:not(:disabled),
+.solaris-buy-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.78),
+    inset 0 -1px 0 rgba(255, 224, 130, 0.24);
+}
+
+.solaris-ante-btn:focus-visible,
+.solaris-buy-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #ffd76b;
 }
 
 .solaris-ante-btn.is-active {
-  border-color: #00f0ff;
-  background: #08293b;
+  border-color: #2cf2ff;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(0, 240, 255, 0.34) 0%, transparent 66%),
+    linear-gradient(180deg, #0d455e 0%, #07293c 56%, #051c2b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(176, 253, 255, 0.72),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.86);
 }
 
 .solaris-ante-title {
@@ -321,41 +531,96 @@
   gap: 5px;
   font-size: 0.75rem;
   font-weight: 800;
-  color: #74f2ff;
+  color: #8bf6ff;
+}
+
+.solaris-ante-btn.is-active .solaris-ante-title {
+  color: #c2fdff;
 }
 
 .solaris-ante-sub {
   font-size: 0.75rem;
-  color: #9cb4dc;
+  color: #b7ccf0;
+}
+
+.solaris-ante-btn.is-active .solaris-ante-sub {
+  color: #d4f7ff;
 }
 
 .solaris-buy-btn {
-  border-color: #9c6f1a;
-  background: #241907;
+  border-color: #d9a134;
+  background:
+    radial-gradient(ellipse at 28% 8%, rgba(255, 226, 134, 0.32) 0%, transparent 60%),
+    linear-gradient(180deg, #52350c 0%, #311f06 56%, #1f1304 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 152, 0.56),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.86);
+}
+
+.solaris-buy-btn:hover:not(:disabled) {
+  border-color: #ffd366;
+}
+
+.solaris-buy-btn:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.84),
+    inset 0 -1px 0 rgba(255, 224, 130, 0.34);
 }
 
 .solaris-buy-label {
   font-size: 0.75rem;
   font-weight: 800;
-  color: #ffd870;
+  color: #ffe286;
 }
 
 .solaris-buy-cost {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #f7e9c3;
+  color: #fff4d6;
 }
 
 .solaris-info-btn {
   width: 42px;
-  border-radius: 10px;
-  border: 1px solid #2f4373;
-  background: #111a34;
-  color: #cde0ff;
+  border-radius: 0;
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  border: 1px solid #425a94;
+  background: linear-gradient(180deg, #1b2852 0%, #101835 58%, #0a1024 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.34),
+    inset 0 -3px 0 rgba(4, 6, 18, 0.8);
+  color: #e4eeff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.solaris-info-btn:hover {
+  border-color: #7090d4;
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.solaris-info-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.78),
+    inset 0 -1px 0 rgba(255, 224, 130, 0.22);
+}
+
+.solaris-info-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #ffd76b;
 }
 
 .solaris-ante-btn:disabled,
@@ -369,9 +634,9 @@
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 6px;
-  padding: 6px 4px;
-  border-top: 1px solid #24345c;
-  border-bottom: 1px solid #24345c;
+  padding: 7px 4px;
+  border-top: 1px solid rgba(217, 161, 52, 0.34);
+  border-bottom: 1px solid rgba(217, 161, 52, 0.34);
 }
 
 .solaris-stat {
@@ -386,7 +651,8 @@
 .solaris-stat-label {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #91a9d4;
+  letter-spacing: 0.05em;
+  color: #a4bce2;
 }
 
 .solaris-stat-val-row {
@@ -405,16 +671,45 @@
 .solaris-stat-value--cyan { color: #61f0ff; }
 
 .solaris-mini-topup {
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  border: 1px solid #35578a;
-  background: #13284a;
-  color: #72f2ff;
+  width: 22px;
+  height: 22px;
+  border-radius: 0;
+  clip-path: polygon(
+    5px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px),
+    0 5px
+  );
+  border: 1px solid #3c7ea8;
+  background: linear-gradient(180deg, #164066 0%, #0d2845 58%, #081a30 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(154, 246, 255, 0.5),
+    inset 0 -2px 0 rgba(3, 10, 22, 0.86);
+  color: #96f7ff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+}
+
+.solaris-mini-topup:hover {
+  border-color: #62efff;
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.solaris-mini-topup:active {
+  transform: translateY(1px);
+}
+
+.solaris-mini-topup:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #ffd76b;
 }
 
 /* Primary Spin Row */
@@ -426,11 +721,26 @@
 }
 
 .solaris-side-btn {
+  min-width: 0;
   height: 44px;
-  border-radius: 12px;
-  border: 1px solid #2c3f6e;
-  background: #101830;
-  color: #d4e3ff;
+  padding: 0 8px;
+  border-radius: 0;
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  border: 1px solid #3f5790;
+  background: linear-gradient(180deg, #1a2750 0%, #0f1733 58%, #0a1023 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.3),
+    inset 0 -3px 0 rgba(4, 6, 18, 0.82);
+  color: #e4eeff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -439,25 +749,82 @@
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.solaris-side-btn:hover {
+  border-color: #6d8bcf;
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.solaris-side-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.8),
+    inset 0 -1px 0 rgba(255, 224, 130, 0.22);
+}
+
+.solaris-side-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #ffd76b;
 }
 
 .solaris-side-btn.is-active {
-  border-color: #00f0ff;
-  background: #0a2d40;
-  color: #8df7ff;
+  border-color: #2cf2ff;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(0, 240, 255, 0.32) 0%, transparent 66%),
+    linear-gradient(180deg, #0d445d 0%, #072b3e 56%, #051d2b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(172, 253, 255, 0.68),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.86);
+  color: #b4fbff;
 }
 
 .solaris-step-btn {
   width: 40px;
   height: 40px;
-  border-radius: 11px;
-  border: 1px solid #32487a;
-  background: #131f3d;
-  color: #e6f0ff;
+  border-radius: 0;
+  clip-path: polygon(
+    8px 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0 calc(100% - 8px),
+    0 8px
+  );
+  border: 1px solid #48639e;
+  background: linear-gradient(180deg, #1f2e5e 0%, #121d3e 56%, #0b1228 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.38),
+    inset 0 -3px 0 rgba(4, 6, 18, 0.84),
+    inset 0 0 0 1px rgba(124, 162, 240, 0.16);
+  color: #f0f5ff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.solaris-step-btn:hover:not(:disabled) {
+  border-color: #d6a442;
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.solaris-step-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.84),
+    inset 0 -1px 0 rgba(255, 224, 130, 0.24);
+}
+
+.solaris-step-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #ffd76b;
 }
 
 .solaris-step-btn:disabled {
@@ -470,31 +837,100 @@
   width: 70px;
   height: 70px;
   border-radius: 999px;
-  border: 2px solid #ffe8a3;
-  background: linear-gradient(150deg, #ffe07d 0%, #f59c12 56%, #ad5900 100%);
-  color: #160a00;
+  border: 0;
+  background:
+    radial-gradient(circle at 50% 28%, #fff6cc 0%, #ffd55c 26%, #efa018 58%, #9c4d04 92%, #682f00 100%);
+  box-shadow:
+    inset 0 0 0 2px #fff0b3,
+    inset 0 0 0 4.5px #6b3504,
+    inset 0 2px 6px rgba(255, 255, 255, 0.64),
+    inset 0 -7px 12px rgba(0, 0, 0, 0.62),
+    0 6px 14px rgba(0, 0, 0, 0.78);
+  color: #160900;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.14s ease;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
 }
 
-.solaris-spin-orb:hover { transform: scale(1.04); }
-.solaris-spin-orb:active { transform: scale(0.96); }
+.solaris-spin-orb::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 11px;
+  right: 11px;
+  height: 34%;
+  border-radius: 999px 999px 58% 58%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 240, 0.64) 0%,
+    rgba(255, 242, 185, 0.16) 66%,
+    rgba(255, 242, 185, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.solaris-spin-orb:hover {
+  transform: translateY(-1px) scale(1.03);
+  filter: brightness(1.07);
+}
+
+.solaris-spin-orb:active {
+  transform: translateY(2px) scale(0.95);
+  box-shadow:
+    inset 0 0 0 2px #ffe699,
+    inset 0 0 0 4.5px #572800,
+    inset 0 5px 10px rgba(0, 0, 0, 0.64),
+    inset 0 -2px 5px rgba(255, 255, 255, 0.28),
+    0 2px 5px rgba(0, 0, 0, 0.84);
+}
+
+.solaris-spin-orb:focus-visible {
+  outline: 2px solid #ffd76b;
+  outline-offset: 3px;
+}
 
 .solaris-spin-orb.is-eclipse {
-  border-color: #7ef9ff;
-  background: linear-gradient(150deg, #3bf5ff 0%, #0092c2 60%, #103c70 100%);
-  color: #02121f;
+  background:
+    radial-gradient(circle at 50% 28%, #d9feff 0%, #6df6ff 26%, #00a8d8 58%, #0d4b8c 90%, #07224d 100%);
+  box-shadow:
+    inset 0 0 0 2px #c8fcff,
+    inset 0 0 0 4.5px #07335c,
+    inset 0 2px 8px rgba(255, 255, 255, 0.68),
+    inset 0 -7px 12px rgba(0, 0, 0, 0.64),
+    0 0 0 2px rgba(114, 246, 255, 0.78),
+    0 0 0 5px rgba(0, 198, 255, 0.24),
+    0 6px 14px rgba(0, 0, 0, 0.84);
+  color: #021321;
+}
+
+.solaris-spin-orb.is-eclipse:active {
+  box-shadow:
+    inset 0 0 0 2px #a4f8ff,
+    inset 0 0 0 4.5px #052647,
+    inset 0 5px 10px rgba(0, 0, 0, 0.66),
+    inset 0 -2px 5px rgba(255, 255, 255, 0.34),
+    0 0 0 2px rgba(114, 246, 255, 0.65),
+    0 2px 5px rgba(0, 0, 0, 0.86);
 }
 
 .solaris-spin-ring {
   position: absolute;
-  inset: 4px;
+  inset: 6px;
   border-radius: 999px;
-  border: 1.5px dashed rgba(22, 10, 0, 0.45);
+  border: 1.5px dashed rgba(38, 16, 0, 0.58);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 244, 196, 0.28),
+    0 0 0 1px rgba(255, 240, 175, 0.34);
   pointer-events: none;
+}
+
+.solaris-spin-orb.is-eclipse .solaris-spin-ring {
+  border-color: rgba(2, 24, 46, 0.56);
+  box-shadow:
+    inset 0 0 0 2px rgba(210, 253, 255, 0.36),
+    0 0 0 1px rgba(164, 250, 255, 0.38);
 }
 
 .solaris-spin-orb.is-spinning .solaris-spin-ring {
@@ -507,9 +943,17 @@
 }
 
 .solaris-spin-text {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-display);
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 0 rgba(255, 246, 200, 0.42);
+}
+
+.solaris-spin-orb.is-eclipse .solaris-spin-text {
+  text-shadow: 0 1px 0 rgba(200, 252, 255, 0.48);
 }
 
 /* Major Win Overlay */
@@ -530,8 +974,13 @@
   max-width: 330px;
   padding: 20px 18px;
   border-radius: 16px;
-  background: #10162e;
-  border: 2px solid #ffb830;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 206, 92, 0.2) 0%, transparent 62%),
+    linear-gradient(180deg, #172145 0%, #0c1229 60%, #080c1c 100%);
+  border: 2px solid #f0b232;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 172, 0.56),
+    inset 0 -4px 0 rgba(4, 6, 18, 0.84);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -542,10 +991,22 @@
 .solaris-win-badge {
   font-size: 0.75rem;
   font-weight: 800;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #332005;
-  color: #ffe38f;
+  letter-spacing: 0.05em;
+  padding: 4px 12px;
+  border-radius: 0;
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  border: 1px solid #d49a28;
+  background: linear-gradient(180deg, #4b310b 0%, #2a1a05 100%);
+  color: #ffe694;
 }
 
 .solaris-win-title {
@@ -553,7 +1014,7 @@
   font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 800;
-  color: #ffd870;
+  color: #ffe080;
 }
 
 .solaris-win-amount {
@@ -564,14 +1025,19 @@
 
 .solaris-win-hint {
   font-size: 0.78rem;
-  color: #a9c4eb;
+  color: #b4ccf0;
 }
 
 /* Sales Director */
 .solaris-director {
   border-radius: 12px;
-  background: #101730;
-  border: 1px solid #c98c1e;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 206, 92, 0.12) 0%, transparent 56%),
+    linear-gradient(180deg, #141e40 0%, #0d142c 60%, #090e20 100%);
+  border: 1px solid #d49626;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 134, 0.44),
+    inset 0 -3px 0 rgba(4, 6, 18, 0.84);
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -608,35 +1074,84 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 8px;
-  border-radius: 9px;
-  border: 1px solid #2d4272;
-  background: #152142;
+  padding: 8px 10px;
+  border-radius: 0;
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  border: 1px solid #3c548c;
+  background: linear-gradient(180deg, #1b2952 0%, #111b3a 60%, #0b1126 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.28),
+    inset 0 -2px 0 rgba(4, 6, 18, 0.82);
   color: #eef4ff;
   text-align: left;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+}
+
+.solaris-director-btn:hover {
+  border-color: #d9a134;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.solaris-director-btn:active {
+  transform: translateY(1px);
+}
+
+.solaris-director-btn:focus-visible,
+.solaris-director-show-btn:focus-visible,
+.solaris-icon-close:focus-visible,
+.solaris-btn-ghost:focus-visible,
+.solaris-btn-gold:focus-visible,
+.solaris-alert-bar button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #ffd76b;
 }
 
 .solaris-director-name {
   font-size: 0.75rem;
   font-weight: 800;
-  color: #ffd970;
+  color: #ffe07c;
 }
 
 .solaris-director-desc {
   font-size: 0.75rem;
-  color: #b0c7eb;
+  color: #b8cef0;
   line-height: 1.3;
 }
 
 .solaris-director-show-btn {
   width: 100%;
   min-height: 36px;
-  padding: 6px 10px;
-  border-radius: 9px;
-  border: 1px solid #00f0ff;
-  background: #0a2d42;
-  color: #8df7ff;
+  padding: 6px 12px;
+  border-radius: 0;
+  clip-path: polygon(
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    7px 100%,
+    0 calc(100% - 7px),
+    0 7px
+  );
+  border: 1px solid #2cf2ff;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(0, 240, 255, 0.28) 0%, transparent 66%),
+    linear-gradient(180deg, #0d455e 0%, #07293c 58%, #051c2b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(172, 253, 255, 0.62),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.86);
+  color: #b8fcff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -645,6 +1160,16 @@
   font-size: 0.75rem;
   font-weight: 800;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.solaris-director-show-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.solaris-director-show-btn:active {
+  transform: translateY(1px);
 }
 
 /* Native <dialog> Modals */
@@ -661,8 +1186,13 @@
 .solaris-modal::backdrop { background: rgba(4, 6, 16, 0.84); }
 
 .solaris-modal-shell {
-  background: #0d1329;
-  border: 1px solid #354c82;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 206, 92, 0.1) 0%, transparent 48%),
+    linear-gradient(180deg, #131c3d 0%, #0b1126 54%, #080c1b 100%);
+  border: 1.5px solid #c9922c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 146, 0.46),
+    inset 0 -3px 0 rgba(4, 6, 18, 0.86);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -673,7 +1203,8 @@
   justify-content: space-between;
   gap: 10px;
   padding: 14px 16px;
-  border-bottom: 1px solid #23335c;
+  background: linear-gradient(180deg, rgba(255, 206, 92, 0.08) 0%, transparent 100%);
+  border-bottom: 1px solid rgba(217, 161, 52, 0.3);
 }
 
 .solaris-modal-code {
@@ -692,14 +1223,37 @@
 .solaris-icon-close {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  border: 1px solid #31477a;
-  background: #152142;
-  color: #dde8ff;
+  border-radius: 0;
+  clip-path: polygon(
+    5px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px),
+    0 5px
+  );
+  border: 1px solid #425a94;
+  background: linear-gradient(180deg, #1b2952 0%, #101936 58%, #0a1024 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.3),
+    inset 0 -2px 0 rgba(4, 6, 18, 0.82);
+  color: #e6efff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+}
+
+.solaris-icon-close:hover {
+  border-color: #6d8bcf;
+  filter: brightness(1.1);
+}
+
+.solaris-icon-close:active {
+  transform: translateY(1px);
 }
 
 .solaris-modal-body {
@@ -709,13 +1263,28 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #c9922c #090e20;
+}
+
+.solaris-modal-body::-webkit-scrollbar {
+  width: 7px;
+}
+
+.solaris-modal-body::-webkit-scrollbar-track {
+  background: #090e20;
+}
+
+.solaris-modal-body::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #e0ac3e 0%, #8f6014 100%);
+  border-radius: 999px;
 }
 
 .solaris-rules-lead {
   margin: 0;
   font-size: 0.82rem;
   line-height: 1.5;
-  color: #d6e4ff;
+  color: #dce8ff;
 }
 
 .solaris-pay-grid {
@@ -729,8 +1298,9 @@
   align-items: center;
   gap: 10px;
   padding: 8px;
-  border-radius: 10px;
-  background: #131c3a;
+  border-radius: 8px;
+  background: rgba(20, 31, 66, 0.68);
+  border-bottom: 1px solid rgba(217, 161, 52, 0.22);
 }
 
 .solaris-pay-thumb {
@@ -786,27 +1356,74 @@
 
 .solaris-btn-ghost {
   height: 38px;
-  padding: 0 14px;
-  border-radius: 10px;
-  border: 1px solid #334a80;
-  background: #141f3f;
-  color: #dce8ff;
+  padding: 0 15px;
+  border-radius: 0;
+  clip-path: polygon(
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    7px 100%,
+    0 calc(100% - 7px),
+    0 7px
+  );
+  border: 1px solid #425a94;
+  background: linear-gradient(180deg, #1b2852 0%, #101936 58%, #0a1024 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 130, 0.3),
+    inset 0 -3px 0 rgba(4, 6, 18, 0.82);
+  color: #e4eeff;
   font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+}
+
+.solaris-btn-ghost:hover {
+  border-color: #6d8bcf;
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.solaris-btn-ghost:active {
+  transform: translateY(1px);
 }
 
 .solaris-btn-gold {
   height: 38px;
-  padding: 0 16px;
-  border-radius: 10px;
-  border: none;
-  background: #ffb830;
-  color: #160c00;
+  padding: 0 17px;
+  border-radius: 0;
+  clip-path: polygon(
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    7px 100%,
+    0 calc(100% - 7px),
+    0 7px
+  );
+  border: 1px solid #ffe494;
+  background: linear-gradient(180deg, #ffe07c 0%, #f2a218 58%, #bd6b04 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 224, 0.74),
+    inset 0 -3px 0 rgba(82, 36, 0, 0.74);
+  color: #160a00;
   font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.solaris-btn-gold:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.solaris-btn-gold:active {
+  transform: translateY(1px);
 }
 
 @media (max-width: 680px) {
@@ -837,6 +1454,15 @@
     min-width: 30px;
   }
 
+  .solaris-ante-btn,
+  .solaris-buy-btn {
+    padding: 6px 9px;
+  }
+
+  .solaris-side-btn {
+    padding: 0 6px;
+  }
+
   .solaris-pay-grid {
     grid-template-columns: 1fr;
   }
@@ -844,5 +1470,31 @@
   .solaris-spin-orb {
     width: 64px;
     height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solaris-shake-sm,
+  .solaris-shake-lg,
+  .solaris-spin-orb.is-spinning .solaris-spin-ring {
+    animation: none !important;
+  }
+
+  .solaris-nav-btn,
+  .solaris-top-btn,
+  .solaris-ante-btn,
+  .solaris-buy-btn,
+  .solaris-info-btn,
+  .solaris-mini-topup,
+  .solaris-side-btn,
+  .solaris-step-btn,
+  .solaris-spin-orb,
+  .solaris-director-btn,
+  .solaris-director-show-btn,
+  .solaris-icon-close,
+  .solaris-btn-ghost,
+  .solaris-btn-gold,
+  .solaris-alert-bar button {
+    transition: none !important;
   }
 }
