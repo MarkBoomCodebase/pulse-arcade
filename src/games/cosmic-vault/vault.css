@@ -1,0 +1,1209 @@
+.cv {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  height: 100dvh;
+  min-height: 520px;
+  color: #f1f7ff;
+  background: #030517;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.cv button {
+  transition:
+    background-color 0.16s,
+    transform 0.16s,
+    color 0.16s;
+}
+.cv button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.cv svg {
+  width: 1.45em;
+  height: 1.45em;
+  flex: none;
+}
+.cv-space,
+.cv-stars,
+.cv-orbit,
+.cv-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+.cv-space {
+  background: #030517 url('/assets/cosmic-vault/orbit.webp') center/100% 100% no-repeat;
+  z-index: -3;
+}
+.cv-stars {
+  z-index: -2;
+  background-image:
+    radial-gradient(1px 1px at 12% 13%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 70% 36%, #94eaff, transparent),
+    radial-gradient(1px 1px at 55% 88%, #ffedef, transparent);
+  background-size:
+    177px 120px,
+    307px 265px,
+    95px 230px;
+  animation: cv-drift 28s linear infinite;
+}
+.cv-orbit {
+  z-index: -1;
+  overflow: hidden;
+}
+.cv-orbit i {
+  position: absolute;
+  top: 16%;
+  left: -22%;
+  width: 78%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #53eaff 60%, #fff, transparent);
+  transform: rotate(15deg);
+  filter: drop-shadow(0 0 5px #00bcff);
+  animation: cv-sweep 8s ease-in-out infinite alternate;
+}
+.cv-orbit i:nth-child(2) {
+  top: 54%;
+  animation-delay: -6s;
+  transform: rotate(-24deg);
+}
+.cv-orbit i:nth-child(n + 3) {
+  left: 46%;
+  background: linear-gradient(90deg, transparent, #fff, #ff2a86, transparent);
+  filter: drop-shadow(0 0 5px #ff0066);
+  transform: rotate(-11deg);
+  animation-delay: -4s;
+}
+.cv-orbit i:last-child {
+  top: 63%;
+  transform: rotate(22deg);
+  animation-delay: -2s;
+}
+.cv-stage {
+  position: relative;
+  width: min(100vw, 58dvh, 650px);
+  min-width: min(100vw, 335px);
+  height: 100%;
+  max-height: 1120px;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 max(3px, env(safe-area-inset-bottom));
+}
+.cv-nav {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 18px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 9;
+}
+.cv-nav span {
+  flex: 1;
+}
+.cv-nav button,
+.cv-modal header button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #62749e;
+  background: #070d21df;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 800;
+}
+.cv-nav button[aria-pressed='true'],
+.cv button:hover:not(:disabled) {
+  color: #60ebff;
+  border-color: #57e7ff;
+}
+.cv-hero {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.cv-machine {
+  position: absolute;
+  aspect-ratio: 1;
+  height: 115%;
+  top: 5%;
+  max-width: 79%;
+  z-index: -1;
+  animation: cv-hover 4s ease-in-out infinite alternate;
+}
+.cv-disc,
+.cv-rim,
+.cv-light {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.cv-disc {
+  background: center/104% url('/assets/cosmic-vault/vault.webp');
+  clip-path: inset(0 49.8% 0 0);
+  transition: transform 0.78s cubic-bezier(0.2, 0.84, 0.19, 1);
+}
+.cv-rim {
+  inset: -1.6%;
+  border: 2px dashed #4afaff99;
+  animation: cv-turn 39s linear infinite reverse;
+  outline: 1px solid #1dd9ff55;
+  outline-offset: 4px;
+}
+.cv-light {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 24%,
+    #53dbff77 26%,
+    transparent 32% 72%,
+    #ffb85466 74%,
+    transparent 81%
+  );
+  mix-blend-mode: screen;
+  animation: cv-turn 6s linear infinite;
+}
+.cv-live .cv-light {
+  animation-duration: 1.4s;
+}
+
+.cv-hero img {
+  position: absolute;
+  width: 70%;
+  height: 105%;
+  object-fit: contain;
+  top: 4%;
+  filter: drop-shadow(0 6px 4px #03020c);
+  animation: cv-title 0.75s cubic-bezier(0.16, 1, 0.32, 1) both;
+}
+.cv-signal {
+  position: absolute;
+  bottom: 3%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  width: 84%;
+  background: linear-gradient(90deg, transparent, #060a19 31% 69%, transparent);
+  font: 800 max(11.6px, 2.45cqw) / 1.7 var(--font-display);
+  letter-spacing: 0.18em;
+  color: #a2f8ff;
+}
+.cv-signal span {
+  width: 17%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00eaff);
+}
+.cv-signal span:last-child {
+  rotate: 180deg;
+}
+.cv-pots {
+  display: grid;
+  width: 97%;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5cqw;
+  isolation: isolate;
+}
+.cv-pots > button {
+  text-align: center;
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  height: 14.6cqw;
+  padding-bottom: 1cqw;
+  line-height: 1.05;
+  background: linear-gradient(#fef6cd, var(--metal) 16%, #142038 55%, var(--metal));
+  clip-path: polygon(0 16%, 9% 0, 91% 0, 100% 16%, 100% 84%, 91% 100%, 9% 100%, 0 84%);
+  color: var(--metal);
+}
+.cv-pots > button:before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  clip-path: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--metal) 33%, #05071c),
+    #070c24 42%,
+    #030617
+  );
+  z-index: -1;
+}
+.cv-pots strong {
+  font: 800 max(11.6px, 2.4cqw) / 1.25 var(--font-display);
+  letter-spacing: 0.06em;
+}
+.cv-pots b {
+  font: 800 4.1cqw/1.1 var(--font-display);
+  color: #fff8eb;
+  letter-spacing: -0.035em;
+}
+.cv-pots small {
+  display: flex;
+  align-items: center;
+  font: 700 max(11.6px, 2cqw) / 1.1 var(--font-mono);
+  gap: 0.7cqw;
+}
+.cv-pots small i {
+  width: 1em;
+  height: 1em;
+  background: var(--metal);
+  clip-path: polygon(
+    50% 0,
+    62% 35%,
+    100% 39%,
+    70% 61%,
+    79% 100%,
+    50% 77%,
+    21% 100%,
+    30% 61%,
+    0 39%,
+    38% 35%
+  );
+}
+.cv-pots > button:disabled {
+  opacity: 1;
+}
+.cv-pots > button:focus-visible {
+  filter: brightness(1.6);
+}
+.cv-pots > button:nth-child(1),
+.cv-pots > button:nth-child(2) {
+  clip-path: polygon(0 0, 90% 0, 100% 20%, 100% 100%, 12% 100%, 0 77%);
+}
+.cv-pots > button:nth-child(n + 3) {
+  clip-path: polygon(10% 0, 100% 0, 100% 77%, 88% 100%, 0 100%, 0 20%);
+}
+.cv-rank {
+  position: absolute;
+  bottom: 6%;
+  display: flex;
+  gap: 2px;
+  width: 72%;
+  height: 4%;
+}
+.cv-rank i {
+  flex: 1;
+  background: var(--metal);
+  opacity: 0.35;
+}
+.cv-rank .lit {
+  opacity: 1;
+}
+.cv-pots .cv-won {
+  animation: cv-hot 0.58s infinite alternate;
+}
+.cv-rig {
+  position: relative;
+  width: 100%;
+  margin-top: 1.7cqw;
+  padding: 2.2cqw 3.1cqw 1.2cqw;
+  background: linear-gradient(
+    127deg,
+    #574129,
+    #ffdf88 7%,
+    #4e260b 17%,
+    #e29331 32%,
+    #fff7d7 44%,
+    #975319 47%,
+    #3b2422 54%,
+    #ffe9aa 74%,
+    #a85d24 87%,
+    #ffdc80
+  );
+  clip-path: polygon(0 6%, 4% 0, 96% 0, 100% 6%, 100% 94%, 96% 100%, 4% 100%, 0 94%);
+  isolation: isolate;
+}
+.cv-rig:before {
+  content: '';
+  position: absolute;
+  inset: 0.55cqw;
+  background: linear-gradient(100deg, #28354e, #0c132e 7%, #020614 12% 87%, #0c132e 94%, #364264);
+  z-index: -1;
+  clip-path: inherit;
+}
+.cv-casing {
+  position: relative;
+  aspect-ratio: 5/3;
+  background: #030615;
+  clip-path: polygon(0 4%, 2.4% 0, 97.6% 0, 100% 4%, 100% 96%, 97.6% 100%, 2.4% 100%, 0 96%);
+}
+.cv-board,
+.cv-values,
+.cv-loading,
+.cv-award {
+  position: absolute;
+  inset: 0;
+}
+.cv-board canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cv-sides {
+  position: absolute;
+  top: 12%;
+  bottom: 22%;
+  left: 0.95%;
+  width: 1.35%;
+  background: repeating-linear-gradient(#d0fbff 0%, #00bbff 13%, #0a2640 15% 17%);
+  clip-path: polygon(0 3%, 100% 0, 100% 97%, 0 100%);
+}
+.cv-sides.cv-right {
+  left: auto;
+  right: 0.95%;
+  transform: scale(-1);
+}
+.cv-live .cv-sides {
+  animation: cv-hot 0.28s infinite alternate;
+}
+.cv-values {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  pointer-events: none;
+}
+.cv-values span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  animation: cv-slam 0.36s ease-out;
+}
+.cv-values b {
+  background: #250718db;
+  color: #fff9ac;
+  padding: 0.5cqw 1cqw;
+  font: 800 3.2cqw/1.2 var(--font-display);
+  border: 1px solid #ffbf56;
+  border-radius: 3px;
+}
+.cv-values em {
+  position: absolute;
+  right: 2%;
+  bottom: 3%;
+  padding: 0 0.6cqw;
+  color: #090b26;
+  background: #67f8ff;
+  font: 800 max(11.6px, 2.3cqw) / 1.4 var(--font-display);
+}
+.cv-meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  height: 7.6cqw;
+  gap: 1cqw;
+  font: 800 max(11.6px, 2.3cqw) / 1 var(--font-display);
+  color: #ffe2a1;
+  letter-spacing: 0.04em;
+}
+.cv-meter div {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+.cv-meter i {
+  width: 2.5cqw;
+  height: 2.5cqw;
+  rotate: 45deg;
+  border: 1px solid #516e95;
+  background: #121d36;
+}
+.cv-meter i.on {
+  border-color: #fff1b7;
+  background: #ffa927;
+}
+.cv-meter div:first-child i.on {
+  border-color: #c6ffff;
+  background: #25cdfc;
+}
+.cv-meter b,
+.cv-table i {
+  width: 6cqw;
+  height: 6cqw;
+  background: url('/assets/cosmic-vault/gems.webp') 50% 100% / 300% 300%;
+  mix-blend-mode: screen;
+}
+.cv-meter .cv-core {
+  background-position: 0 100%;
+}
+.cv-info {
+  width: 98%;
+  text-align: center;
+  color: #fff0bc;
+  font-size: max(12px, 2.8cqw);
+  font-weight: 700;
+  line-height: 6.7cqw;
+  background: linear-gradient(90deg, transparent, #070923 8% 92%, transparent);
+  white-space: nowrap;
+}
+.cv-info b {
+  color: #80eeff;
+}
+.cv-console {
+  isolation: isolate;
+  width: 100%;
+  position: relative;
+  padding: 1.3cqw 2cqw 1.1cqw;
+}
+.cv-console:before,
+.cv-console:after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: polygon(
+    0 10%,
+    5% 0,
+    31% 0,
+    33% 4%,
+    67% 4%,
+    69% 0,
+    95% 0,
+    100% 10%,
+    100% 81%,
+    93% 98%,
+    62% 98%,
+    58% 89%,
+    42% 89%,
+    38% 98%,
+    7% 98%,
+    0 81%
+  );
+  background: linear-gradient(
+    110deg,
+    #3a6180,
+    #aaf4ff 15%,
+    #20446a 29%,
+    #608cb3 33%,
+    #142f52 40% 60%,
+    #9af6ff 71%,
+    #486284 77%,
+    #c4fbff
+  );
+}
+.cv-console:after {
+  inset: 2px;
+  background: linear-gradient(
+    110deg,
+    #273657 0%,
+    #090d21 10%,
+    #091329 28%,
+    #182846 32%,
+    #08091e 40% 60%,
+    #182846 68%,
+    #091329 72%,
+    #090d21 90%,
+    #273657
+  );
+}
+.cv-readouts {
+  display: grid;
+  grid-template-columns: 1fr 1.04fr 1fr;
+  align-items: center;
+  gap: 1cqw;
+  text-align: center;
+}
+.cv-readouts > * {
+  display: grid;
+  place-items: center;
+  padding: 1cqw 0;
+}
+.cv-readouts > :not(:nth-child(2)) {
+  background: linear-gradient(180deg, #122c44, #040919 75%);
+  clip-path: polygon(0 31%, 12% 0, 100% 0, 90% 100%, 0 100%);
+  padding-right: 2cqw;
+}
+.cv-readouts > :last-child {
+  clip-path: polygon(0 0, 88% 0, 100% 31%, 100% 100%, 10% 100%);
+  padding-right: 0;
+  padding-left: 2cqw;
+}
+.cv-readouts small {
+  font: 700 max(11.6px, 2cqw) / 1.1 var(--font-body);
+  letter-spacing: 0.06em;
+  color: #b4d9ff;
+}
+.cv-readouts strong {
+  font: 800 3.4cqw/5.8cqw var(--font-mono);
+  color: #fff;
+}
+.cv-readouts button strong {
+  color: #84f9ff;
+}
+.cv-readouts > *:last-child strong,
+.cv-readouts small b {
+  color: #ffdb73;
+}
+.cv-step {
+  display: flex;
+  gap: 1.25cqw;
+  align-items: center;
+}
+.cv-step button {
+  width: 7.3cqw;
+  height: 6.5cqw;
+  background: linear-gradient(#30486f, #152741);
+  font: 800 4cqw/1 var(--font-mono);
+  color: #c5faff;
+  clip-path: polygon(22% 0, 100% 0, 100% 100%, 22% 100%, 0 50%);
+}
+.cv-step button:last-child {
+  clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%);
+}
+.cv-deck {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 27cqw 1fr;
+  grid-template-rows: repeat(2, 11.4cqw);
+  align-items: center;
+  gap: 0.8cqw 0;
+  margin: 0 0 0.8cqw;
+}
+.cv-deck button:not(.cv-spin) {
+  --lamp: #58ddff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75cqw;
+  font: 800 max(11.6px, 2.36cqw) / 1.2 var(--font-body);
+  letter-spacing: 0.025em;
+  height: 100%;
+  width: 100%;
+  color: #e5f5ff;
+  background: linear-gradient(152deg, var(--lamp), #2d4474 45%, #156794);
+  clip-path: polygon(0 0, 99% 0, 88% 100%, 0 100%);
+  isolation: isolate;
+  padding-right: 2cqw;
+}
+.cv-deck button:not(.cv-spin):before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  clip-path: inherit;
+  background: linear-gradient(180deg, #254268, #12274a 44%, #0a1632 50%, #101e3d);
+}
+.cv-deck button:not(.cv-spin):after {
+  content: '';
+  position: absolute;
+  width: 14%;
+  height: 32%;
+  left: 2%;
+  top: 33%;
+  background: repeating-linear-gradient(106deg, var(--lamp) 0 9%, transparent 10% 19%);
+  opacity: 0.72;
+}
+.cv-deck button:not(.cv-spin):hover,
+.cv-deck button:not(.cv-spin):focus-visible {
+  filter: brightness(1.34);
+}
+.cv-deck button:not(.cv-spin):nth-child(2) {
+  clip-path: polygon(0 0, 88% 0, 99% 100%, 15% 100%, 0 48%);
+}
+.cv-deck button:not(.cv-spin):nth-child(4) {
+  grid-column: 3;
+  grid-row: 1;
+  clip-path: polygon(1% 0, 100% 0, 100% 100%, 12% 100%);
+}
+.cv-deck button:not(.cv-spin):last-child {
+  clip-path: polygon(12% 0, 100% 0, 100% 48%, 85% 100%, 1% 100%);
+}
+.cv-deck button:not(.cv-spin):nth-child(n + 4) {
+  flex-direction: row-reverse;
+  padding-left: 2cqw;
+  padding-right: 0;
+}
+.cv-deck button:not(.cv-spin):nth-child(n + 4):after {
+  left: auto;
+  right: 2%;
+}
+.cv-deck button.cv-pass:not(.cv-spin) {
+  --lamp: #ff6dbe;
+  color: #ffe3a7;
+  padding: 0 1cqw 0 2cqw;
+  gap: 1cqw;
+}
+.cv-deck button.cv-pass:not(.cv-spin):before {
+  background: linear-gradient(180deg, #873567, #581437 43%, #380f32 52%, #291339);
+}
+.cv-deck .cv-pass-key {
+  width: 7cqw;
+  height: 7cqw;
+  background: url('/assets/cosmic-vault/gems.webp') 50% 100%/300% 300%;
+  mix-blend-mode: screen;
+}
+.cv-deck svg {
+  width: 5.2cqw;
+  height: 5.2cqw;
+  color: var(--lamp);
+}
+.cv-deck button[aria-pressed='true']:not(.cv-spin) {
+  --lamp: #66ffdd;
+  color: #aaffea;
+}
+.cv-deck button[aria-pressed='true']:not(.cv-spin):before {
+  background: linear-gradient(#006e72, #032338);
+}
+.cv-deck .cv-spin {
+  grid-row: 1/3;
+  grid-column: 2;
+  place-self: center;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border-radius: 50%;
+  width: 27cqw;
+  aspect-ratio: 1;
+  color: #fff;
+  font: 800 2.85cqw/1.2 var(--font-display);
+  background: #080e20;
+  outline: 1px solid #ffc164;
+}
+.cv-spin:before,
+.cv-hub-ring,
+.cv-spin:after {
+  content: '';
+  position: absolute;
+  inset: 0%;
+  border-radius: 50%;
+  z-index: -1;
+}
+.cv-hub-ring {
+  background: url('/assets/cosmic-vault/vault.webp') center/104%;
+  animation: cv-turn 28s linear infinite;
+}
+.cv-spin:before {
+  inset: -8%;
+  background: repeating-conic-gradient(#45eaff 0deg 3deg, transparent 3deg 8deg);
+  mask: radial-gradient(circle, transparent 62%, black 63% 66%, transparent 67%);
+  animation: cv-turn 22s linear reverse infinite;
+}
+.cv-spin:after {
+  inset: 14%;
+  border: 0.55cqw solid #8bfaff;
+  background: radial-gradient(
+    ellipse at 50% 8%,
+    #77faff 0,
+    #0b91e5 25%,
+    #0740ae 51%,
+    #052462 68%,
+    #06bcff 100%
+  );
+}
+.cv-deck .cv-spin:hover:not(:disabled) {
+  color: white;
+  filter: brightness(1.13);
+}
+.cv-spin svg {
+  width: 9.5cqw;
+  height: 9.5cqw;
+  stroke-width: 2.6;
+}
+.cv-spin .cv-charge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+  color: #61ffff;
+  filter: drop-shadow(0 0 3px #00f0ff);
+}
+.cv-live .cv-spin:after {
+  background: radial-gradient(ellipse at 50% 0, #ffce6b, #c93861 40%, #a70046 75%, #ffbf27);
+  border-color: #ffd685;
+}
+.cv-live .cv-hub-ring {
+  animation-duration: 1.2s;
+}
+.cv-live:not(.cv-open) .cv-charge {
+  animation: cv-turn 1s linear infinite;
+}
+.cv-spin b {
+  position: absolute;
+  right: -4%;
+  top: -1%;
+  background: #0e1937;
+  border: 1px solid #6cf6ff;
+  border-radius: 50%;
+  width: 7cqw;
+  line-height: 7cqw;
+  color: #acffff;
+}
+.cv footer {
+  width: 95%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #04091cc9;
+  color: #c6d5ef;
+  font: 600 max(11.6px, 2cqw) / 1.3 var(--font-mono);
+}
+.cv footer button {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  min-height: 5.5cqw;
+  font-family: var(--font-body);
+  padding: 0 1cqw;
+}
+.cv-burst {
+  z-index: 12;
+  mix-blend-mode: screen;
+}
+.cv-loading,
+.cv-award {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: #03061cce;
+  z-index: 2;
+  font-weight: 700;
+}
+.cv-award {
+  animation: cv-slam 0.32s ease-out;
+  gap: 2cqw;
+}
+.cv-award .pa-vo-banner {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  animation: none;
+  padding: 1cqw 4cqw;
+}
+.cv-award .pa-vo-headline {
+  font: 800 4.2cqw/1.3 var(--font-display);
+}
+.cv-award > b {
+  font: 800 8cqw/1.2 var(--font-display);
+  color: #ffe16b;
+  letter-spacing: -0.04em;
+}
+.cv-pulse .cv-rig {
+  animation: cv-shake 0.35s ease-out;
+}
+.cv-modal {
+  margin: auto;
+  width: min(92vw, 420px);
+  max-height: 86dvh;
+  padding: 20px;
+  background:
+    linear-gradient(125deg, #163456f5, #060b1efc 42% 84%, #25102ef5),
+    url('/assets/cosmic-vault/orbit.webp') center / cover;
+  color: #f1f7ff;
+  border: 1px solid #596c97;
+  border-radius: 0;
+  clip-path: polygon(
+    20px 0,
+    calc(100% - 20px) 0,
+    100% 20px,
+    100% calc(100% - 20px),
+    calc(100% - 20px) 100%,
+    20px 100%,
+    0 calc(100% - 20px),
+    0 20px
+  );
+  overscroll-behavior: contain;
+}
+.cv-modal::backdrop {
+  background: #010414db;
+  backdrop-filter: blur(5px);
+}
+.cv-modal header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.cv-modal h2 {
+  font-size: 1.2rem;
+  color: #ffda88;
+}
+.cv-modal p {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.cv-modal > button {
+  display: block;
+  width: 100%;
+  padding: 13px 6px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  border: 1px solid #446796;
+  background: #172646;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+.cv-table > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  place-items: center;
+  background: #080d23;
+  font-family: var(--font-mono);
+}
+.cv-table i {
+  width: 39px;
+  height: 39px;
+}
+.cv-lines {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin-block: 12px;
+  color: #72f9ff;
+}
+.cv-lines svg {
+  width: 100%;
+  height: auto;
+  background: #162445;
+}
+@keyframes cv-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cv-drift {
+  to {
+    background-position:
+      177px 120px,
+      -307px 265px,
+      95px -230px;
+  }
+}
+@keyframes cv-sweep {
+  to {
+    rotate: 12deg;
+    opacity: 0.56;
+  }
+}
+@keyframes cv-title {
+  from {
+    transform: translateY(-5%) scale(0.9);
+  }
+}
+@keyframes cv-hover {
+  to {
+    transform: translateY(-2%);
+  }
+}
+@keyframes cv-slam {
+  from {
+    opacity: 0.1;
+    transform: scale(1.45);
+  }
+  70% {
+    transform: scale(0.96);
+  }
+}
+@keyframes cv-hot {
+  to {
+    filter: brightness(1.75);
+  }
+}
+@keyframes cv-shake {
+  15% {
+    transform: translate(-4px, 3px);
+  }
+  32% {
+    transform: translate(5px, -3px);
+  }
+  50% {
+    transform: translate(-3px, 2px);
+  }
+  74% {
+    transform: translate(2px, -1px);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .cv-space {
+    background-size: auto 100%;
+    background-position: 26% center;
+  }
+  .cv-nav {
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    top: max(6px, env(safe-area-inset-top));
+    gap: 5px;
+  }
+  .cv-nav button {
+    width: 36px;
+    height: 36px;
+    font-size: 12px;
+  }
+  .cv-machine {
+    height: 96%;
+    width: auto;
+    max-width: 74%;
+    top: auto;
+  }
+  .cv-stage {
+    padding-top: max(40px, env(safe-area-inset-top));
+  }
+  .cv-hero img {
+    width: 82%;
+    height: 94%;
+    top: -1%;
+  }
+  .cv-hero {
+    overflow: visible;
+  }
+  .cv-signal {
+    bottom: 2%;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  .cv {
+    min-height: 400px;
+  }
+  .cv-stage {
+    min-width: 0;
+    width: 60dvh;
+  }
+  .cv-nav {
+    left: 6px;
+    right: 6px;
+  }
+  .cv-pots small {
+    display: none;
+  }
+  .cv-deck button,
+  .cv-readouts small,
+  .cv-meter,
+  .cv-info {
+    font-size: 10px;
+  }
+}
+.cv-quiet *,
+.cv-quiet *:after,
+.cv-quiet *:before {
+  animation: none !important;
+  transition: none !important;
+}
+
+.cv-disc.cv-half {
+  clip-path: inset(0 0 0 49.8%);
+}
+.cv-machine {
+  perspective: 900px;
+}
+.cv-open .cv-disc {
+  transform: translateX(-55%) rotateY(-45deg) scale(0.8);
+  filter: brightness(0.79);
+}
+.cv-open .cv-half {
+  transform: translateX(55%) rotateY(45deg) scale(0.8);
+}
+.cv-hero img {
+  transition:
+    scale 0.5s,
+    translate 0.6s;
+}
+.cv-open .cv-hero img {
+  scale: 0.45;
+  translate: 0 -34%;
+}
+.cv-open .cv-light {
+  animation-duration: 1.2s;
+  background: repeating-conic-gradient(#78ebff66, transparent 5deg 15deg);
+}
+.cv-power {
+  position: absolute;
+  height: 63%;
+  aspect-ratio: 1;
+  top: 22%;
+  animation: cv-slam 0.6s ease-out;
+  display: grid;
+  place-items: center;
+}
+.cv-axis {
+  position: absolute;
+  inset: 7% -22%;
+  border: 2px solid #43faff;
+  border-radius: 50%;
+  transform: rotate(-18deg) scaleY(0.52);
+  animation: cv-roll 4s ease-in-out infinite alternate;
+}
+.cv-axis2 {
+  transform: rotate(30deg) scaleY(0.64);
+  border-color: #ffd65d;
+  animation-delay: -2s;
+}
+.cv-axis:after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 5px solid transparent;
+  border-left-color: #fff;
+  animation: cv-turn 1.4s linear infinite;
+}
+.cv-crystal {
+  width: 80%;
+  aspect-ratio: 1;
+  animation: cv-float 1s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+}
+.cv-crystal i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url('/assets/cosmic-vault/gems.webp') 100% 50% / 300% 300%;
+}
+@keyframes cv-float {
+  to {
+    transform: translateY(-8%) rotate(-6deg);
+    filter: brightness(1.35);
+  }
+}
+@keyframes cv-roll {
+  to {
+    rotate: 24deg;
+  }
+}
+.cv-live .cv-rim {
+  animation-duration: 5s;
+}
+.cv-quiet .cv-disc {
+  transform: none;
+}
+.cv-quiet.cv-open .cv-disc {
+  opacity: 0.25;
+}
+
+.cv-table b {
+  color: #ffd369;
+  font-size: 0.9rem;
+}
+.cv-readouts button:disabled {
+  opacity: 1;
+}
+.cv-readouts button:disabled small b {
+  visibility: hidden;
+}
+.cv-hero .cv-machine {
+  max-height: 84cqw;
+}
+@media (max-aspect-ratio: 1/1) {
+  .cv-open .cv-disc {
+    transform: translateX(-37%) rotateY(-42deg) scale(0.74);
+  }
+  .cv-open .cv-half {
+    transform: translateX(37%) rotateY(42deg) scale(0.74);
+  }
+}
+.cv-quiet.cv-open .cv-machine .cv-disc {
+  transform: none;
+}
+
+.cv-modal:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 24%;
+  width: 52%;
+  height: 4px;
+  background: #6ffaff;
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%);
+}
+.cv-modal > button {
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(0 12px, 12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  background: linear-gradient(120deg, #1c4978, #122549 50%, #193864);
+}
+.cv-modal[data-page='buy'] > button {
+  color: #fff1c4;
+  background: linear-gradient(#953762, #5e133c);
+}
+.cv-target {
+  padding: 20px 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  font-weight: 600;
+}
+.cv-target strong {
+  color: var(--metal);
+  font: 800 1.45rem var(--font-display);
+}
+.cv-target b {
+  color: white;
+  font: 800 2rem var(--font-display);
+}
+.cv-target div {
+  display: flex;
+  gap: 3px;
+  width: 94%;
+  margin-block: 6px;
+}
+.cv-target i {
+  height: 13px;
+  flex: 1;
+  background: #223357;
+  transform: skewX(-12deg);
+}
+.cv-target .lit {
+  background: var(--metal);
+}
+.cv-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+.cv-tabs button {
+  padding: 12px 0;
+  background: #1a3458;
+  font-weight: 800;
+  font-size: 0.76rem;
+}
+.cv-tabs button[aria-pressed='true'] {
+  background: #97f7ff;
+  color: #071329;
+}
+.cv-nav button {
+  background: linear-gradient(135deg, #273e5c, #091229 52%, #0a1a35);
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(0 23%, 23% 0, 100% 0, 100% 77%, 77% 100%, 0 100%);
+}
+.cv-nav button:after {
+  content: '';
+  position: absolute;
+  inset: auto 10% 0;
+  height: 2px;
+  background: #6bedff;
+}
+.cv-nav button {
+  position: relative;
+}
+.cv-nav button:focus-visible {
+  background: #005895;
+}
+.cv footer {
+  margin-top: 1cqw;
+}
+@media (max-width: 355px) {
+  .cv-deck button.cv-pass:not(.cv-spin) {
+    font-size: 10px;
+  }
+}

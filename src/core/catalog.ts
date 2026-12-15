@@ -261,12 +261,14 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
   {
     id: 'cosmic-vault',
     code: 'PLS-007',
-    status: 'coming_soon',
+    status: 'live',
+    isWebgl3d: true,
+    routePath: '/play/cosmic-vault',
     category: 'cyber',
     title: 'COSMIC LASER VAULT',
     subtitle: 'Zero-G Orbital Hold & Win Vault Module',
     subtitleTh: 'เกมโมดูลตู้เซฟเลเซอร์อวกาศระบบ Hold & Win',
-    rtp: '96.4% (Target)',
+    rtp: '96.4%',
     volatility: 'High',
     volatilityTh: 'สูง',
     grid: '5×3',
@@ -286,9 +288,9 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'โบนัสเจาะตู้เซฟไร้แรงโน้มถ่วงปลดล็อกแจ็คพอต 4 ระดับ',
     ],
     descriptionEn:
-      'Upcoming high-volatility Hold & Win cyber-vault Game Module engineered for intense respin suspense, glowing security laser grids, and x100 cosmic vault multipliers.',
+      'Lock six star cores or land three keys to open the orbital vault. Every new lock restores three free respins.',
     descriptionTh:
-      'เกมโมดูลแนว Hold & Win ความผันผวนสูงในสถานีตู้เซฟอวกาศ โดดเด่นด้วยโครงข่ายเลเซอร์และการสะสมลูกแก้วลุ้นตัวคูณสูงสุด x100',
+      'สะสมแกนดาว 6 ดวงหรือกุญแจ 3 ดอกในรอบเดียวเพื่อเปิดตู้ ทุกครั้งที่ล็อกเพิ่มจะได้รีสปินฟรีกลับมา 3 ครั้ง',
   },
   {
     id: 'phantom-heist',

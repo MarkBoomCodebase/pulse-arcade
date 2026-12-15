@@ -46,6 +46,8 @@ const CyberKoiGame = lazy(() =>
   })),
 );
 
+const CosmicVaultGame = lazy(() => import('./games/cosmic-vault/CosmicVaultGame'));
+
 const SolarisRelicGame = lazy(() =>
   import('./games/solaris-relic/ui/SolarisRelicGame').then((m) => ({
     default: m.SolarisRelicGame,
@@ -215,6 +217,15 @@ export default function App() {
           onTopUp={handleTopUp}
         />
       </>
+    );
+  }
+
+  if (route.name === 'play' && route.gameId === 'cosmic-vault') {
+    return (
+      <Suspense fallback={<StageLoadingFallback />}>
+        <CosmicVaultGame wallet={demoWallet} locale={locale} mode="standalone"
+          onExitToHub={() => navigateToHub()} onLocaleChange={setLocale} />
+      </Suspense>
     );
   }
 

@@ -99,7 +99,7 @@ describe('LocalDemoWalletProvider', () => {
 });
 
 describe('GAME_CATALOG', () => {
-  it('lists 9 games (6 live playable + 3 coming soon) with categories and valid cover thumbnails', () => {
+  it('lists 9 games (8 live playable + 1 coming soon) with categories and valid cover thumbnails', () => {
     expect(GAME_CATALOG).toHaveLength(9);
     expect(GAME_CATALOG.map((g) => g.code)).toEqual([
       'PLS-001',
@@ -148,6 +148,7 @@ describe('GAME_CATALOG', () => {
       'cyber-koi',
       'bangkok-afterdark',
       'solaris-relic',
+      'cosmic-vault',
     ]);
     expect(WEBGL_GAMES.map((g) => g.id)).toEqual([
       'aetherland',
@@ -157,9 +158,10 @@ describe('GAME_CATALOG', () => {
       'cyber-koi',
       'bangkok-afterdark',
       'solaris-relic',
+      'cosmic-vault',
     ]);
     expect(HUB_SHELF_GAMES).toHaveLength(8);
-    expect(UPCOMING_GAMES).toHaveLength(2);
+    expect(UPCOMING_GAMES).toHaveLength(1);
     expect(UPCOMING_GAMES.every((g) => g.status === 'coming_soon')).toBe(true);
     expect(getCatalogEntry('aetherland')?.title).toBe('AETHERLAND: MAIN STAGE');
     expect(getCatalogEntry('santa-countdown')?.title).toBe('SANTA COUNTDOWN 2027');
@@ -201,7 +203,7 @@ describe('i18n', () => {
     expect(th.santa.openNewTab.length).toBeGreaterThan(0);
     expect(en.hub.playNow).toBe('PLAY NOW');
     expect(th.hub.playNow.length).toBeGreaterThan(0);
-    expect(en.hub.shelfCountLabel).toBe('07 LIVE / 02 UPCOMING');
+    expect(en.hub.shelfCountLabel).toBe('08 LIVE / 01 UPCOMING');
     expect(en.hub.lobbyTitle).toBe('ARCADE GAME HALL');
     expect(en.hub.filterAll).toBe('ALL GAMES');
     expect(en.hub.lobbyBgmOn).toBe('LOBBY BGM');
@@ -272,7 +274,7 @@ describe('router', () => {
     });
     expect(isLiveGameId('dragon-bass')).toBe(true);
     expect(isLiveGameId('solaris-relic')).toBe(true);
-    expect(isLiveGameId('cosmic-vault')).toBe(false);
+    expect(isLiveGameId('cosmic-vault')).toBe(true);
     expect(getRouteHref({ name: 'hub' })).toBe('/');
     expect(getRouteHref({ name: 'play', gameId: 'aetherland' })).toBe('/play/aetherland');
     expect(getRouteHref({ name: 'play', gameId: 'santa-countdown' })).toBe('/play/santa-countdown');
