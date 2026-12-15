@@ -24,3 +24,4 @@ description: PULSE ARCADE workspace architecture, Windows CLI, audio, visual, an
 - Embed provenance prompts on every shipping raster under `public/assets/` using `impeccable embed-prompt "<path>" --prompt "<text>"` and verify 0 missing via `--scan`.
 - Never commit `node_modules/`, `dist/`, `.wrangler/`, or runtime `.impeccable/{review,mocks,questions,build}/` folders; keep `PRODUCT.md`, `DESIGN.md`, `GLOSSARY.md`, `docs/adr/`, `.impeccable/{config.json,design.json,surfaces/}`, and `wrangler.jsonc` tracked.
 - Before `git push` or `npm.cmd run deploy`, run `git pull --no-edit origin main` (preserving concurrent game commits), then verify `tsc --noEmit` + `vitest run` pass first.
+- Always use GitHub account `jkripper62` (`https://github.com/jkripper62/pulse-arcade`, git identity `jkripper62 <319331284+jkripper62@users.noreply.github.com>`, `gh` CLI authenticated as `jkripper62`) for all commits, branches, PRs, and pushes.
