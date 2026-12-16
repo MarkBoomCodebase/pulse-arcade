@@ -163,3 +163,13 @@ _Avoid_: Auto coin bonus, turbo respin loop
 **Grand Sky Wheel**:
 An interactive storybook prize wheel triggered by the Crimson **Pot Burst** or a Wheel Coin inside **Manual Hold & Win**, spun manually by the **Player** to award Jackpot tiers or board-wide coin upgrades.
 _Avoid_: Bonus spinner, wheel popup
+
+### Visual Craft Standards
+
+**AAA+ Casino Visual Standard**:
+The platform's mandatory luxury visual benchmark—rich high-contrast depth, specular metallic gold and jewel craftsmanship, studio-rendered characters and props, and zero low-poly geometric primitives, flat vector props, or childish pastel styling.
+_Avoid_: Cartoonish UI, simple graphics, polygon art
+
+**Three-Layer Pyro Climax**:
+The mandatory animation and spectacle stack required on every **Game Module**: a continuously alive ambient stage, tactile spin and collection impact trails, and full-screen climax celebrations combining slow-motion suspense, shockwaves, fireworks, coin fountains, and studio voiceovers.
+_Avoid_: Simple glow, basic win flash

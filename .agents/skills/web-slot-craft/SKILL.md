@@ -16,6 +16,10 @@ theatrical backdrop) web slot games and multi-game arcade hubs.
 
 ## 1. Visual Engine & Art Pipeline Selection
 
+- **Mandatory AAA+ Zero-Polygon Standard (No Childish/Pastel or Primitive Art):**
+  - **Visual Benchmark:** `Dragon Bass Temple` × `Golden Trinity Fortune` × `Triple Rocket Fortune` (flagship PG Soft / Aristocrat adult luxury casino polish). NEVER ship childish/kids-book pastel aesthetics, procedural low-poly 3D primitives (`BoxGeometry`/`CylinderGeometry`/`ConeGeometry`), flat 2D Canvas/SVG vector props (`ctx.arc` bowls/coins/rockets), or plain CSS rectangle controls.
+  - **High-Contrast Rich Depth:** Default to deep nocturnal/obsidian/velvet reel wells and volumetric luxury backdrops so gleaming 24K molten gold, blazing jewels, sparkling fuses, and large numbered Hold & Win coins explode off the screen.
+  - **Mandatory 3-Layer AAA+ VFX Stack:** (1) **Living Ambient Stage** (nonstop 60fps sparks, volumetric lights, distant fireworks, breathing/sparkling props — zero stop-motion), (2) **Tactile Impact & Recoil** (elastic stops, Bezier comet trails, damped-spring `"ดุ๊งๆ"` recoil), and (3) **Full-Screen Climax Pyro** (slow-mo suspense + heartbeat, Screen Shake, GLSL shockwave, multi-wave fireworks, coin fountains, ElevenLabs voiceovers). Optional compressed Google Flow / Veo / Magnific video loops are permitted for backdrops/cutscenes with static image fallbacks.
 - **Default for PG Soft–grade commercial slots (Free, MIT):** Prefer
   **`PixiJS v8`** (WebGPU/WebGL2) + **Studio Key-Art Pre-rendered Sprites** +
   **Custom GLSL Shaders** over hand-coded procedural 3D primitives.
