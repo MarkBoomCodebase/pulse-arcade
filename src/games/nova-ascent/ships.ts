@@ -1,5 +1,6 @@
-import { Group, Mesh, MeshStandardMaterial, Vector3, type Object3D } from 'three';
-import type { RocketId } from '../triple-rocket/math';
+import { Color, Group, Mesh, MeshStandardMaterial, Vector3, type Object3D } from 'three';
+import { ROCKET_IDS, type RocketId } from '../triple-rocket/math';
+import { colors } from './director';
 
 /**
  * One draw for each hinged assembly. useLoader owns the fleet, including
@@ -9,7 +10,36 @@ export function makeShip(id: RocketId, fleet: Object3D) {
   const body = new Group();
   const pad = new Group();
   const ship = fleet.getObjectByName(id)!.clone();
-  const platform = fleet.getObjectByName('LaunchPad')!.clone();
+  const platform = fleet.getObjectByName('LaunchPad')!.clone() as Mesh;
+  const deck = (platform.material as MeshStandardMaterial).clone();
+  platform.material = deck;
+  const glow = new Vector3();
+  const dye = new Color(colors[ROCKET_IDS.indexOf(id)]);
+  // Illuminate the inlaid rings where the jet strikes the rotating platform.
+  // The surface and its reflected light share the same draw and depth test.
+  deck.onBeforeCompile = (shader) => {
+    shader.uniforms.uPlasma = { value: dye };
+    shader.uniforms.uBurn = { value: glow };
+    shader.vertexShader =
+      'varying vec3 vPad;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPad=position;');
+    shader.fragmentShader =
+      'varying vec3 vPad; uniform vec3 uPlasma; uniform vec3 uBurn;\n' +
+      shader.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        float radius=length(vPad.xz);
+        float heat=uBurn.x;
+        float wake=fract(radius*4.0-uBurn.y);
+        float ring=exp(-abs(wake-.48)*15.)*smoothstep(.04,.16,radius);
+        float inner=exp(-radius*(28.-15.*heat));
+        float lip=exp(-abs(vPad.y-.013)*180.)*smoothstep(.32,.35,radius);
+        float face=smoothstep(.02,.04,vPad.y);
+        totalEmissiveRadiance+=uPlasma*((.25+heat*5.)*inner + heat*heat*(ring*1.4*face+lip*.8));
+        totalEmissiveRadiance+=vec3(1.,.61,.16)*uBurn.z*ring*face;
+        `,
+      );
+  };
   const hull = ship.getObjectByName(id + 'Hull') as Mesh;
   const material = (hull.material as MeshStandardMaterial).clone();
   // Refract a moving caustic band across the actual faceted surfaces.
@@ -48,12 +78,13 @@ export function makeShip(id: RocketId, fleet: Object3D) {
   const inner = ship.getObjectByName('VortexRing1');
   const phase = id === 'purple' ? 0 : id === 'red' ? 2 : 4;
 
-  function update(time: number, form: number, hit: number, flight: number) {
+  function update(time: number, form: number, hit: number, flight: number, thrust: number, surge: number) {
     const charge = (form - 1) / 2;
     const unfold = charge + (1 - charge) * flight;
     const wave = Math.sin(time * 2 + phase);
     const pulse = 0.5 + 0.5 * Math.sin(time * 3.2 + phase);
     material.emissiveIntensity = 0.91 + unfold * 0.84 + hit * 1.9 + 0.32 * pulse;
+    glow.set(thrust + 0.22 * surge + hit * 0.4, time * 1.65 + phase, hit);
 
     // Release from the shoulder, then fan the cut crystal feathers apart.
     light.set(((time * 0.41 + phase * 0.2) % 1) * 2.0 - 0.98, 0.83 + unfold * 0.64, hit);
@@ -65,7 +96,8 @@ export function makeShip(id: RocketId, fleet: Object3D) {
       crests.rotation.x = -1.25 * (1 - release) - 0.24 * (1 - charge) + 0.048 * wave;
       crests.scale.x *= 0.38 + 0.62 * release;
     }
-    const fan = -0.046 + 0.096 * unfold + wave * 0.016 + hit * 0.1;
+    const fan =
+      -0.046 + 0.096 * unfold + wave * 0.016 + hit * 0.06 + (0.073 * thrust + 0.018 * surge) * (1 - flight);
     const sweep = 0.17 - unfold * 0.19 + wave * 0.035;
     port.rotation.set(sweep, 0.3 * (1 - unfold), -fan);
     starboard.rotation.set(sweep, -0.3 * (1 - unfold), fan);
@@ -87,6 +119,14 @@ export function makeShip(id: RocketId, fleet: Object3D) {
       inner.scale.setScalar(scale);
     }
   }
-  update(0, 1, 0, 0);
-  return { body, pad, update, dispose: () => material.dispose() };
+  update(0, 1, 0, 0, 0, 0);
+  return {
+    body,
+    pad,
+    update,
+    dispose() {
+      material.dispose();
+      deck.dispose();
+    },
+  };
 }

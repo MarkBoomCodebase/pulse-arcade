@@ -6,6 +6,8 @@ import {
   type GrandWheelSpinResult,
   type RocketBuyPassTier,
   type RocketDirectorTrigger,
+  type RocketId,
+  type RocketVisualState,
 } from '../triple-rocket/math';
 import { wheelAngle, bonusBeat } from '../triple-rocket/presentation';
 import { reduceMotion, now, wheelState, fmt, type Director } from './director';
@@ -113,7 +115,7 @@ export function BuyPass({
   );
 }
 
-export function Rules({ th }: { th: boolean }) {
+export function Rules({ th, growth }: { th: boolean; growth: Record<RocketId, RocketVisualState> }) {
   return (
     <div className="na-rules">
       <h3>NOVA ASCENT · 5×3</h3>
@@ -145,15 +147,21 @@ export function Rules({ th }: { th: boolean }) {
         </tbody>
       </table>
       <h3>TRIPLE LAUNCH</h3>
+      <p>{th ? 'ผลึกที่บันทึกไว้สำหรับเดิมพันนี้' : 'Crystals saved at this bet'}</p>
       <div className="na-key">
-        <b>PRISM · ×2 / ×3</b>
-        <b>VORTEX · WHEEL</b>
-        <b>ECHO · 4</b>
+        <b>PRISM · {growth.purple.streak}</b>
+        <b>VORTEX · {growth.red.streak}</b>
+        <b>ECHO · {growth.green.streak}</b>
       </div>
       <p>
         {th
-          ? 'คริสตัลแต่ละสีสุ่มเปิดพลังจรวดได้ทุกระดับ แยกระดับตามเดิมพัน ระดับสามไม่ได้การันตีรอบถัดไป โอกาสเริ่ม 0.534% และเพิ่มหลังพลาด 99 ชิ้นสีเดียวกัน เปิดแน่นอนที่ชิ้นที่ 137 หากยังไม่เปิด รีเซ็ตเฉพาะสีที่เปิด ยอดเครดิตและการเสียไม่ส่งผลต่อการสุ่ม'
-          : 'Each crystal can launch its ship at any of three forms. Form 3 does not guarantee the next spin. Per color and stake, odds start at 0.534%, rise after 99 misses and reach 100% on crystal 137. Only triggered colors reset. Balance and losses never affect odds.'}
+          ? 'ไอพ่นแรงขึ้นตามผลึกสีเดียวกันที่สะสมไว้ ผลึกทุกชิ้นมีโอกาสปล่อยยานได้ทั้ง 3 ระดับ แม้ไอพ่นเต็มกำลังก็ไม่รับประกันโบนัสในรอบถัดไป'
+          : 'Matching crystals intensify each ship’s flame. A crystal can launch the ship at any of three forms. Even full power does not guarantee a bonus on the next spin.'}
+      </p>
+      <p>
+        {th
+          ? 'แยกผลึกตามสีและเดิมพัน โอกาสเริ่ม 0.534% และเพิ่มหลังพลาด 99 ชิ้นสีเดียวกัน เปิดแน่นอนที่ชิ้นที่ 137 หากยังไม่เปิด รีเซ็ตเฉพาะสีที่เปิด ยอดเครดิตและการเสียไม่ส่งผลต่อการสุ่ม'
+          : 'Per color and stake, odds start at 0.534%, rise after 99 misses and reach 100% on crystal 137. Only triggered colors reset. Balance and losses never affect odds.'}
       </p>
       <p>
         {th

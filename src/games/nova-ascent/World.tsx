@@ -39,7 +39,8 @@ function assemble(
   const group = new T.Group();
   const ships = ROCKET_IDS.map((id) => makeShip(id, fleet));
   const hulls = ships.map((s) => s.body);
-  const powers = [1, 1, 1];
+  const forms = dir.levels.slice();
+  const pressure = dir.thrust.slice();
   const engines = ships.map(({ body, pad }, i) => {
     const plume = exhaust(i);
     body.add(plume.mesh);
@@ -66,6 +67,8 @@ function assemble(
     const aspect = width / height,
       full = 10 * aspect,
       cab = Math.min(full, 6.35);
+    const baseY = 1.106,
+      padSize = Math.min(0.406 * cab, 2.51);
     const { flight, award, wheel: disc } = dir;
     const peak = award === 'grand';
     const finale = !!award;
@@ -123,12 +126,19 @@ function assemble(
       const selected = flight?.ids.indexOf(id) ?? -1;
       const passed = t - dir.hit[i];
       const hit = still ? 0 : Math.exp(-5.5 * passed);
-      powers[i] = still ? dir.levels[i] : mix(powers[i], dir.levels[i], 1 - Math.exp(-5 * dt));
-      const form = powers[i];
+      forms[i] = still ? dir.levels[i] : mix(forms[i], dir.levels[i], 1 - Math.exp(-5 * dt));
+      const form = forms[i];
+      // The engine spools up before the mass of the ship responds. Keep the
+      // displacement attached to this dock, never to the camera or the HUD.
+      pressure[i] = still ? dir.thrust[i] : mix(pressure[i], dir.thrust[i], 1 - Math.exp(-7 * dt));
+      const thrust = pressure[i];
+      const hot = smooth(0.39, 1, thrust);
+      const phase = time * 6.4 + i * 2.2;
+      const surge = still ? 0 : hot * Math.pow(0.5 + 0.5 * Math.sin(phase), 4);
+      const shudder = still ? 0 : hot * (Math.sin(phase * 6.3) + 0.55 * Math.sin(phase * 8.91));
       const bounce = hit * Math.sin(20 * passed);
-      const h =
-        Math.min((i === 1 ? 0.468 : 0.406) * cab, i === 1 ? 2.335 : 2.22) * (0.98 + 0.019 * (form - 1));
-      const baseY = 1.106;
+      // Reserve space between the jackpot header and the pad for the full jet.
+      const h = Math.min((i === 1 ? 0.451 : 0.4) * cab, i === 1 ? 1.91 : 1.81) * (0.98 + 0.01 * (form - 1));
       const maneuver = transit && selected >= 0;
       const rel =
         selected < 0 ? 0 : flight!.ids.length === 3 ? off : (selected - (flight!.ids.length - 1) / 2) * 1.42;
@@ -136,14 +146,19 @@ function assemble(
       const lateral = Math.min(full * (0.306 - 0.044 * arc), 3.8);
       const shipSize = lead ? Math.min(full * 0.467, 4.48) : Math.min(full * 0.296, 2.62);
       const dockX = off * cab * 0.318;
-      const dockY = baseY + h * 0.6 + Math.sin(time * 1.85 + i * 1.8) * 0.033 + 0.095 * bounce;
+      const hover = still ? 0 : Math.sin(time * 1.85 + i * 1.8) * 0.021;
+      const gap = Math.min(
+        0.655,
+        0.166 + 0.44 * thrust + 0.036 * surge + 0.009 * shudder + hover + 0.078 * bounce,
+      );
+      const dockY = baseY + h * 0.5 + gap;
       let x = dockX,
         y = dockY,
         z = 0,
         scale = h;
       let pitch = 0.035 * Math.cos(time + i),
         yaw = off * -0.09 + Math.sin(time * 0.85 + i) * 0.1,
-        roll = off * -0.024 + Math.sin(time * 1.32 + i) * 0.015;
+        roll = off * -0.024 + Math.sin(time * 1.32 + i) * 0.015 + 0.008 * shudder * (1 - takeoff);
       if (maneuver) {
         x = mix(dockX, rel * lateral, takeoff) + Math.min(0.36, full * 0.018) * Math.sin(p * 6.28) * cruise;
         y =
@@ -167,22 +182,37 @@ function assemble(
         y -= 3.2 * smooth(0.07, 0.24, p);
       } else if (inBonus && !active) {
         scale *= 0.82;
-        y -= 0.18;
+        y -= 0.09 * h;
         z = -0.3;
       }
       body.visible = !disc && (maneuver || !transit || p < 0.29);
       body.position.set(x, y, z);
       body.rotation.set(pitch, yaw, roll, 'ZXY');
       body.scale.setScalar(scale * (1 + bounce * 0.037));
+      // Give the opened wing tips breathing room on narrow screens.
+      const span = T.MathUtils.clamp(cab / 5.28 - 1, -0.1 * thrust, 0.16);
+      if (!finale) body.scale.x *= 1 + (1 - takeoff) * span;
       pad.position.set(dockX, baseY - 3.2 * smooth(0.07, 0.24, p), 0);
       pad.rotation.x = 0.234;
-      pad.scale.setScalar(Math.min(0.406 * cab, 2.51));
+      pad.scale.setScalar(padSize);
       pad.visible = !disc && !finale && p < 0.274;
-      ships[i].update(time, form, hit, maneuver ? takeoff : grand);
-      engines[i].update(time, maneuver ? takeoff : finale ? 0.48 : 0, hit);
+      ships[i].update(time, form, hit, maneuver ? takeoff : grand, thrust, surge);
+      const tail = Math.max(0.025, (gap - 0.024 * padSize) / body.scale.y - 0.0185 * bounce);
+      engines[i].update(time, maneuver ? takeoff : finale ? 0.48 : 0, hit, thrust, surge, tail);
     }
     sparks.mesh.position.y = climb;
-    sparks.update(t, dir, cab, full, height * renderer.getPixelRatio(), hulls, p, still);
+    sparks.update(
+      t,
+      dir,
+      cab,
+      full,
+      height * renderer.getPixelRatio(),
+      hulls,
+      pressure,
+      baseY + 0.04 * padSize,
+      p,
+      still,
+    );
     rain.update(still ? 100 : t - dir.storm, cab, peak);
     if (dt > 0 && dt < 0.24) average = average * 0.92 + dt * 0.08;
     if (++samples > 85 && t - lastChange > 3 && !transit && !disc && !dir.spinning) {

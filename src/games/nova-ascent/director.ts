@@ -1,5 +1,6 @@
 import {
   ROCKET_IDS,
+  ROCKET_TRIGGER_CONFIG,
   type RocketFlyEvent,
   type RocketGrid,
   type RocketId,
@@ -26,6 +27,16 @@ export const smooth = (a: number, b: number, t: number) => {
   const v = Math.max(0, Math.min(1, (t - a) / (b - a)));
   return v * v * (3 - 2 * v);
 };
+
+// Keep the first crystal visible and leave room for growth after the wings
+// reach form three. This is an art curve, never a launch probability.
+export function engineCharge(streak: number) {
+  if (streak <= 0) return 0;
+  if (streak < 4) return 0.08 + streak * 0.07;
+  if (streak < 10) return 0.4 + (streak - 4) * 0.035;
+  const remaining = ROCKET_TRIGGER_CONFIG.pityCeiling - 1 - 10;
+  return 0.68 + 0.32 * Math.sqrt(Math.min(1, (streak - 10) / remaining));
+}
 export interface Flight {
   ids: RocketId[];
   start: number;
@@ -44,6 +55,8 @@ export const wheelState = () => ({ angle: 0, tick: -100, won: -1, start: now() }
 export class Director {
   reels?: NovaReels;
   levels = [1, 1, 1];
+  thrust = [0, 0, 0];
+  private streaks = [0, 0, 0];
   hit = [-100, -100, -100];
   active: RocketId[] = [];
   flight?: Flight;
@@ -55,8 +68,13 @@ export class Director {
   trails: Trail[] = [];
   spinning = false;
   pressed = false;
-  sync(states: Record<RocketId, RocketVisualState>, active: RocketId[] = []) {
-    this.levels = ROCKET_IDS.map((id) => states[id].stage);
+  sync(states: Record<RocketId, RocketVisualState>, active: RocketId[] = [], preview = false) {
+    for (const [i, id] of ROCKET_IDS.entries()) {
+      const full = preview || active.includes(id);
+      this.streaks[i] = states[id].streak;
+      this.levels[i] = full ? 3 : states[id].stage;
+      this.thrust[i] = full ? 1 : engineCharge(states[id].streak);
+    }
     this.active = active;
   }
   send(events: RocketFlyEvent[], fast: boolean) {
@@ -71,7 +89,11 @@ export class Director {
       if (trail.hit || t < trail.start + trail.duration) continue;
       const i = ROCKET_IDS.indexOf(trail.event.id);
       this.hit[i] = t;
-      this.levels[i] = trail.event.nextStage;
+      // Resolve each arrival separately, even when a spin has several of one color.
+      // A co-launch may precede another ordinary event for the same ship.
+      this.levels[i] = Math.max(this.levels[i], trail.event.nextStage);
+      if (trail.event.triggeredPop) this.thrust[i] = 1;
+      else if (this.thrust[i] < 1) this.thrust[i] = engineCharge(++this.streaks[i]);
       trail.hit = true;
       charge(i);
     }

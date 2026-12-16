@@ -194,8 +194,10 @@ export class NovaSound {
     this.fx('latch', 0.42 + column * 0.017, 0.79 + column * 0.042, this.effects, (column - 2) * 0.24);
   }
 
-  charge(index: number) {
-    this.fx('rune', 0.43, [1, 0.75, 1.125][index] ?? 1, this.effects, (index - 1) * 0.39);
+  charge(index: number, thrust = 0) {
+    const pan = (index - 1) * 0.39;
+    this.fx('rune', 0.43, [1, 0.75, 1.125][index] ?? 1, this.effects, pan);
+    if (thrust > 0) this.fx('burst', 0.045 + 0.2 * thrust, 1.24 - 0.48 * thrust, this.effects, pan, 0.058);
   }
 
   lock(count: number) {

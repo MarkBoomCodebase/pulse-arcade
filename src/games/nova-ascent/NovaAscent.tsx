@@ -96,10 +96,7 @@ export default function NovaAscent({
   }, [session, dir, sound]);
   const failWorld = useCallback(() => setError(true), []);
   useEffect(() => {
-    dir.sync(
-      preview ? session.growth.forceStage3Preview(bet) : session.growth.getRocketsForBet(bet),
-      hold?.activeRockets,
-    );
+    dir.sync(session.growth.getRocketsForBet(bet), hold?.activeRockets, preview);
   }, [dir, session, bet, preview, hold, ready]);
   useEffect(() => {
     if (!callout) return;
@@ -268,7 +265,7 @@ export default function NovaAscent({
             const start = now();
             const tick = () => {
               const t = now();
-              if (!done()) dir.collect(t, (i) => sound.charge(i));
+              if (!done()) dir.collect(t, (i) => sound.charge(i, dir.thrust[i]));
               if (done() || (t - start) * 1000 > duration + 18) {
                 dir.trails = [];
                 resolve();
@@ -584,7 +581,7 @@ export default function NovaAscent({
       )}
       {panel && (
         <Dialog title={titles[panel]} close={() => setPanel(undefined)}>
-          {panel === 'rules' && <Rules th={th} />}
+          {panel === 'rules' && <Rules th={th} growth={session.growth.getRocketsForBet(bet)} />}
           {panel === 'buy' && <BuyPass th={th} bet={bet} buy={(buy) => void play({ buy })} />}
           {panel === 'auto' &&
             [10, 30, 50, 100].map((n) => (
