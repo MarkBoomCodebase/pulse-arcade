@@ -32,6 +32,11 @@ description: PULSE ARCADE workspace architecture, Windows CLI, audio, visual, an
 - Wire every Web Audio engine through `src/games/aetherland/audio/iosUnlock.ts` so sound works on iPhone even with the physical Silent Switch enabled and recovers from iOS `'interrupted'` states.
 - Include a discreet `DIRECTOR` (`Shift+D`) sales trigger panel in every playable game module.
 
+## NOVA ASCENT · crystal charge
+
+- For `/play/nova-ascent`, use the Three.js + React Three Fiber implementation in `src/games/nova-ascent/` as the reference for persistent visual charge. Each matching crystal strengthens that ship’s exhaust and hover between spins, even within the same form. Preserve per-bet saves, ADR-0006 trigger odds and manual Hold & Win. Keep counts in Info and the full-power preview independent of saved progress.
+- Follow the NOVA ASCENT section in `.agents/skills/web-slot-craft/SKILL.md` for animation and QA. Verify the running browser loaded the approved game bundle before handing over a preview or reporting a deployment. Protect unfinished rounds when refreshing stale tabs.
+
 ## Visual Quality, Provenance & Release
 - Keep `impeccable detect --json` at 0 findings across all routes and `impeccable first-viewport` passing on desktop (`1440×900`) and mobile (`390×844`): never use colored blurred `box-shadow` (including `inset` — triggers `dark-glow`), `repeating-linear-gradient`/`repeating-conic-gradient` (`repeating-stripes-gradient`), `clip-path: polygon()` with `> 8` vertices (`organic-clip-path`), opaque washes `>= 0.85` alpha over backdrops (`buried-raster`), or unlayered button overlays (keep `<img>`/`<svg>` shells at `z-index: 0; pointer-events: none` below `z-index: 2` labels to prevent `text-occlusion`); use pure neutral `rgba(0,0,0,...)`/`rgba(255,255,255,...)` bevels and keep telemetry strips flat hairlines (`nested-cards`).
 - Embed provenance prompts on every shipping raster under `public/assets/` using `impeccable embed-prompt "<path>" --prompt "<text>"` and verify 0 missing via `--scan`.
