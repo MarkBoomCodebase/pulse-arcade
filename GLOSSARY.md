@@ -141,3 +141,25 @@ _Avoid_: Super free spins, triple pot mode
 **Game Detail Stage**:
 The optional pre-launch showcase view on the **Arcade Hub** displaying a **Game Module**'s specifications (`Max Win`, `Volatility`, `RTP`, `Pay Structure`, `Features`), fullscreen toggle, and direct launch trigger.
 _Avoid_: Info page, splash wrapper, preview card
+
+### Perceived-Growth 3-Pot Hold & Win Mechanics (`BEANSTALK FORTUNE`)
+
+**Magic Bean Token**:
+A single-silhouette collection emblem appearing in three color variants (Gold, Emerald, Crimson) on the base reels that arcs upward to its matching storybook character and triggers an immediate **Pot Burst** roll.
+_Avoid_: Colored scatter, key drop, generic coin
+
+**Growth Form**:
+One of three unmistakable visual evolution tiers (`Form 1 Sprout`, `Form 2 Vine Cottage`, `Form 3 Golden Cloud Castle`) displayed above the reels in place of numeric `X/Y` counters to communicate escalating excitement.
+_Avoid_: Progress bar, level meter, numeric pot count
+
+**Pot Burst**:
+The per-fly-up random trigger roll that can activate one, two, or all three stackable feature modifiers simultaneously into **Manual Hold & Win**, resetting only the triggered **Growth Form** afterward.
+_Avoid_: Guaranteed crack, fixed threshold pop
+
+**Manual Hold & Win**:
+A 15-cell (`5×3`) lock-and-respin bonus round starting in player-initiated manual spin mode (resetting to 3 or 4 respins on each newly locked coin, awarding the Grand Jackpot when all 15 cells fill).
+_Avoid_: Auto coin bonus, turbo respin loop
+
+**Grand Sky Wheel**:
+An interactive storybook prize wheel triggered by the Crimson **Pot Burst** or a Wheel Coin inside **Manual Hold & Win**, spun manually by the **Player** to award Jackpot tiers or board-wide coin upgrades.
+_Avoid_: Bonus spinner, wheel popup

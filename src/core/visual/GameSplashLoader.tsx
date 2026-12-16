@@ -144,6 +144,29 @@ export const GAME_SPLASH_THEMES: Readonly<Record<string, GameSplashTheme>> = {
     monogram: 'SC',
     preloadUrls: ['/assets/thumbnails/santa-countdown.jpg'],
   },
+  'beanstalk-fortune': {
+    id: 'beanstalk-fortune',
+    bg: '/assets/beanstalk-fortune/backdrop.jpg',
+    emblem: '/assets/beanstalk-fortune/char-jack.png',
+    accent: '#FFB830',
+    secondary: '#24D66E',
+    themeClass: 'is-beanstalk',
+    titleTh: 'ต้นถั่ววิเศษมหัศจรรย์',
+    monogram: 'BF',
+    preloadUrls: [
+      '/assets/beanstalk-fortune/backdrop.jpg',
+      '/assets/beanstalk-fortune/stage-meadow.jpg',
+      '/assets/beanstalk-fortune/char-jack.png',
+      '/assets/beanstalk-fortune/char-pip.png',
+      '/assets/beanstalk-fortune/char-gilda.png',
+      '/assets/beanstalk-fortune/form-1-sprout.png',
+      '/assets/beanstalk-fortune/form-2-cottage.png',
+      '/assets/beanstalk-fortune/form-3-castle.png',
+      '/assets/beanstalk-fortune/ui-spin-wood.png',
+      '/assets/beanstalk-fortune/ui-btn-plank.png',
+      '/assets/beanstalk-fortune/ui-btn-buy.png',
+    ],
+  },
 };
 
 export function getGameSplashTheme(gameId: string): GameSplashTheme {

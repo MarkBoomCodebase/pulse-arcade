@@ -7,6 +7,7 @@ import './styles/dragon.css';
 import './styles/koi.css';
 import './styles/solaris.css';
 import './styles/trinity.css';
+import './styles/beanstalk.css';
 import './styles/treasureVault.css';
 import './styles/studioShrine.css';
 import './styles/anticipation.css';
@@ -63,6 +64,12 @@ const SolarisRelicGame = lazy(() =>
 const TrinityGame = lazy(() =>
   import('./games/golden-trinity/ui/TrinityGame').then((m) => ({
     default: m.TrinityGame,
+  })),
+);
+
+const BeanstalkGame = lazy(() =>
+  import('./games/beanstalk-fortune/ui/BeanstalkGame').then((m) => ({
+    default: m.BeanstalkGame,
   })),
 );
 
@@ -285,6 +292,32 @@ export default function App() {
           />
         </Suspense>
         <GameSplashLoader key="golden-trinity" gameId="golden-trinity" locale={locale} />
+        <SpinHistoryDrawer
+          open={standaloneHistoryOpen}
+          balance={walletSnap.balance}
+          history={walletSnap.history}
+          locale={locale}
+          onClose={() => setStandaloneHistoryOpen(false)}
+          onTopUp={handleTopUp}
+        />
+      </>
+    );
+  }
+
+  if (route.name === 'play' && route.gameId === 'beanstalk-fortune') {
+    return (
+      <>
+        <Suspense fallback={<GameSplashFallback gameId="beanstalk-fortune" locale={locale} />}>
+          <BeanstalkGame
+            wallet={demoWallet}
+            locale={locale}
+            mode="standalone"
+            onExitToHub={() => navigateToHub()}
+            onLocaleChange={setLocale}
+            onOpenHistory={() => setStandaloneHistoryOpen(true)}
+          />
+        </Suspense>
+        <GameSplashLoader key="beanstalk-fortune" gameId="beanstalk-fortune" locale={locale} />
         <SpinHistoryDrawer
           open={standaloneHistoryOpen}
           balance={walletSnap.balance}

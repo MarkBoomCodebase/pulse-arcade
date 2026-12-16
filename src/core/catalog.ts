@@ -331,8 +331,46 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'ปลุกพลังสามเทพผู้พิทักษ์ใน GOLDEN TRINITY FORTUNE สล็อต 5×3 243 วิธีชนะบนเอนจิน PixiJS v8 ที่ผสานระบบสะสมเป้าหมายคงที่แยกตามระดับเดิมพัน ทบแต้มส่วนเกินอัตโนมัติ พลังประสานคู่และไตรเทพ แจ็คพอต 4 ระดับสูงสุด 5,000× และเสียงพากย์สตูดิโอ ElevenLabs',
   },
   {
-    id: 'phantom-heist',
+    id: 'beanstalk-fortune',
     code: 'PLS-010',
+    status: 'live',
+    category: 'fantasy',
+    isWebgl3d: true,
+    title: 'BEANSTALK FORTUNE',
+    subtitle: '2.5D Storybook 3-Pot Hold & Win · Grand Sky Wheel',
+    subtitleTh: 'สล็อตนิทานต้นถั่ววิเศษ 2.5D · โบนัส 3 กระถาง & กงล้อแกรนด์สกาย',
+    rtp: '96.5%',
+    volatility: 'High',
+    volatilityTh: 'สูง',
+    grid: '5×3',
+    paylines: '25 Storybook Lines',
+    maxMultiplier: '5,000× Grand',
+    accentColor: '#FFD25A',
+    thumbnail: '/assets/thumbnails/beanstalk-fortune.jpg',
+    bpm: 112,
+    routePath: '/play/beanstalk-fortune',
+    features: [
+      '3 Evolving Storybook Pots (Sprout → Vine Cottage → Golden Cloud Castle) with silky 60fps 2.5D motion',
+      'Stackable 3-Pot Powers: Gold ×2/×3 Boosts, Emerald 4-Respin Reset & Crimson Collector + Grand Sky Wheel',
+      'Manual-Tap 15-Cell Hold & Win Bonus with final-life slow-mo suspense & 15/15 5,000× GRAND Jackpot',
+      'Interactive 10-Wedge Manual Grand Sky Wheel awarding MINI / MINOR / MAJOR / SUPER / GRAND or ×2 ALL COINS',
+      'Direct Bonus Buy Pass (80× Single-Pot / 200× Triple-Pot Super) & playful 112/126 BPM fairytale audio',
+    ],
+    featuresTh: [
+      'กระถางต้นถั่ววิเศษเติบโต 3 ร่าง (ต้นอ่อน → บ้านเถาวัลย์ → ปราสาทเมฆทอง) แอนิเมชัน 2.5D ลื่น 60fps',
+      'พลัง 3 กระถางซ้อนทับกันได้: ทองบูสต์ ×2/×3 · มรกตรีเซ็ต 4 รีสปิน · ทับทิมดูดเหรียญ + กงล้อแกรนด์สกาย',
+      'โบนัส Manual Hold & Win 15 ช่อง กดหมุนลุ้นเองทุกตา พร้อมสโลว์ลุ้นระทึกและรางวัลใหญ่ 15/15 GRAND 5,000×',
+      'วงล้อ Grand Sky Wheel 10 ช่อง กดหมุนด้วยมือลุ้น MINI / MINOR / MAJOR / SUPER / GRAND หรือ ×2 ทุกเหรียญ',
+      'ซื้อโบนัสได้ทันที 2 ระดับ (80× พลังเดี่ยว / 200× ซุปเปอร์ 3 พลัง) พร้อมเพลงนิทานสุดสนุก 112/126 BPM',
+    ],
+    descriptionEn:
+      'Climb into a sunlit fairytale meadow in BEANSTALK FORTUNE — a 2.5D hand-painted storybook 5×3 slot starring Jack, Pip, and Gilda with 3 evolving Magic Bean Pots, stackable Manual Hold & Win powers, an interactive manual-tap Grand Sky Wheel, and 5 sky jackpots up to 5,000× GRAND.',
+    descriptionTh:
+      'ผจญภัยกลางทุ่งหญ้านิทานแสนสดใสใน BEANSTALK FORTUNE สล็อต 2.5D 5×3 นำโดยแจ็ค พิพ และกิลดา พร้อมกระถางต้นถั่ววิเศษเติบโต 3 ร่าง โบนัส Manual Hold & Win กดหมุนลุ้นเอง กงล้อแกรนด์สกาย และแจ็คพอต 5 ระดับสูงสุด 5,000× GRAND',
+  },
+  {
+    id: 'phantom-heist',
+    code: 'PLS-011',
     status: 'coming_soon',
     category: 'cyber',
     title: 'PHANTOM TOKYO HEIST',
@@ -377,6 +415,8 @@ export const CYBER_KOI_GAME: GameCatalogEntry = GAME_CATALOG[4];
 export const SOLARIS_RELIC_GAME: GameCatalogEntry = GAME_CATALOG[6];
 
 export const GOLDEN_TRINITY_GAME: GameCatalogEntry = GAME_CATALOG[8];
+
+export const BEANSTALK_FORTUNE_GAME: GameCatalogEntry = GAME_CATALOG[9];
 
 export const LIVE_GAMES: readonly GameCatalogEntry[] = GAME_CATALOG.filter(
   (entry) => entry.status === 'live',

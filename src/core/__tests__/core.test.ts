@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BEANSTALK_FORTUNE_GAME,
   CYBER_KOI_GAME,
   DRAGON_BASS_GAME,
   FLAGSHIP_GAME,
@@ -100,8 +101,8 @@ describe('LocalDemoWalletProvider', () => {
 });
 
 describe('GAME_CATALOG', () => {
-  it('lists 10 games (9 live playable + 1 coming soon) with categories and valid cover thumbnails', () => {
-    expect(GAME_CATALOG).toHaveLength(10);
+  it('lists 11 games (10 live playable + 1 coming soon) with categories and valid cover thumbnails', () => {
+    expect(GAME_CATALOG).toHaveLength(11);
     expect(GAME_CATALOG.map((g) => g.code)).toEqual([
       'PLS-001',
       'PLS-002',
@@ -113,6 +114,7 @@ describe('GAME_CATALOG', () => {
       'PLS-007',
       'PLS-008',
       'PLS-010',
+      'PLS-011',
     ]);
     expect(FLAGSHIP_GAME.id).toBe('aetherland');
     expect(FLAGSHIP_GAME.status).toBe('live');
@@ -148,6 +150,12 @@ describe('GAME_CATALOG', () => {
     expect(GOLDEN_TRINITY_GAME.category).toBe('fantasy');
     expect(GOLDEN_TRINITY_GAME.routePath).toBe('/play/golden-trinity');
 
+    expect(BEANSTALK_FORTUNE_GAME.id).toBe('beanstalk-fortune');
+    expect(BEANSTALK_FORTUNE_GAME.code).toBe('PLS-010');
+    expect(BEANSTALK_FORTUNE_GAME.status).toBe('live');
+    expect(BEANSTALK_FORTUNE_GAME.category).toBe('fantasy');
+    expect(BEANSTALK_FORTUNE_GAME.routePath).toBe('/play/beanstalk-fortune');
+
     expect(LIVE_GAMES.map((g) => g.id)).toEqual([
       'aetherland',
       'santa-countdown',
@@ -158,6 +166,7 @@ describe('GAME_CATALOG', () => {
       'solaris-relic',
       'cosmic-vault',
       'golden-trinity',
+      'beanstalk-fortune',
     ]);
     expect(WEBGL_GAMES.map((g) => g.id)).toEqual([
       'aetherland',
@@ -169,8 +178,9 @@ describe('GAME_CATALOG', () => {
       'solaris-relic',
       'cosmic-vault',
       'golden-trinity',
+      'beanstalk-fortune',
     ]);
-    expect(HUB_SHELF_GAMES).toHaveLength(9);
+    expect(HUB_SHELF_GAMES).toHaveLength(10);
     expect(UPCOMING_GAMES).toHaveLength(1);
     expect(UPCOMING_GAMES.every((g) => g.status === 'coming_soon')).toBe(true);
     expect(getCatalogEntry('aetherland')?.title).toBe('AETHERLAND: MAIN STAGE');
@@ -180,6 +190,7 @@ describe('GAME_CATALOG', () => {
     expect(getCatalogEntry('cyber-koi')?.title).toBe('CYBER KOI FORTUNE');
     expect(getCatalogEntry('cosmic-vault')?.title).toBe('COSMIC LASER VAULT');
     expect(getCatalogEntry('golden-trinity')?.title).toBe('GOLDEN TRINITY FORTUNE');
+    expect(getCatalogEntry('beanstalk-fortune')?.title).toBe('BEANSTALK FORTUNE');
     expect(getCatalogEntry('phantom-heist')?.title).toBe('PHANTOM TOKYO HEIST');
     expect(GAME_CATALOG.map((g) => g.thumbnail)).toEqual([
       '/assets/thumbnails/aetherland.jpg',
@@ -191,6 +202,7 @@ describe('GAME_CATALOG', () => {
       '/assets/thumbnails/solaris-relic.jpg',
       '/assets/thumbnails/cosmic-vault.jpg',
       '/assets/thumbnails/golden-trinity.jpg',
+      '/assets/thumbnails/beanstalk-fortune.jpg',
       '/assets/thumbnails/phantom-heist.jpg',
     ]);
     expect(GAME_CATALOG.every((g) => /^\/assets\/thumbnails\/[a-z0-9-]+\.jpg$/.test(g.thumbnail))).toBe(
@@ -288,9 +300,14 @@ describe('router', () => {
     expect(isLiveGameId('solaris-relic')).toBe(true);
     expect(isLiveGameId('cosmic-vault')).toBe(true);
     expect(isLiveGameId('golden-trinity')).toBe(true);
+    expect(isLiveGameId('beanstalk-fortune')).toBe(true);
     expect(parseRoute('/play/golden-trinity')).toEqual({
       name: 'play',
       gameId: 'golden-trinity',
+    });
+    expect(parseRoute('/play/beanstalk-fortune')).toEqual({
+      name: 'play',
+      gameId: 'beanstalk-fortune',
     });
     expect(getRouteHref({ name: 'hub' })).toBe('/');
     expect(getRouteHref({ name: 'play', gameId: 'aetherland' })).toBe('/play/aetherland');

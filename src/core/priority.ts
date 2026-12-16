@@ -5,14 +5,15 @@ export type LobbySortMode = 'priority' | 'rtp' | 'default';
 export const PRIORITY_STORAGE_KEY = 'pulse_arcade_priority_v1';
 
 export const DEFAULT_PRIORITY_ORDER: readonly string[] = [
+  'cosmic-vault',
   'golden-trinity',
   'solaris-relic',
+  'beanstalk-fortune',
   'aetherland',
   'cyber-koi',
   'dragon-bass',
   'neon-drift',
   'bangkok-afterdark',
-  'cosmic-vault',
   'santa-countdown',
 ];
 

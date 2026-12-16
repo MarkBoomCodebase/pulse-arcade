@@ -1,0 +1,1696 @@
+/* ============================================================================
+ * BEANSTALK FORTUNE (PLS-010) — Sunlit 2D/2.5D Hand-Painted Storybook Casino
+ * Dual Responsive Layout: Wide Desktop Storybook (1440x900) + Mobile 9:16 (390x844)
+ *
+ * STRICT IMPECCABLE 0-FINDINGS COMPLIANCE:
+ * - ZERO colored blurred box-shadow (pure neutral rgba(0,0,0,...) / rgba(255,255,255,...) only)
+ * - ZERO buried-raster (backdrop <img> at opacity: 1, no full-screen wash >= 0.85)
+ * - ZERO nested-cards, ZERO repeating-linear-gradient, ZERO >8-vertex clip-path
+ * - ZERO text-occlusion (<img> plaques at z-index: 0; pointer-events: none; labels at z-index: 2)
+ * ============================================================================ */
+
+@keyframes bsPulseGentle {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes bsSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bsToastPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.bs-page {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #164428;
+  color: #fff9e6;
+  font-family: var(--font-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 18px 12px;
+}
+
+.bs-page :focus-visible {
+  outline: 2.5px solid #ffd25a;
+  outline-offset: 2px;
+}
+
+/* Crisp unobstructed full-bleed sunlit meadow backdrop */
+.bs-backdrop-img {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 1;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Desktop Floating Carved-Oak Utility Rails */
+.bs-desktop-rail {
+  position: fixed;
+  top: 10px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bs-desktop-rail--left {
+  left: 16px;
+}
+
+.bs-desktop-rail--right {
+  right: 16px;
+}
+
+.bs-rail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid #e6b44c;
+  background: linear-gradient(180deg, #5d3312 0%, #3a1d08 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55);
+  color: #fff7dc;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: transform 120ms ease, filter 140ms ease, border-color 140ms ease;
+}
+
+.bs-rail-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+  border-color: #ffe89e;
+  transform: translateY(-1px);
+}
+
+.bs-rail-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.96);
+}
+
+.bs-rail-btn.is-armed {
+  border-color: #fff0a8;
+  background: linear-gradient(180deg, #b81d38 0%, #781023 100%);
+  color: #fff9e6;
+}
+
+/* Dual-Layout Main Shell (Wide Storybook Desktop) */
+.bs-layout-shell {
+  position: relative;
+  z-index: 5;
+  width: min(1020px, 100%);
+  height: 100%;
+  max-height: 826px;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+/* Desktop Left Wing: Jackpot Ladder + Royal Buy Pass + 3-Pot Legend */
+.bs-left-wing {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  border: 2.5px solid #d99c32;
+  background: linear-gradient(180deg, rgba(64, 34, 12, 0.94) 0%, rgba(36, 18, 6, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.62);
+}
+
+.bs-jp-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bs-jp-ladder-head {
+  text-align: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 224, 140, 0.32);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffe388;
+}
+
+.bs-jp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 232, 160, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.bs-jp-row.is-grand {
+  background: linear-gradient(90deg, #8b0f24 0%, #a3142c 52%, #730b1c 100%);
+  border-color: #ffe488;
+  padding: 9px 10px;
+}
+
+.bs-jp-row.is-super {
+  background: linear-gradient(90deg, #7c3105 0%, #943c07 52%, #662603 100%);
+}
+
+.bs-jp-row.is-major {
+  background: linear-gradient(90deg, #16336b 0%, #1e448a 52%, #102552 100%);
+}
+
+.bs-jp-row.is-minor {
+  background: linear-gradient(90deg, #0b4f78 0%, #10699c 52%, #083d5e 100%);
+}
+
+.bs-jp-row.is-mini {
+  background: linear-gradient(90deg, #0d5a37 0%, #127548 52%, #09452a 100%);
+}
+
+.bs-jp-name {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff6cf;
+}
+
+.bs-jp-amount {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+}
+
+.bs-jp-row.is-grand .bs-jp-amount {
+  font-size: 0.96rem;
+  color: #fff4b8;
+}
+
+/* Desktop Left Wing Royal Buy Pass Plaque */
+.bs-wing-buy-btn {
+  position: relative;
+  width: 100%;
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  padding: 0 26px;
+  transition: transform 120ms ease, filter 140ms ease;
+}
+
+.bs-wing-buy-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.08);
+}
+
+.bs-wing-buy-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+
+.bs-wing-buy-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  color: #fff9df;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.bs-wing-buy-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.bs-wing-buy-sub {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: #ffe89e;
+}
+
+/* Flat 3-Pot Legend inside Left Wing (zero nested cards) */
+.bs-wing-pots-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 224, 140, 0.28);
+}
+
+.bs-wing-pot-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+}
+
+.bs-wing-pot-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1.5px solid #fff7dc;
+  flex-shrink: 0;
+}
+
+.bs-wing-pot-name {
+  font-weight: 800;
+  color: #fff4d4;
+}
+
+.bs-wing-pot-power {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ffe082;
+}
+
+/* Center Carved-Oak Storybook Cabinet */
+.bs-cabinet {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 2.5px solid #d99c32;
+  background: linear-gradient(180deg, #3c210b 0%, #271406 100%);
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 18px 42px rgba(0, 0, 0, 0.72);
+}
+
+/* Carved Oak-Leaf Top Header */
+.bs-topbar {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 10px;
+  background: linear-gradient(180deg, #5c3111 0%, #3a1c08 100%);
+  border-bottom: 1.5px solid #d99c32;
+}
+
+.bs-topbar-side {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bs-topbar-side--right {
+  justify-content: flex-end;
+}
+
+.bs-brand-title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffe388;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bs-mob-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1.5px solid #e0a63b;
+  background: linear-gradient(180deg, #6b3b15 0%, #3f2009 100%);
+  color: #fff6d6;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.bs-mob-btn.is-armed {
+  border-color: #fff0a8;
+  background: linear-gradient(180deg, #b81d38 0%, #781023 100%);
+}
+
+/* Mobile-Only 1-Row Jackpot Ticker */
+.bs-mobile-jp-strip {
+  display: none;
+  flex-shrink: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px 6px;
+  background: #2c1607;
+  border-bottom: 1px solid rgba(255, 220, 128, 0.35);
+}
+
+.bs-mjp-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 2px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 232, 160, 0.45);
+  min-width: 0;
+}
+
+.bs-mjp-cell.is-grand { background: linear-gradient(180deg, #9e132b 0%, #6f0a1b 100%); }
+.bs-mjp-cell.is-super { background: linear-gradient(180deg, #913b07 0%, #642603 100%); }
+.bs-mjp-cell.is-major { background: linear-gradient(180deg, #1d4388 0%, #102552 100%); }
+.bs-mjp-cell.is-minor { background: linear-gradient(180deg, #106799 0%, #083e5e 100%); }
+.bs-mjp-cell.is-mini  { background: linear-gradient(180deg, #127347 0%, #0a472b 100%); }
+
+.bs-mjp-tier {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff4c6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.bs-mjp-val {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* 60fps PixiJS 3-Character Evolving Pot Stage */
+.bs-pot-stage-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  height: clamp(168px, 28%, 226px);
+  min-height: 162px;
+  background: #1b5c34;
+  border-bottom: 2px solid #d99c32;
+  overflow: hidden;
+}
+
+.bs-pixi-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 60fps PixiJS 5x3 Base Reels / 15-Cell Manual Hold & Win Board */
+.bs-reel-stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  width: 100%;
+  background: #2b1808;
+  overflow: hidden;
+}
+
+.bs-reel-stage-wrap.is-hold-board {
+  background: #0b3320;
+}
+
+.bs-line-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2px solid #ffe488;
+  background: rgba(58, 28, 7, 0.94);
+  color: #fff2b2;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: bsToastPop 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================================
+ * BESPOKE 2D/2.5D STORYBOOK CONTROL DECK (ui-spin-wood / ui-btn-plank / ui-btn-buy)
+ * ============================================================================ */
+
+.bs-deck {
+  flex-shrink: 0;
+  padding: 7px 12px max(9px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #4b280e 0%, #2d1606 100%);
+  border-top: 2px solid #d99c32;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bs-deck.is-hold-mode {
+  background: linear-gradient(180deg, #144429 0%, #0b2918 100%);
+  border-top-color: #ffd866;
+}
+
+/* Flat Carved-Oak Balance / Bet / Win Telemetry Row (Zero Nested Cards!) */
+.bs-readouts {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px 6px;
+  border-bottom: 1px solid rgba(255, 224, 140, 0.28);
+}
+
+.bs-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.bs-metric--center {
+  align-items: center;
+}
+
+.bs-metric--right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.bs-metric-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e8cfa0;
+}
+
+.bs-metric-val {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.bs-metric-val--win {
+  color: #ffe070;
+}
+
+.bs-bet-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bs-step-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1.5px solid #ffd866;
+  background: linear-gradient(180deg, #754016 0%, #462309 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55);
+  color: #fff7dc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 110ms ease, filter 120ms ease;
+}
+
+.bs-step-btn:hover:not(:disabled) {
+  filter: brightness(1.14);
+}
+
+.bs-step-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+/* Manual Hold & Win Bonus HUD Strip */
+.bs-hold-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 224, 140, 0.32);
+}
+
+.bs-hold-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bs-hold-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 228, 150, 0.45);
+  background: rgba(7, 26, 16, 0.72);
+}
+
+.bs-hold-pill--respins.is-final {
+  border-color: #ff6b6b;
+  background: rgba(118, 16, 30, 0.85);
+}
+
+.bs-hold-pill--locked.is-near {
+  border-color: #ffe066;
+  background: rgba(94, 54, 8, 0.86);
+}
+
+.bs-hold-pill-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #d6eedc;
+  white-space: nowrap;
+}
+
+.bs-hold-pill-val {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #ffe37a;
+}
+
+.bs-hold-powers-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.bs-power-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.bs-power-chip.is-gold {
+  background: #a45b06;
+  color: #fff8d6;
+}
+
+.bs-power-chip.is-emerald {
+  background: #0d6c3d;
+  color: #e6fff2;
+}
+
+.bs-power-chip.is-crimson {
+  background: #a81532;
+  color: #ffeef2;
+}
+
+/* Primary Action Button Row */
+.bs-controls-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto 1fr 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.bs-deck.is-hold-mode .bs-controls-row {
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+}
+
+/* Plaque Shell Image strictly beneath z-index: 2 text/icons (ZERO text-occlusion!) */
+.bs-btn-plaque-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bs-buy-btn,
+.bs-plank-btn {
+  position: relative;
+  height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 115ms ease, filter 140ms ease;
+}
+
+.bs-buy-btn:hover:not(:disabled),
+.bs-plank-btn:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.03);
+  filter: brightness(1.1);
+}
+
+.bs-buy-btn:active:not(:disabled),
+.bs-plank-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.96);
+}
+
+.bs-plank-btn.is-active {
+  filter: brightness(1.16) saturate(1.22);
+}
+
+.bs-btn-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: #fff9e6;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+  white-space: nowrap;
+}
+
+.bs-plank-btn.is-active .bs-btn-inner {
+  color: #ffe878;
+}
+
+/* HERO OAK-LEAF SPIN MEDALLION (ui-spin-wood.png) */
+.bs-spin-btn {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease;
+}
+
+.bs-spin-btn .bs-btn-plaque-img {
+  object-fit: contain;
+}
+
+.bs-spin-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.05);
+  filter: brightness(1.09);
+}
+
+.bs-spin-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.94);
+}
+
+.bs-spin-btn.is-hold-manual:not(.is-spinning) {
+  animation: bsPulseGentle 1.3s ease-in-out infinite;
+}
+
+.bs-spin-btn.is-final-life {
+  filter: saturate(1.25) brightness(1.08);
+}
+
+.bs-spin-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: #fffdf2;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
+}
+
+.bs-spin-word {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.bs-spin-glyph-rot {
+  animation: bsSpinSlow 1s linear infinite;
+}
+
+.bs-spin-badge {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  z-index: 4;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1.5px solid #ffe488;
+  background: #4e2206;
+  color: #fff5c4;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Auto-Spin Popover */
+.bs-auto-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 6px;
+  z-index: 30;
+  min-width: 172px;
+  padding: 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #522b0f 0%, #2d1606 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 224, 130, 0.52),
+    0 16px 36px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bs-auto-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #ffe388;
+  text-align: center;
+}
+
+.bs-auto-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.bs-auto-opt-btn {
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #d99c32;
+  background: linear-gradient(180deg, #6f3d16 0%, #442108 100%);
+  color: #fff9e6;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.bs-auto-opt-btn:hover {
+  border-color: #fff2b2;
+  filter: brightness(1.14);
+}
+
+/* Insufficient Balance Alert */
+.bs-alert-toast {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #ffd866;
+  background: rgba(68, 22, 12, 0.96);
+  color: #fff7dc;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.bs-alert-topup {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffd25a;
+  color: #2b1203;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+/* ============================================================================
+ * INTERACTIVE GRAND SKY WHEEL OVERLAY
+ * ============================================================================ */
+
+.bs-wheel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(14, 24, 16, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.bs-wheel-panel {
+  width: min(410px, 100%);
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #532c10 0%, #2a1406 100%);
+  box-shadow:
+    inset 0 0 0 2.5px #f0b844,
+    0 24px 60px rgba(0, 0, 0, 0.86);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.bs-wheel-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.bs-wheel-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #7c1729;
+  border: 1px solid #ffe082;
+  color: #fff4c6;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.bs-wheel-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffe388;
+}
+
+.bs-wheel-canvas-wrap {
+  width: min(310px, 78vw);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bs-wheel-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bs-wheel-spin-btn {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: bsPulseGentle 1.2s ease-in-out infinite;
+}
+
+.bs-wheel-spin-btn .bs-btn-plaque-img {
+  object-fit: contain;
+}
+
+.bs-wheel-spin-btn.is-spinning {
+  animation: none;
+  opacity: 0.82;
+}
+
+.bs-wheel-spin-label {
+  position: relative;
+  z-index: 2;
+  padding: 0 8px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92);
+}
+
+.bs-wheel-result {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.bs-wheel-prize-label {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffe488;
+}
+
+.bs-wheel-prize-val {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.bs-wheel-action-btn {
+  position: relative;
+  width: 220px;
+  height: 54px;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bs-btn-plaque-label {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #fffbe6;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* ============================================================================
+ * WIN CELEBRATION OVERLAY, DIRECTOR PANEL & STORYBOOK MODALS
+ * ============================================================================ */
+
+.bs-win-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 48;
+  background: rgba(18, 28, 16, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  cursor: pointer;
+}
+
+.bs-win-card {
+  width: min(350px, 100%);
+  padding: 22px 18px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #643511 0%, #341907 100%);
+  box-shadow:
+    inset 0 0 0 2.5px #ffe070,
+    0 22px 54px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.bs-win-overlay.is-grand .bs-win-card {
+  background: linear-gradient(180deg, #a61630 0%, #570a18 100%);
+}
+
+.bs-win-badge {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #ffe488;
+}
+
+.bs-win-amount {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 7vw, 2.6rem);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.05;
+}
+
+.bs-win-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffefc4;
+}
+
+.bs-win-hint {
+  margin-top: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #e6d1a4;
+}
+
+/* Discreet Sales Director Panel (Shift+D) */
+.bs-director-panel {
+  position: absolute;
+  top: 42px;
+  right: 8px;
+  z-index: 46;
+  width: min(306px, calc(100% - 16px));
+  max-height: calc(100% - 52px);
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(58, 31, 12, 0.98) 0%, rgba(30, 15, 6, 0.98) 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #e6b44c,
+    0 20px 50px rgba(0, 0, 0, 0.86);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bs-director-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 224, 140, 0.3);
+}
+
+.bs-director-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #ffe388;
+}
+
+.bs-director-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid #d99c32;
+  background: #3d1f0a;
+  color: #fff6dc;
+  font-weight: 800;
+}
+
+.bs-director-sub {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #eedab2;
+  line-height: 1.4;
+}
+
+.bs-director-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bs-director-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #c98f2c;
+  background: linear-gradient(180deg, #593012 0%, #3a1d08 100%);
+  color: #fff9e6;
+  text-align: left;
+  transition: filter 120ms ease, border-color 120ms ease;
+}
+
+.bs-director-btn strong {
+  font-size: 0.76rem;
+  color: #ffe488;
+}
+
+.bs-director-btn span {
+  font-size: 0.72rem;
+  color: #f3e4c4;
+}
+
+.bs-director-btn:hover:not(:disabled) {
+  border-color: #fff0a8;
+  filter: brightness(1.14);
+}
+
+.bs-director-foot {
+  display: flex;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 224, 140, 0.28);
+}
+
+.bs-director-util-btn {
+  flex: 1;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #d99c32;
+  background: #47250c;
+  color: #fff6dc;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.bs-director-util-btn.is-gold {
+  background: linear-gradient(180deg, #ffd866 0%, #e59a16 100%);
+  color: #2b1203;
+  border-color: #fff2b2;
+}
+
+/* Native Storybook Dialogs (Buy Pass & Paytable) */
+dialog.bs-dialog {
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #4b280e 0%, #271306 100%);
+  color: #fff9e6;
+  width: min(92vw, 540px);
+  max-height: min(88dvh, 780px);
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 2px #e6b44c,
+    0 28px 72px rgba(0, 0, 0, 0.88);
+}
+
+dialog.bs-dialog.bs-dialog--wide {
+  width: min(94vw, 720px);
+}
+
+dialog.bs-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.bs-dialog::backdrop {
+  background: rgba(12, 20, 12, 0.8);
+}
+
+.bs-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, #623514 0%, #442209 100%);
+  border-bottom: 1.5px solid #d99c32;
+}
+
+.bs-dialog-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #ffe488;
+}
+
+.bs-dialog-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1.5px solid #e0a63b;
+  background: #3d1f09;
+  color: #fff6dc;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.bs-dialog-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bs-dialog-lead {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #f6e7c6;
+}
+
+.bs-dialog-meta-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 224, 140, 0.28);
+  font-size: 0.82rem;
+  color: #eedab2;
+}
+
+.bs-dialog-meta-line strong {
+  color: #ffe488;
+}
+
+.bs-buy-tiers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.bs-buy-tier-card {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px solid #c98f2c;
+  background: linear-gradient(180deg, #5d3213 0%, #381c08 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bs-buy-tier-card.is-super {
+  border-color: #ffe488;
+  background: linear-gradient(180deg, #8b1830 0%, #4b0c19 100%);
+}
+
+.bs-buy-tier-top {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bs-buy-tier-badge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #176e3f;
+  color: #e8fff2;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.bs-buy-tier-badge.is-gold {
+  background: #ffd25a;
+  color: #2b1203;
+}
+
+.bs-buy-tier-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  color: #fff6d6;
+}
+
+.bs-buy-tier-card p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: #f3e2be;
+}
+
+.bs-buy-confirm-btn {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #ffe488;
+  background: linear-gradient(180deg, #27a85c 0%, #15743c 100%);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.bs-buy-confirm-btn.is-super {
+  background: linear-gradient(180deg, #ffe070 0%, #e09210 100%);
+  color: #2b1203;
+}
+
+/* Paytable Tabs & Grids */
+.bs-tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bs-tab-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #c98f2c;
+  background: #3d1f09;
+  color: #f4e2bc;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.bs-tab-btn.is-active {
+  border-color: #fff0a8;
+  background: linear-gradient(180deg, #ffd866 0%, #df9414 100%);
+  color: #2b1203;
+}
+
+.bs-paytable-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 8px;
+}
+
+.bs-pay-item {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 224, 140, 0.35);
+  background: rgba(34, 17, 6, 0.76);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bs-pay-art {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #231105;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.bs-pay-art img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.bs-pay-royal {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.bs-pay-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bs-pay-name {
+  font-size: 0.76rem;
+  color: #fff5d6;
+}
+
+.bs-pay-lines {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #ffe070;
+}
+
+.bs-pay-desc {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #e8d5ae;
+}
+
+.bs-pots-info-stack,
+.bs-rules-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bs-jp-info-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bs-jp-info-pill {
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 232, 160, 0.5);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bs-jp-info-pill.is-grand { background: #8f1126; }
+.bs-jp-info-pill.is-super { background: #8c3906; }
+.bs-jp-info-pill.is-major { background: #193b78; }
+.bs-jp-info-pill.is-minor { background: #0d5b88; }
+.bs-jp-info-pill.is-mini  { background: #0f663e; }
+
+.bs-jp-info-tier {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fff4c6;
+}
+
+.bs-jp-info-mult {
+  font-size: 0.86rem;
+  color: #ffffff;
+}
+
+.bs-jp-info-val {
+  font-size: 0.72rem;
+  color: #fff2be;
+}
+
+.bs-pot-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bs-pot-card {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 224, 140, 0.36);
+  background: rgba(34, 17, 6, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.bs-pot-card-img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+
+.bs-pot-card strong {
+  display: block;
+  font-size: 0.76rem;
+}
+
+.bs-pot-card p {
+  margin: 2px 0 0;
+  font-size: 0.72rem;
+  color: #f1e0bc;
+}
+
+.bs-rule-block {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 224, 140, 0.34);
+  background: rgba(34, 17, 6, 0.76);
+}
+
+.bs-rule-block h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  color: #ffe488;
+}
+
+.bs-rule-block p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: #f4e4c4;
+}
+
+.bs-dialog-foot {
+  padding: 12px 18px;
+  background: #381c08;
+  border-top: 1px solid rgba(255, 224, 140, 0.3);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.bs-dialog-ok-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #fff0a8;
+  background: linear-gradient(180deg, #ffd866 0%, #df9414 100%);
+  color: #2b1203;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+/* ============================================================================
+ * MOBILE 9:16 PORTRAIT CABINET (< 1024px · 390x844 clean 0px overflow)
+ * ============================================================================ */
+
+@media (max-width: 1023px) {
+  .bs-page {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .bs-desktop-rail,
+  .bs-left-wing {
+    display: none;
+  }
+
+  .bs-layout-shell {
+    width: 100%;
+    max-width: 520px;
+    max-height: none;
+    height: 100dvh;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin: 0 auto;
+  }
+
+  .bs-cabinet {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+  }
+
+  .bs-mob-btn {
+    display: inline-flex;
+  }
+
+  .bs-mobile-jp-strip {
+    display: grid;
+  }
+
+  .bs-brand-title {
+    font-size: 0.76rem;
+    letter-spacing: 0.02em;
+  }
+
+  .bs-pot-stage-wrap {
+    height: clamp(148px, 24dvh, 210px);
+    min-height: 146px;
+  }
+
+  .bs-reel-stage-wrap {
+    min-height: 204px;
+  }
+
+  .bs-deck {
+    padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  .bs-spin-btn {
+    width: 68px;
+    height: 68px;
+  }
+
+  .bs-buy-btn,
+  .bs-plank-btn {
+    height: 46px;
+  }
+
+  .bs-buy-tiers,
+  .bs-pot-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .bs-jp-info-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-spin-btn.is-hold-manual,
+  .bs-spin-glyph-rot,
+  .bs-wheel-spin-btn,
+  .bs-line-toast {
+    animation: none !important;
+  }
+}
