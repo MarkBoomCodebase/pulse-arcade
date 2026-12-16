@@ -1,5 +1,6 @@
 import {
   Application,
+  BlurFilter,
   Container,
   Graphics,
   Sprite,
@@ -111,6 +112,13 @@ interface BaseColumnTrack {
   stopDuration: number;
   targetSymbols: [RocketSymbolId, RocketSymbolId, RocketSymbolId];
   stopNotified: boolean;
+  roll?: {
+    blur: BlurFilter;
+    duration: number;
+    brake: number;
+    steps: number;
+    position: number;
+  };
 }
 
 interface HoldCellVisual {
@@ -170,6 +178,7 @@ interface VacuumOrb {
 }
 
 export interface ReelArt {
+  festival?: boolean;
   symbols: Record<RocketSymbolId, string>;
   coin: string;
   columnColors: readonly [number, number];
@@ -267,6 +276,8 @@ export class RocketReelBoard {
   } | null = null;
 
   private tease = 0;
+  private lineAge = 0;
+  private lineIndex = -1;
 
   constructor(hostEl: HTMLElement, initialGrid?: RocketGrid, private readonly art?: ReelArt) {
     this.hostEl = hostEl;
@@ -501,6 +512,16 @@ export class RocketReelBoard {
 
       const strip = new Container();
       strip.mask = mask;
+      const roll = this.art?.festival && !this.reducedMotion
+        ? {
+            blur: new BlurFilter({ strengthX: 0, strengthY: 3, quality: 1, kernelSize: 5 }),
+            duration: 0, brake: 0, steps: 0, position: 0,
+          }
+        : undefined;
+      if (roll) {
+        roll.blur.enabled = false;
+        strip.filters = [roll.blur];
+      }
       colRoot.addChild(mask, strip);
       this.baseLayer.addChild(colRoot);
 
@@ -516,6 +537,7 @@ export class RocketReelBoard {
       }
 
       this.baseCols.push({
+        roll,
         col: c,
         mask,
         strip,
@@ -576,6 +598,13 @@ export class RocketReelBoard {
     g.clear();
     const hw = this.cellW * 0.46;
     const hh = this.cellH * 0.46;
+
+    // Let the vinyl silhouette and the metal rim read against the dark reel.
+    if (this.art?.festival && cell.symbol.startsWith('ROCKET_')) {
+      const tint = cell.symbol === 'ROCKET_GREEN' ? 0x31ffc0 : cell.symbol === 'ROCKET_RED' ? 0xff3986 : 0xc777ff;
+      g.circle(0, 0, hw * 0.99).stroke({ color: tint, width: 1.6, alpha: 0.86 });
+      return;
+    }
 
     if (cell.symbol === 'ROCKET_PURPLE') {
       g.roundRect(-hw, -hh, hw * 2, hh * 2, 10);
@@ -887,6 +916,10 @@ export class RocketReelBoard {
       cell.badgePill.stroke({ color: ROCKET_GOLD_BRIGHT, width: 1.6, alpha: 0.96 });
       cell.badgeText.text = st.label;
       cell.badgeText.style.fontSize = badgeFontSize;
+      if (this.art?.festival) {
+        cell.badgeText.scale.set(1);
+        cell.badgeText.scale.set(Math.min(1, (pw - 5) / Math.max(1, cell.badgeText.width)));
+      }
       cell.badgeText.position.set(0, py);
       cell.badgeText.visible = true;
     } else {
@@ -896,6 +929,10 @@ export class RocketReelBoard {
     if (st.showVal) {
       cell.valueText.text = formatCoinCredit(data.mult, bet);
       cell.valueText.style.fontSize = valFontSize;
+      if (this.art?.festival) {
+        cell.valueText.scale.set(1);
+        cell.valueText.scale.set(Math.min(1.11, this.cellW * 0.87 / Math.max(1, cell.valueText.width)));
+      }
       cell.valueText.position.set(0, st.label ? this.cellH * 0.14 : 0);
       cell.valueText.visible = true;
     } else {
@@ -1017,6 +1054,24 @@ export class RocketReelBoard {
         track.spinTimeLeft = baseDur + c * stagger + (c === COLS - 1 ? this.tease : 0);
         track.stopElapsed = 0;
         track.stopDuration = turbo ? 0.14 : 0.25;
+        if (this.art?.festival) {
+          const roll = track.roll;
+          if (roll) {
+            // One sixteenth per landing at 128 BPM. The final tease replaces its beat.
+            const step = (60 / 128) / (turbo ? 8 : 4);
+            const crawl = c === COLS - 1 ? this.tease : 0;
+            roll.duration = step * (4 + c) + (crawl ? crawl - step : 0);
+            roll.brake = crawl || 0.065;
+            roll.position = 0;
+            const travel = this.rollDistance(roll.duration, roll.duration, roll.brake);
+            roll.steps = Math.max(4, Math.round(travel * (turbo ? 23 : 17)));
+            track.velocity = roll.steps / travel;
+            track.spinTimeLeft = roll.duration;
+            track.stopDuration = turbo ? 0.1 : 0.18;
+          } else {
+            track.spinTimeLeft = 0.12;
+          }
+        }
         track.stopNotified = false;
         track.targetSymbols = [
           targetGrid[c][0],
@@ -1029,6 +1084,8 @@ export class RocketReelBoard {
 
   public highlightWinLines(winLines: RocketWinLine[]): void {
     this.activeWinLines = winLines;
+    this.lineAge = 0;
+    this.lineIndex = -1;
 
     for (const track of this.baseCols) {
       for (const slot of track.slots) {
@@ -1043,6 +1100,7 @@ export class RocketReelBoard {
       for (const pos of line.positions) {
         const slot = this.baseCols[pos.col]?.slots[pos.row + 1];
         if (slot) {
+          if (this.art?.festival && slot.isHighlighted) continue;
           slot.isHighlighted = true;
           slot.highlightColor = color;
           slot.highlightPulse = 0;
@@ -1081,6 +1139,11 @@ export class RocketReelBoard {
         slot.isHighlighted = false;
         slot.glow.alpha = 0;
         slot.container.scale.set(1);
+        if (this.art?.festival) {
+          slot.container.alpha = 1;
+          slot.glow.texture = this.goldGlowTex;
+          slot.highlightPulse = 0;
+        }
       }
     }
   }
@@ -1191,9 +1254,20 @@ export class RocketReelBoard {
           cell.spinDuration = baseDur + emptyIdx * stepStagger;
           cell.spinSpeed = isSuspense ? 540 : 660;
           cell.spinOffset = Math.random() * this.cellH;
-          cell.suspenseMode = isSuspense;
-          cell.suspenseFrame.visible = isSuspense;
-          cell.spinContainer.visible = true;
+          const still = this.art?.festival && this.reducedMotion;
+          if (this.art?.festival) {
+            // Spread the suspense across the empty cells, including a lone last cell.
+            const step = 60 / 144;
+            const total = Math.max(1, COLS * ROWS - prevLocked);
+            const fraction = total === 1 ? 1 : emptyIdx / (total - 1);
+            cell.spinDuration = still ? 0.12 : isSuspense
+              ? step * (2.5 + 3 * fraction)
+              : step * (1 + emptyIdx / 8);
+            cell.spinSpeed = this.cellH * (isSuspense ? 8 : 9);
+          }
+          cell.suspenseMode = isSuspense && !still;
+          cell.suspenseFrame.visible = cell.suspenseMode;
+          cell.spinContainer.visible = !still;
           cell.pendingResult = newByKey.get(`${c},${r}`) ?? null;
           emptyIdx += 1;
         }
@@ -1279,6 +1353,65 @@ export class RocketReelBoard {
     this.updateParticles(dt);
   }
 
+  // Integral of acceleration, cruise and a cubic brake. Work in cells so resizing
+  // or a late frame cannot change which symbol crosses the mask at the stop.
+  private rollDistance(time: number, duration: number, brake: number): number {
+    const ramp = 0.074;
+    if (time < ramp) return time * time / (2 * ramp);
+    const cruise = duration - brake;
+    if (time <= cruise) return time - ramp / 2;
+    const u = (time - cruise) / brake;
+    return cruise - ramp / 2 + brake * (0.12 * u + 0.22 * (1 - (1 - u) ** 4));
+  }
+
+  private updateFestivalRoll(track: BaseColumnTrack, dt: number, pitch: number): boolean {
+    const roll = track.roll;
+    if (track.state === 'spinning') {
+      track.spinTimeLeft = Math.max(0, track.spinTimeLeft - dt);
+      if (roll && !this.skipRequested) {
+        const t = roll.duration - track.spinTimeLeft;
+        const position = track.spinTimeLeft
+          ? Math.min(roll.steps, this.rollDistance(t, roll.duration, roll.brake) * track.velocity)
+          : roll.steps;
+        const speed = dt > 0 ? Math.min(1, (position - roll.position) / (dt * track.velocity)) : 0;
+        for (let i = Math.floor(roll.position) + 1; i <= position; i += 1) {
+          // Recycle just the outgoing cell. Feed the actual bottom, middle and
+          // top symbols in sequence instead of cutting to a new grid on landing.
+          const head = track.slots.pop()!;
+          const remaining = roll.steps - i;
+          const symbol = remaining >= 1 && remaining <= ROWS
+            ? track.targetSymbols[remaining - 1]
+            : SPIN_POOL[Math.floor(Math.random() * SPIN_POOL.length)];
+          this.setBaseCellSymbol(head, symbol);
+          track.slots.unshift(head);
+        }
+        roll.position = position;
+        track.scrollOffset = (position % 1) * pitch;
+        roll.blur.enabled = speed > 0.22;
+        if (roll.blur.enabled) roll.blur.strengthY = Math.min(6, this.cellH * 0.055) * speed;
+        for (const slot of track.slots) slot.container.scale.set(1 - speed * 0.022, 1 + speed * 0.053);
+      }
+      if (track.spinTimeLeft > 0) return true;
+      if (roll) roll.blur.enabled = false;
+      if (this.skipRequested || !roll) {
+        for (let r = 0; r < ROWS; r += 1) this.setBaseCellSymbol(track.slots[r + 1], track.targetSymbols[r]);
+      } else {
+        const { x } = this.getCellCenter(track.col, ROWS - 1);
+        this.spawnSparkBurst(x, this.padY + this.gridH - 4, this.art?.divider ?? ROCKET_GOLD, 5);
+      }
+      track.stopNotified = true;
+      track.state = 'stopping';
+      this.activeBaseOnColStop?.(track.col);
+    }
+    track.stopElapsed += dt;
+    const p = roll && !this.skipRequested ? Math.min(1, track.stopElapsed / track.stopDuration) : 1;
+    const spring = Math.sin(p * Math.PI * 2) * (1 - p) ** 2;
+    track.scrollOffset = pitch * 0.084 * spring;
+    for (const cell of track.slots) cell.container.scale.set(1 + spring * 0.05, 1 - spring * 0.12);
+    if (p === 1) track.state = 'idle';
+    return p < 1;
+  }
+
   private updateBaseReels(dt: number): void {
     const pitchY = this.cellH + this.gapY;
     let anyActive = false;
@@ -1286,8 +1419,12 @@ export class RocketReelBoard {
     const final = this.baseCols[COLS - 1];
     const teasing = this.tease > 0 && final.state === 'spinning' && final.spinTimeLeft < this.tease;
     for (const track of this.baseCols) {
-      if (this.tease) track.strip.alpha = teasing && track !== final ? 0.46 : 1;
-      if (track.state === 'spinning') {
+      if (this.art?.festival) {
+        const targetAlpha = teasing && !this.skipRequested && track !== final ? 0.5 : 1;
+        track.strip.alpha += (targetAlpha - track.strip.alpha) * Math.min(1, dt * 17);
+        if (track.state === 'idle') continue;
+        if (this.updateFestivalRoll(track, dt, pitchY)) anyActive = true;
+      } else if (track.state === 'spinning') {
         anyActive = true;
         track.spinTimeLeft -= dt;
         const crawl = teasing && track === final ? 0.05 + 0.95 * (Math.max(0, track.spinTimeLeft) / this.tease) ** 3 : 1;
@@ -1340,6 +1477,7 @@ export class RocketReelBoard {
         }
       }
 
+      if (!this.art?.festival && this.tease) track.strip.alpha = teasing && track !== final ? 0.46 : 1;
       const colX = this.padX + track.col * (this.cellW + this.gapX);
       const cx = colX + this.cellW * 0.5;
       for (let s = 0; s < track.slots.length; s += 1) {
@@ -1357,6 +1495,10 @@ export class RocketReelBoard {
   }
 
   private updateBaseHighlights(dt: number): void {
+    if (this.art?.festival) {
+      this.updateFestivalHighlights(dt);
+      return;
+    }
     if (this.activeWinLines.length > 0) {
       this.drawActivePaylines();
     }
@@ -1374,10 +1516,64 @@ export class RocketReelBoard {
     }
   }
 
+  private updateFestivalHighlights(dt: number): void {
+    this.lineAge += dt;
+    const wins = this.activeWinLines.length;
+    if (wins) {
+      // Cycle all paid paths, one at a time. Keep all paying cells illuminated.
+      const index = this.reducedMotion ? 0 : Math.floor(this.lineAge / 0.9375) % wins;
+      if (this.lineIndex !== index) {
+        this.lineIndex = index;
+        this.drawActivePaylines();
+      }
+    }
+    for (const track of this.baseCols) {
+      if (track.state !== 'idle') continue;
+      for (const slot of track.slots) {
+        if (!slot.isHighlighted && !wins) continue;
+        const alpha = slot.isHighlighted ? 1 : 0.48;
+        slot.container.alpha = this.reducedMotion ? alpha :
+          slot.container.alpha + (alpha - slot.container.alpha) * Math.min(1, dt * 16);
+        if (!slot.isHighlighted) continue;
+        slot.highlightPulse += dt;
+        const age = Math.max(0, slot.highlightPulse - track.col * 0.052);
+        const wave = this.reducedMotion ? 0 : Math.sin(age * Math.PI / (60 / 128));
+        const hit = this.reducedMotion ? 0 : Math.sin(Math.min(1, age / 0.24) * Math.PI);
+        slot.container.scale.set(1.015 + 0.065 * hit + 0.018 * wave);
+        slot.glow.alpha = Math.min(1, 0.59 + hit * 0.42 + wave * 0.18);
+      }
+    }
+  }
+
   private drawActivePaylines(): void {
     const g = this.paylineGfx;
     g.clear();
     if (this.mode !== 'base' || this.activeWinLines.length === 0) return;
+
+    if (this.art?.festival) {
+      const line = this.activeWinLines[Math.max(0, this.lineIndex)];
+      // Edge-to-edge links keep the faces of winning symbols readable.
+      const w = this.cellW * 0.96;
+      const h = this.cellH * 0.94;
+      for (const style of [
+        { color: this.art.divider, width: 5, alpha: 0.66 },
+        { color: 0xfff7d0, width: 1.7, alpha: 1 },
+      ]) {
+        let prev;
+        for (const { col, row } of line.positions) {
+          const { x, y } = this.getCellCenter(col, row);
+          g.roundRect(x - w / 2, y - h / 2, w, h, 10).stroke(style);
+          if (prev) {
+            const mid = (prev.x + x) / 2;
+            g.moveTo(prev.x + w / 2, prev.y)
+              .bezierCurveTo(mid, prev.y, mid, y, x - w / 2, y)
+              .stroke(style);
+          }
+          prev = { x, y };
+        }
+      }
+      return;
+    }
 
     const pulse = 0.7 + 0.3 * Math.sin(this.clockSec * 7);
     const maxLines = Math.min(this.activeWinLines.length, 5);
@@ -1485,6 +1681,10 @@ export class RocketReelBoard {
         }
 
         if (cell.lockedData && cell.coinWrap.visible) {
+          if (this.art?.festival) {
+            this.updateFestivalCoin(cell, dt);
+            continue;
+          }
           let sx = 1;
           let sy = 1;
           if (cell.lockPopTime > 0) {
@@ -1512,6 +1712,20 @@ export class RocketReelBoard {
     if (!anySpinning && this.pendingHoldStep && !this.pendingHoldStep.postEffectsStarted) {
       this.finishHoldPostEffects();
     }
+  }
+
+  private updateFestivalCoin(cell: HoldCellVisual, dt: number): void {
+    const still = this.reducedMotion || this.skipRequested;
+    cell.lockPopTime = still ? 0 : Math.max(0, cell.lockPopTime - dt);
+    cell.boostFlashTime = still ? 0 : Math.max(0, cell.boostFlashTime - dt);
+    const p = 1 - Math.min(1, cell.lockPopTime / 0.48);
+    const kick = Math.sin(p * Math.PI * 3) * (1 - p) ** 3;
+    const flare = Math.sin(Math.PI * Math.min(1, cell.boostFlashTime / 0.6));
+    // Only the disc twists. The printed credit retains a level baseline.
+    cell.coinSprite.rotation = kick * (cell.col % 2 ? -0.42 : 0.42);
+    cell.coinWrap.scale.set(1 + 0.16 * kick + 0.09 * flare);
+    const gleam = still ? 0 : Math.sin(this.clockSec * Math.PI * 2 * 144 / 60 - cell.col - cell.row);
+    cell.coinHalo.alpha = Math.min(1, 0.51 + 0.12 * gleam + 0.46 * (1 - p + flare));
   }
 
   private finishHoldPostEffects(): void {
@@ -1547,6 +1761,10 @@ export class RocketReelBoard {
         const dst = this.getCellCenter(cev.col, cev.row);
         const collectorCell = this.holdCells[cev.col]?.[cev.row];
         const updatedCollector = result.state.cells[cev.col]?.[cev.row];
+        if (this.art?.festival && (this.reducedMotion || this.skipRequested)) {
+          if (collectorCell && updatedCollector) this.renderHoldCellVisual(collectorCell, updatedCollector, bet);
+          continue;
+        }
 
         cev.sources.forEach((srcPos, idx) => {
           const src = this.getCellCenter(srcPos.col, srcPos.row);
@@ -1590,7 +1808,7 @@ export class RocketReelBoard {
     // 3. 15/15 GRAND JACKPOT 140-particle golden coin & firework starburst eruption!
     if (result.grandHit) {
       opts.onGrand?.();
-      this.spawnGrandEruption();
+      if (!this.art?.festival || (!this.reducedMotion && !this.skipRequested)) this.spawnGrandEruption();
       delayMs = Math.max(delayMs, 820);
     }
 
@@ -1602,7 +1820,7 @@ export class RocketReelBoard {
       done?.();
     };
 
-    if (typeof window !== 'undefined' && !this.skipRequested) {
+    if (typeof window !== 'undefined' && !this.skipRequested && !(this.art?.festival && this.reducedMotion)) {
       window.setTimeout(finalize, delayMs);
     } else {
       finalize();
@@ -1777,6 +1995,7 @@ export class RocketReelBoard {
       orb.sprite.destroy();
     }
     this.vacuumOrbs = [];
+    for (const track of this.baseCols) track.roll?.blur.destroy();
     this.baseCols = [];
     this.holdCells = [];
     this.particles = [];

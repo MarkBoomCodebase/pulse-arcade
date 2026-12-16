@@ -54,13 +54,26 @@ export async function launch(
           const anim = el.animate(keys, {
             duration: turbo ? 200 : 485,
             delay: i * (turbo ? 20 : 65) + j * 18,
-            easing: 'ease-in-out',
+            easing: 'cubic-bezier(.25,.03,.46,1)',
+            fill: 'backwards',
           });
           const done = anim.finished.catch(() => {}).then(() => el.remove());
           if (!j) await done;
         }
       }
       stage.impact(e.id, e.nextStage);
+      if (!reduceMotion()) {
+        const nameplates = root.querySelectorAll('.sb-names div');
+        nameplates[ROCKET_IDS.indexOf(e.id)]?.animate(
+          [
+            { transform: 'translateY(0)', filter: 'brightness(1)' },
+            { transform: 'translateY(-8%)', filter: 'brightness(1.75)' },
+            { transform: 'translateY(3%)', filter: 'brightness(1.26)' },
+            { transform: 'translateY(0)', filter: 'brightness(1)' },
+          ],
+          { duration: 380, easing: 'ease-out' },
+        );
+      }
     }),
   );
 }
@@ -86,7 +99,11 @@ export function fountain(root: HTMLElement) {
           'translate(' + x + 'px,' + y + 'px) rotate(' + t * 610 + 'deg) rotateY(' + t * 990 + 'deg)',
       };
     });
-    el.animate(keys, { duration: 1150 + Math.random() * 600, delay: i * 19 }).finished.then(
+    el.animate(keys, {
+      fill: 'backwards',
+      duration: 1150 + Math.random() * 600,
+      delay: i * 19,
+    }).finished.then(
       () => el.remove(),
       () => el.remove(),
     );

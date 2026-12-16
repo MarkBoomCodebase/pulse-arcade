@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { art } from './stage';
 import { reduceMotion } from './show';
 import type { FestivalSound } from './sound';
+import { countAmount, prizeCues, type Award } from './timing';
 
 const awards = {
   big: 'BIG WIN',
@@ -10,7 +11,6 @@ const awards = {
   grand: 'GRAND JACKPOT',
   total: 'TOTAL WIN',
 };
-export type Award = keyof typeof awards;
 
 export function Marquee({ name, label }: { name: Award | 'triple'; label: string }) {
   return (
@@ -48,48 +48,67 @@ export function GoldAmount({ text }: { text: string }) {
 export function WinShow({
   award,
   win,
+  bet,
   th,
   demo,
   dismiss,
   sound,
+  finale,
 }: {
   award: Award;
   win: number;
+  bet: number;
   th: boolean;
   demo: boolean;
   dismiss: () => void;
   sound: FestivalSound;
+  finale: () => void;
 }) {
-  const grand = award === 'grand',
-    duration = grand ? 2080 : award === 'big' ? 880 : 1480;
-  const [progress, setProgress] = useState(() => (reduceMotion() ? 1 : 0));
-  const label = th && award === 'total' ? 'รางวัลรวม' : awards[award];
-  const hint = (demo ? 'DEMO · ' : '') + (th ? 'แตะเพื่อเล่นต่อ' : 'TAP TO CONTINUE');
-  const total = money.format(win);
-  useEffect(() => {
-    let frame = 0;
-    if (!reduceMotion()) {
-      const start = performance.now();
-      const tick = (t: number) => {
-        const p = Math.min(1, Math.max(0, (t - start) / duration));
-        setProgress(p);
-        if (p < 1) frame = requestAnimationFrame(tick);
-        else sound.finishCount();
-      };
-      frame = requestAnimationFrame(tick);
-    } else setProgress(1);
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [sound, duration]);
+  const { major, quiet, duration } = prizeCues(award, win, bet);
+  const [progress, setProgress] = useState(() => (reduceMotion() || win === 0 ? 1 : 0));
+  const finished = useRef(progress === 1);
   const done = progress === 1;
-  const amount = done ? total : money.format(Math.floor(win * (1 - (1 - progress) ** 2)));
+  const skip = useRef(false);
+  const label = th && award === 'total' ? 'รางวัลรวม' : awards[award];
+  const hint =
+    (demo ? 'DEMO · ' : '') +
+    (done ? (th ? 'แตะเพื่อเล่นต่อ' : 'TAP TO CONTINUE') : th ? 'แตะเพื่อดูยอดรวม' : 'TAP TO REVEAL');
+  const total = money.format(win);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    button.current?.focus({ preventScroll: true });
+    if (finished.current) return;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (t: number) => {
+      const p = skip.current ? 1 : Math.min(1, Math.max(0, (t - start) / duration));
+      setProgress(p);
+      if (p < 1) frame = requestAnimationFrame(tick);
+      else if (!finished.current) {
+        finished.current = true;
+        if (!quiet) sound.finishCount(major);
+        if (major) finale();
+      }
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [sound, duration, major, quiet, finale]);
+  const amount = money.format(countAmount(win, progress));
   return (
     <button
-      className={'sb-win sb-win-' + award}
+      ref={button}
+      className={'sb-win sb-win-' + award + (done ? ' sb-finale' : '')}
       aria-label={label + ' ' + total + ' · ' + hint}
-      onClick={dismiss}
+      onClick={() => {
+        if (done) dismiss();
+        else skip.current = true;
+      }}
     >
+      {major && (
+        <div className="sb-trophy" aria-hidden="true">
+          <img src={art('crest')} alt="" />
+        </div>
+      )}
       <Marquee name={award} label={label} />
       <div className={'sb-count' + (done ? ' is-settled' : '')}>
         <div style={{ fontSize: 'min(18cqw,' + 129 / total.length + 'cqw)' }}>

@@ -7,6 +7,8 @@ import {
   type RocketBuyPassTier,
   type RocketDirectorTrigger,
 } from '../triple-rocket/math';
+import { wheelAngle, bonusBeat } from './timing';
+import { reduceMotion } from './show';
 import { art, records } from './stage';
 import { GoldAmount } from './WinShow';
 import type { FestivalSound } from './sound';
@@ -204,53 +206,81 @@ export function Wheel({
   const total = useRef(0);
   const busy = useRef(false);
   const frame = useRef(0);
+  const skip = useRef(false);
+  const collected = useRef(false);
+  const feedback = useRef<Animation | null>(null);
   useEffect(() => {
     sound.voice('wheel');
-    return () => cancelAnimationFrame(frame.current);
+    return () => {
+      cancelAnimationFrame(frame.current);
+      feedback.current?.cancel();
+    };
   }, [sound]);
   async function spin() {
     if (busy.current) return;
     busy.current = true;
     setTurning(true);
+    sound.start();
+    sound.wheelLaunch();
     const settled = await session.wheel();
     const { result } = settled;
     total.current = settled.total;
     const start = performance.now(),
-      reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      still = reduceMotion();
+    const segment = 360 / GRAND_WHEEL_WEDGES.length;
     let last = 0;
     const tick = (now: number) => {
       if (!wheel.current || !pointer.current) return;
-      const p = Math.min(1, (now - start) / (reduce ? 150 : 3600));
-      const angle = (360 * 6 - result.wedgeIndex * 36) * (reduce ? 1 : 1 - (1 - p) ** 3.5);
+      const duration = 8 * bonusBeat;
+      const elapsed =
+        still || skip.current ? duration : Math.min(duration, Math.max(0, (now - start) / 1000));
+      const angle = wheelAngle(elapsed, result.wedgeIndex, GRAND_WHEEL_WEDGES.length);
       wheel.current.style.transform = 'rotate(' + angle + 'deg)';
-      if (Math.floor((angle + 18) / 36) !== last) {
-        last = Math.floor((angle + 18) / 36);
-        sound.tick();
-        if (!reduce)
-          pointer.current.animate(
-            [
-              { transform: 'rotate(-25deg)' },
-              { transform: 'rotate(6deg)' },
-              { transform: 'rotate(0deg)' },
-            ],
-            140,
-          );
-      }
-      if (p < 1) frame.current = requestAnimationFrame(tick);
-      else {
+      const step = Math.floor(angle / segment + 0.5);
+      if (elapsed >= duration) {
+        feedback.current?.cancel();
         setWon(result);
-        sound.boom();
+        sound.wheelResult(result.wedge.tier, result.addedMult);
+        return;
       }
+      if (step !== last) {
+        last = step;
+        const progress = elapsed / duration;
+        sound.tick(progress);
+        feedback.current?.cancel();
+        feedback.current = pointer.current.animate(
+          [
+            { transform: 'rotate(-21deg)' },
+            { transform: 'rotate(5deg)' },
+            { transform: 'rotate(-2deg)' },
+            { transform: 'rotate(0deg)' },
+          ],
+          { duration: 72 + progress * 104, easing: 'ease-out' },
+        );
+      }
+      frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
   }
   return (
-    <Dialog title={'BASS WHEEL · ' + count}>
-      <div className="sb-wheel">
-        <div className="sb-pointer" ref={pointer} />
+    <Dialog title={(session.demo ? 'DEMO · ' : '') + 'BASS WHEEL · ' + count}>
+      <div className={'sb-wheel' + (won ? ' is-won' : turning ? ' is-turning' : '')}>
+        <div className="sb-pointer" ref={pointer}>
+          <img alt="" src={art('needle')} />
+        </div>
         <div className="sb-disc" ref={wheel}>
+          {won && (
+            <i
+              className="sb-wedge-light"
+              style={{ transform: 'rotate(' + won.wedgeIndex * 36 + 'deg)' }}
+            />
+          )}
           {GRAND_WHEEL_WEDGES.map((w, i) => (
-            <span key={w.id} style={{ transform: 'rotate(' + i * 36 + 'deg)' }}>
+            <span
+              key={w.id}
+              className={won?.wedgeIndex === i ? 'is-prize' : undefined}
+              style={{ transform: 'rotate(' + i * 36 + 'deg)' }}
+            >
               <b>{w.kind === 'upgrade_all' ? '×2' : (w.tier ?? w.mult + '×')}</b>
               {w.tier ? w.mult + '×' : w.kind === 'upgrade_all' ? 'BOOST' : 'BET'}
             </span>
@@ -258,24 +288,51 @@ export function Wheel({
         </div>
         <img className="sb-rim" src={art('rim')} alt="" />
         <img src={art('spin')} alt="" />
-        <strong>BASS</strong>
+        <strong>
+          {won
+            ? (won.wedge.tier ?? (won.wedge.kind === 'upgrade_all' ? '×2' : won.wedge.mult + '×'))
+            : 'BASS'}
+        </strong>
       </div>
       {won ? (
         <>
-          <h3 className="sb-wheel-prize">
+          <h3 className="sb-wheel-prize" role="status">
             {won.wedge.kind === 'upgrade_all' ? '×2 BOOST' : th ? won.wedge.labelTh : won.wedge.labelEn} ·{' '}
             <GoldAmount
               text={Number((won.addedMult * won.state.bet).toFixed(2)).toLocaleString('en-US')}
             />
           </h3>
-          <Plaque accent onClick={() => collect(total.current, won.state)}>
+          <Plaque
+            accent
+            onClick={() => {
+              if (!collected.current) {
+                collected.current = true;
+                collect(total.current, won.state);
+              }
+            }}
+          >
             {th ? 'รับรางวัล' : 'COLLECT'}
           </Plaque>
         </>
       ) : (
-        <Plaque accent disabled={turning} onClick={() => void spin().catch(onError)}>
-          {th ? 'หมุนกงล้อ' : 'SPIN WHEEL'}
-        </Plaque>
+        <>
+          <div className="sb-wheel-caption">
+            {th
+              ? 'หมุนทีละรอบ · เหลือ ' + count + ' รอบ'
+              : count === 1
+                ? 'ONE SPIN LEFT'
+                : count + ' SPINS LEFT'}
+          </div>
+          <Plaque
+            accent
+            onClick={() => {
+              if (turning) skip.current = true;
+              else void spin().catch(onError);
+            }}
+          >
+            {turning ? (th ? 'ดูผล' : 'REVEAL') : th ? 'หมุนกงล้อ' : 'SPIN WHEEL'}
+          </Plaque>
+        </>
       )}
     </Dialog>
   );

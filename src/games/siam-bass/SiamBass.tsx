@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameModuleProps } from '../../core/contracts';
 import { InsufficientFundsError } from '../../core/wallet';
 import { cancellableSleep } from '../../core/anticipation';
@@ -18,7 +18,10 @@ import { FestivalSound } from './sound';
 import { art, GrandSiamStage, records } from './stage';
 import { BuyPass, cues, Dialog, Plaque, Rules, Wheel, type Panel } from './controls';
 import { fountain, launch, reduceMotion } from './show';
-import { GoldAmount, Marquee, WinShow, type Award } from './WinShow';
+import { GoldAmount, Marquee, WinShow } from './WinShow';
+import type { CoinRain } from './coinRain';
+import { bonusBeat, showDuration, dropTime, prizeCues, type Award } from './timing';
+import { DeckSpectrum } from './DeckSpectrum';
 import './siam.css';
 
 const initialGrid: RocketGrid = [
@@ -30,6 +33,7 @@ const initialGrid: RocketGrid = [
 ];
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 const names = ['NAGA KING', 'FIRE EMPRESS', 'THUNDER GIANT'];
+const plaques = ['violet', 'ruby', 'jade'];
 const features = ['×2 / ×3', 'COLLECT + WHEEL', '4 RESPINS'];
 const powers = ['พญานาค ×2 / ×3', 'ราชินีดูดเหรียญ + กงล้อ', 'ยักษ์ 4 รีสปิน'];
 
@@ -48,6 +52,10 @@ export default function SiamBass({
     board = useRef<HTMLDivElement>(null);
   const stage = useRef<GrandSiamStage | null>(null),
     reels = useRef<RocketReelBoard | null>(null);
+  const platter = useRef<HTMLImageElement>(null);
+  const cinema = useRef<HTMLVideoElement>(null);
+  const coins = useRef<HTMLDivElement>(null);
+  const rain = useRef<CoinRain | null>(null);
   const fx = useRef<FireworksCanvasHandle>(null);
   const locked = useRef(false),
     gone = useRef(false),
@@ -55,6 +63,7 @@ export default function SiamBass({
   const [ready, setReady] = useState(false),
     [error, setError] = useState(false);
   const [balance, setBalance] = useState(() => wallet.getSnapshot?.().balance ?? 0);
+  const latestBalance = useRef(balance);
   const [hold, setHold] = useState(session.hold);
   const [betIndex, setBetIndex] = useState(() =>
     BET_LEVELS.findIndex((b) => b === (session.hold?.bet ?? DEFAULT_BET)),
@@ -72,6 +81,7 @@ export default function SiamBass({
   const [award, setAward] = useState<Award>();
   const [muted, setMuted] = useState(false);
   const [lastHold, setLastHold] = useState(false);
+  const [lineCount, setLineCount] = useState(0);
   const [callout, setCallout] = useState('');
   const blocked = !ready || busy || !!hold;
   const jackpots = getRocketJackpotValues(bet);
@@ -87,7 +97,11 @@ export default function SiamBass({
 
   useEffect(() => {
     gone.current = false;
-    const unsubscribe = wallet.subscribe((s) => setBalance(s.balance));
+    // Credit the account immediately, but reveal the balance only once the reel or wheel settles.
+    const unsubscribe = wallet.subscribe((s) => {
+      latestBalance.current = s.balance;
+      if (!locked.current && !session.hold?.pendingWheelSpins) setBalance(s.balance);
+    });
     const awake = () => sound.start();
     window.addEventListener('pointerdown', awake, { once: true });
     const actors = new GrandSiamStage(cast.current!, sound);
@@ -95,6 +109,7 @@ export default function SiamBass({
     let active = true;
     const boardReady = new Promise<void>((resolve, reject) => {
       reels.current = new RocketReelBoard(board.current!, initialGrid, {
+        festival: true,
         symbols: records,
         coin: art('coin'),
         columnColors: [0x100d2e, 0x190f32],
@@ -126,6 +141,24 @@ export default function SiamBass({
   }, [session, sound, wallet]);
 
   useEffect(() => {
+    const host = coins.current;
+    if (!ready || !host || reduceMotion() || !window.WebGL2RenderingContext) return;
+    let active = true;
+    void import('./coinRain')
+      .then(({ CoinRain }) => {
+        if (active) rain.current = new CoinRain(host);
+      })
+      .catch(() => {
+        /* The lightweight coin animation remains available on constrained devices. */
+      });
+    return () => {
+      active = false;
+      rain.current?.destroy();
+      rain.current = null;
+    };
+  }, [ready]);
+
+  useEffect(() => {
     stage.current?.sync(
       preview ? session.growth.forceStage3Preview(bet) : session.growth.getRocketsForBet(bet),
       hold?.activeRockets,
@@ -138,13 +171,56 @@ export default function SiamBass({
     return () => window.clearTimeout(id);
   }, [callout]);
 
-  function burst(large = false) {
+  // Accelerate the platter without resetting its angle when a player taps Stop.
+  useEffect(() => {
+    const vinyl = platter.current?.getAnimations()[0];
+    if (!vinyl || reduceMotion()) return;
+    const rate = vinyl.playbackRate,
+      target = busy ? 8 : 1,
+      start = performance.now();
+    let frame = 0;
+    const ramp = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / (busy ? 190 : 410)));
+      vinyl.updatePlaybackRate(rate + (target - rate) * t * t * (3 - 2 * t));
+      if (t < 1) frame = requestAnimationFrame(ramp);
+    };
+    frame = requestAnimationFrame(ramp);
+    return () => cancelAnimationFrame(frame);
+  }, [busy]);
+
+  const shower = useCallback((power: 'grand' | 'major' | 'drop') => {
+    if (reduceMotion() || gone.current) return;
+    if (rain.current) rain.current.burst(power);
+    else if (root.current) fountain(root.current);
+  }, []);
+
+  function burst(large = false, drop = false) {
+    if (reduceMotion()) return;
     stage.current?.shock();
-    if (!reduceMotion()) {
-      fx.current?.launchSalvo(large ? 'euphoria' : 'big');
-      triggerHaptic(large ? 'euphoria' : 'big');
-      if (large && root.current) fountain(root.current);
-    }
+    fx.current?.launchSalvo(large ? 'euphoria' : 'big');
+    triggerHaptic(large ? 'euphoria' : 'big');
+    if (large) shower(drop ? 'drop' : 'major');
+  }
+
+  const finale = useCallback(() => {
+    if (!award || reduceMotion() || gone.current) return;
+    fx.current?.launchSalvo(award === 'grand' ? 'euphoria' : 'big');
+    shower(award === 'grand' ? 'grand' : 'major');
+  }, [award, shower]);
+
+  function present(label: Award, value: number) {
+    const cues = prizeCues(label, value, bet);
+    setAward(label);
+    sound.celebrate(label, value, bet);
+    if (!cues.quiet) burst(cues.major);
+  }
+
+  function clearEffects() {
+    rain.current?.clear();
+    root.current?.querySelectorAll('.sb-particle').forEach((el) => {
+      el.getAnimations().forEach((a) => a.cancel());
+      el.remove();
+    });
   }
 
   async function tripleDrop() {
@@ -155,27 +231,46 @@ export default function SiamBass({
       await cancellableSleep(600, () => skip.current || gone.current);
     } else {
       const start = performance.now();
+      const film = cinema.current;
+      // Never delay a spin on bandwidth or a decoder. Pixi runs the same cues underneath.
+      let playing = !!film && film.readyState >= 2;
+      if (film && playing) {
+        film.currentTime = 0;
+        void film.play().catch(() => {
+          playing = false;
+        });
+      }
       let last = -1;
       await new Promise<void>((resolve) => {
         const tick = (now: number) => {
           const t = (now - start) / 1000;
-          if (t >= 6 || skip.current || gone.current) {
+          if (t >= showDuration || skip.current || gone.current) {
+            film?.pause();
+            film?.classList.remove('is-live');
             resolve();
             return;
           }
+          if (film && playing) {
+            if (Math.abs(film.currentTime - t) > 0.32) {
+              playing = false;
+              film.pause();
+            }
+            film.classList.toggle('is-live', playing && film.currentTime > 0);
+          }
           actors.showTime = t;
           sound.drop(t);
-          const cue = Math.min(4, Math.floor(t));
+          const cue = Math.min(dropTime, Math.floor(t));
           if (cue !== last) {
             last = cue;
             setPhase(cue);
-            if (cue === 4) burst(true);
+            if (cue === dropTime) burst(true, true);
           }
           requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
       });
     }
+    clearEffects();
     actors.showTime = -1;
     sound.drop(-1);
     if (!gone.current) setPhase(-1);
@@ -192,12 +287,11 @@ export default function SiamBass({
     setLastHold(true);
     sound.bonus = false;
     setCallout('');
-    burst(true);
-    sound.celebrate(h.grandAwarded, true);
-    setAward(h.grandAwarded ? 'grand' : 'total');
+    present(h.grandAwarded ? 'grand' : 'total', total);
   }
 
   function dismiss() {
+    clearEffects();
     sound.dismiss();
     if (lastHold) reels.current?.exitHoldMode();
     setAward(undefined);
@@ -209,6 +303,9 @@ export default function SiamBass({
       skip.current = true;
       reels.current?.skipCurrentSpin();
       sound.resolve();
+      root.current
+        ?.querySelectorAll('.sb-particle')
+        .forEach((el) => el.getAnimations().forEach((a) => a.finish()));
       return;
     }
     if (!ready || error || hold?.pendingWheelSpins || award || (hold && (request.buy || request.cue)))
@@ -222,6 +319,7 @@ export default function SiamBass({
     setPanel(undefined);
     setCallout('');
     setBusy(true);
+    setLineCount(0);
     setPreview(false);
     skip.current = false;
     const boardView = reels.current!,
@@ -241,7 +339,7 @@ export default function SiamBass({
                 ? 'รีสปินสุดท้าย'
                 : 'LAST RESPIN',
           );
-          sound.suspense(2.4);
+          if (!reduceMotion()) sound.suspense(5.5 * bonusBeat);
         }
         const { step, total } = await session.respin();
         await boardView.spinManualHoldStep(step, {
@@ -286,7 +384,7 @@ export default function SiamBass({
         anticipate: tease,
         onColumnStop: (col) => {
           sound.stopReel(col);
-          if (col === 3 && tease && !skip.current) {
+          if (col === 3 && tease && !skip.current && !reduceMotion()) {
             setHeadline(th ? 'ลุ้นรีลสุดท้าย' : 'FINAL REEL');
             sound.suspense(turbo ? 0.42 : 1.15);
           }
@@ -295,8 +393,16 @@ export default function SiamBass({
       if (gone.current) return;
       sound.resolve(!!bonus || baseWin > 0);
       setHeadline('');
+      setBalance(latestBalance.current);
       setWin(baseWin);
-      if (winLines.length) boardView.highlightWinLines(winLines);
+      if (winLines.length) {
+        boardView.highlightWinLines(winLines);
+        if (!bonus) setLineCount(winLines.length);
+        if (!turbo && !skip.current && !reduceMotion() && (bonus || baseWin >= bet * 5)) {
+          await cancellableSleep(350, () => skip.current || gone.current);
+          if (gone.current) return;
+        }
+      }
       if (flyEvents.length) {
         boardView.highlightRocketCells(flyEvents);
         await launch(root.current!, performers, flyEvents, turbo || skip.current);
@@ -306,7 +412,6 @@ export default function SiamBass({
       if (bonus) {
         setAuto(0);
         setAutoBonus(false);
-        skip.current = false;
         if (ids.length === 3) await tripleDrop();
         else {
           setCallout(ids.length === 2 ? 'DOUBLE DROP' : names[ROCKET_IDS.indexOf(ids[0])]);
@@ -321,9 +426,7 @@ export default function SiamBass({
         setWin(baseWin + bonus.totalBonusMult * bet);
       } else if (baseWin >= bet * 5) {
         const tier = classifyRocketWinTier(baseWin, bet);
-        sound.celebrate(false, tier !== 'BIG');
-        setAward(tier === 'EUPHORIA' ? 'euphoria' : tier === 'MEGA' ? 'mega' : 'big');
-        burst(baseWin >= bet * 15);
+        present(tier === 'EUPHORIA' ? 'euphoria' : tier === 'MEGA' ? 'mega' : 'big', baseWin);
       } else if (baseWin > 0) {
         sound.payout();
         setCallout('+' + fmt(baseWin));
@@ -339,6 +442,7 @@ export default function SiamBass({
     } finally {
       locked.current = false;
       if (!gone.current) {
+        setBalance(latestBalance.current);
         setBusy(false);
         setHeadline('');
       }
@@ -376,6 +480,7 @@ export default function SiamBass({
   const changeBet = (offset: number) => {
     setBetIndex((i) => i + offset);
     setWin(0);
+    setLineCount(0);
     setPreview(false);
   };
   const openAuto = () => {
@@ -393,7 +498,7 @@ export default function SiamBass({
       ref={root}
     >
       <div className="sb-horizon" />
-      <div className="sb-cabinet">
+      <div className="sb-cabinet" inert={!!award || phase >= 0}>
         <header className="sb-header">
           <button disabled={busy} onClick={onExitToHub} aria-label="Lobby">
             <svg viewBox="0 0 24 24">
@@ -448,9 +553,21 @@ export default function SiamBass({
         </div>
         <section className="sb-stage">
           <div className="sb-cast" ref={cast} />
+          {ready && !reduceMotion() && (
+            <video
+              ref={cinema}
+              className="sb-concert"
+              aria-hidden="true"
+              muted
+              playsInline
+              preload="auto"
+              src="/assets/siam-bass/triple-drop.mp4"
+            />
+          )}
           <div className="sb-names">
             {ROCKET_IDS.map((id, i) => (
               <div key={id} className={hold && !hold.activeRockets.includes(id) ? 'sb-dim' : ''}>
+                <img alt="" src={art(plaques[i])} />
                 <b>{names[i]}</b>
                 <span>{th ? powers[i] : features[i]}</span>
               </div>
@@ -495,9 +612,13 @@ export default function SiamBass({
                   (th ? ' ครั้ง' : ' LEFT')
                 : preview
                   ? 'FULL POWER'
-                  : th
-                    ? 'รวมสามพลัง ปลดล็อกทริปเปิลดรอป'
-                    : 'THE GRAND SIAM'}
+                  : lineCount
+                    ? th
+                      ? 'ชนะ ' + lineCount + ' เส้น'
+                      : lineCount + (lineCount === 1 ? ' WINNING LINE' : ' WINNING LINES')
+                    : th
+                      ? 'รวมสามพลัง ปลดล็อกทริปเปิลดรอป'
+                      : 'THE GRAND SIAM'}
             </strong>
             <button onClick={() => setPanel('rules')} disabled={busy}>
               {th ? 'กติกา' : 'INFO'}
@@ -534,6 +655,7 @@ export default function SiamBass({
             </div>
           </div>
           <div className="sb-buttons">
+            <DeckSpectrum sound={sound} />
             <div>
               <Plaque accent disabled={blocked || !!auto} onClick={() => setPanel('buy')}>
                 {th ? 'ซื้อบัตร' : 'BUY PASS'}
@@ -545,7 +667,7 @@ export default function SiamBass({
               aria-label={busy ? 'Stop' : 'Spin'}
               onClick={() => void play()}
             >
-              <img src={art('spin')} alt="" />
+              <img ref={platter} src={art('spin')} alt="" />
               <strong>{spinLabel}</strong>
             </button>
             <div>
@@ -565,6 +687,7 @@ export default function SiamBass({
         </footer>
         {!ready && !error && <div className="sb-loading">{th ? 'กำลังเปิดเวที…' : 'SOUND CHECK…'}</div>}
       </div>
+      <div className="sb-rain" ref={coins} aria-hidden="true" />
       {!reduceMotion() && <FireworksCanvas ref={fx} ambientMode={false} style={{ zIndex: 8 }} />}
       {phase >= 0 && (
         <button
@@ -579,7 +702,16 @@ export default function SiamBass({
         </button>
       )}
       {award && (
-        <WinShow award={award} win={win} sound={sound} demo={session.demo} th={th} dismiss={dismiss} />
+        <WinShow
+          finale={finale}
+          bet={bet}
+          award={award}
+          win={win}
+          sound={sound}
+          demo={session.demo}
+          th={th}
+          dismiss={dismiss}
+        />
       )}
       {panel && (
         <Dialog title={titles[panel]} close={() => setPanel(undefined)}>
@@ -638,6 +770,7 @@ export default function SiamBass({
           sound={sound}
           th={th}
           collect={(total, h) => {
+            setBalance(latestBalance.current);
             reels.current?.updateHoldCoinValues(h);
             applyHold(h, total);
           }}

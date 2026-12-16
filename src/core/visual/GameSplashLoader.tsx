@@ -180,7 +180,8 @@ export const GAME_SPLASH_THEMES: Readonly<Record<string, GameSplashTheme>> = {
       '/assets/siam-bass/backdrop.jpg',
       ...['logo','spin','plaque','buy','corner','purple-1','red-1','green-1',
         'purple','red','green','wild','drum','phones','elephant','speaker','A','Q','K','J','wheel','coin',
-        'big','mega','euphoria','grand','total','digits','triple'
+        'big','mega','euphoria','grand','total','digits','triple',
+        'violet','ruby','jade','crest','needle','rim'
       ].map(name => '/assets/siam-bass/' + name + '.png'),
     ],
   },
