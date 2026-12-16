@@ -14,6 +14,7 @@
     "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "pixi.js": "^8.23.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

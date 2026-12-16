@@ -167,6 +167,16 @@ export const GAME_SPLASH_THEMES: Readonly<Record<string, GameSplashTheme>> = {
       '/assets/beanstalk-fortune/ui-btn-buy.png',
     ],
   },
+  'nova-ascent': {
+    id: 'nova-ascent',
+    bg: '/assets/thumbnails/nova-ascent.jpg',
+    accent: '#F5C27D',
+    secondary: '#52E9E2',
+    themeClass: 'is-nova',
+    titleTh: 'โนวา แอสเซนต์',
+    monogram: 'NA',
+    preloadUrls: ['/assets/thumbnails/nova-ascent.jpg', ...['sky', 'atlas', 'grand', 'deck'].map(key => '/assets/nova-ascent/' + key + '.webp')],
+  },
   'siam-bass': {
     id: 'siam-bass',
     bg: '/assets/siam-bass/backdrop.jpg',

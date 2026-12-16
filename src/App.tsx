@@ -74,6 +74,7 @@ const BeanstalkGame = lazy(() =>
   })),
 );
 
+const NovaAscent = lazy(() => import('./games/nova-ascent/NovaAscent'));
 const SiamBass = lazy(() => import('./games/siam-bass/SiamBass'));
 
 const TripleRocketGame = lazy(() =>
@@ -339,8 +340,15 @@ export default function App() {
     );
   }
 
-  if (route.name === 'play' && (route.gameId === 'triple-rocket' || route.gameId === 'siam-bass')) {
-    const Game = route.gameId === 'siam-bass' ? SiamBass : TripleRocketGame;
+  if (
+    route.name === 'play' &&
+    (route.gameId === 'triple-rocket' || route.gameId === 'siam-bass' || route.gameId === 'nova-ascent')
+  ) {
+    const Game = {
+      'triple-rocket': TripleRocketGame,
+      'siam-bass': SiamBass,
+      'nova-ascent': NovaAscent,
+    }[route.gameId];
     return (
       <>
         <Suspense fallback={<GameSplashFallback gameId={route.gameId} locale={locale} />}>

@@ -178,6 +178,14 @@ _Avoid_: Triple Pop, Triple Trinity Bonus
 The interactive prize wheel in **SIAM BASS** that awards credits, jackpots or an upgrade to eligible locked coins.
 _Avoid_: Grand Firework Wheel, Grand Sky Wheel
 
+### Sky Ocean (`NOVA ASCENT`)
+
+**NOVA ASCENT** is a fantasy **Game Module** in which three ships fly through an ocean suspended overhead. Prism upgrades eligible coins, Vortex activates the Collector and the Eclipse Wheel, and Echo restores four respins on each new lock.
+
+**Triple Launch** brings all three powers into the same **Manual Hold & Win** round. It starts with six locked coins, four respins and two wheel spins.
+
+**Eclipse Wheel** is the player-operated prize wheel. A spin can award credits, a jackpot or an upgrade to eligible coins. Pending wheel spins resolve before the next respin.
+
 ### Visual Craft Standards
 
 **AAA+ Casino Visual Standard**:
