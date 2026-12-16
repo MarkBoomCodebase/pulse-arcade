@@ -18,9 +18,9 @@ import {
 const POT_ORDER: readonly PotId[] = ['gold', 'emerald', 'crimson'] as const;
 
 const FORM_SCALE_BY_STAGE: Readonly<Record<GrowthForm, number>> = {
-  1: 0.74,
+  1: 0.62,
   2: 0.94,
-  3: 1.14,
+  3: 1.22,
 };
 
 interface DampedSpring {
@@ -41,6 +41,7 @@ function stepSpring(s: DampedSpring, dt: number): number {
 
 interface DriftingCloud {
   sprite: Sprite;
+  baseScale: number;
   speedPx: number;
   baseY: number;
   bobPhase: number;
@@ -96,6 +97,7 @@ interface PotRig {
   root: Container;
   auraHalo: Sprite;
   sunbeamFan: Sprite;
+  shadowGfx: Graphics;
   charWrap: Container;
   charSprite: Sprite;
   structWrap: Container;
@@ -116,6 +118,8 @@ interface PotRig {
   baseY: number;
   nicheW: number;
   nicheH: number;
+  charRenderedH: number;
+  structBoxH: number;
 }
 
 export interface BeanstalkPotStageOptions {
@@ -321,6 +325,7 @@ export class BeanstalkPotStage {
       this.cloudLayer.addChild(sp);
       this.clouds.push({
         sprite: sp,
+        baseScale: cfg.scale,
         speedPx: cfg.speed,
         baseY: cfg.ny,
         bobPhase: i * 1.7,
@@ -371,13 +376,13 @@ export class BeanstalkPotStage {
       s3.alpha = 0;
       structWrap.addChild(s1, s2, s3);
 
-      // Soft warm ground contact shadow ellipse
-      const shadow = new Graphics();
-      shadow.ellipse(0, 0, 42, 9);
-      shadow.fill({ color: pal.deep, alpha: 0.34 });
-      shadow.position.set(0, 4);
+      // Soft warm ground contact shadow ellipse (redrawn proportionally in layoutPotRig)
+      const shadowGfx = new Graphics();
+      shadowGfx.ellipse(0, 0, 42, 9);
+      shadowGfx.fill({ color: pal.deep, alpha: 0.34 });
+      shadowGfx.position.set(0, 2);
 
-      root.addChild(sunbeamFan, auraHalo, shadow, charWrap, structWrap);
+      root.addChild(sunbeamFan, auraHalo, shadowGfx, charWrap, structWrap);
       this.potLayer.addChild(root);
 
       const rig: PotRig = {
@@ -386,6 +391,7 @@ export class BeanstalkPotStage {
         root,
         auraHalo,
         sunbeamFan,
+        shadowGfx,
         charWrap,
         charSprite,
         structWrap,
@@ -412,6 +418,8 @@ export class BeanstalkPotStage {
         baseY: 0,
         nicheW: 120,
         nicheH: 150,
+        charRenderedH: 110,
+        structBoxH: 85,
       };
       this.rigs.set(id, rig);
     });
@@ -497,7 +505,9 @@ export class BeanstalkPotStage {
     for (const rig of this.rigs.values()) {
       this.layoutPotRig(rig);
     }
+    const cloudScaleFactor = Math.max(0.78, Math.min(2.1, this.width / 440));
     for (const c of this.clouds) {
+      c.sprite.scale.set(c.baseScale * cloudScaleFactor);
       c.sprite.y = this.height * c.baseY;
     }
   }
@@ -508,30 +518,45 @@ export class BeanstalkPotStage {
     const tw = Math.max(1, bg.texture.width);
     const th = Math.max(1, bg.texture.height);
     const scale = Math.max(this.width / tw, this.height / th) * 1.03;
+    const isTall = this.height / Math.max(1, this.width) >= 0.65;
+    // Anchor slightly below center on tall stages so bright sky fills the top & lush meadow grounds the bottom
+    bg.anchor.set(0.5, isTall ? 0.56 : 0.52);
     bg.scale.set(scale);
-    bg.position.set(this.width * 0.5, this.height * 0.5);
+    bg.position.set(this.width * 0.5, this.height * (isTall ? 0.56 : 0.52));
   }
 
   private layoutPotRig(rig: PotRig): void {
-    const colFrac = rig.index === 0 ? 0.185 : rig.index === 1 ? 0.5 : 0.815;
-    rig.nicheW = this.width / 3.05;
+    const colFrac = rig.index === 0 ? 0.178 : rig.index === 1 ? 0.5 : 0.822;
+    const colW = this.width / 3.02;
+    const isTallStage = this.height >= colW * 1.35;
+
+    rig.nicheW = colW;
     rig.nicheH = this.height;
     rig.baseX = this.width * colFrac;
-    rig.baseY = this.height * 0.94;
+    rig.baseY = this.height * 0.96;
     rig.root.position.set(rig.baseX, rig.baseY);
 
-    // Character sits proudly behind-and-above the pot base so faces NEVER get covered!
-    const charMaxH = this.height * 0.64;
-    const charMaxW = rig.nicheW * 0.82;
+    // Proportional meadow ground contact shadow
+    const pal = POT_PALETTE[rig.id];
+    rig.shadowGfx.clear();
+    rig.shadowGfx.ellipse(0, 0, colW * 0.38, Math.max(6, colW * 0.085));
+    rig.shadowGfx.fill({ color: pal.deep, alpha: 0.36 });
+    rig.shadowGfx.position.set(0, 1);
+
+    // Heroic character sizing: big, crisp & proud while keeping faces 100% unobstructed!
+    const charMaxW = colW * 0.96;
+    const charMaxH = this.height * 0.72;
     const cTexW = Math.max(1, rig.charSprite.texture.width);
     const cTexH = Math.max(1, rig.charSprite.texture.height);
     const charBaseScale = Math.min(charMaxW / cTexW, charMaxH / cTexH);
     rig.charSprite.scale.set(charBaseScale);
-    rig.charWrap.position.set(0, -this.height * 0.25);
+    rig.charRenderedH = cTexH * charBaseScale;
 
-    // Evolving structure sits foreground bottom-center (scales dynamically 0.74 -> 0.94 -> 1.14)
-    const structBaseH = this.height * 0.44;
-    const structBaseW = rig.nicheW * 0.74;
+    // Bold unmistakable 3-Stage Evolving Structures (0.62 Sprout -> 0.94 Vine Cottage -> 1.22 Cloud Castle!)
+    const structBaseW = colW * 0.88;
+    const structBaseH = this.height * (isTallStage ? 0.56 : 0.46);
+    const targetBox = Math.min(structBaseW, structBaseH);
+    rig.structBoxH = targetBox;
     for (const stage of [1, 2, 3] as GrowthForm[]) {
       const sp = rig.formSprites[stage];
       const sw = Math.max(1, sp.texture.width);
@@ -539,16 +564,21 @@ export class BeanstalkPotStage {
       const fit = Math.min(structBaseW / sw, structBaseH / sh);
       sp.scale.set(fit);
     }
-    rig.structWrap.position.set(0, 4);
+    rig.structWrap.position.set(0, 2);
 
-    // Halo & rotating golden sunbeams centered behind character/castle
-    const haloScale = (rig.nicheW * 1.25) / Math.max(1, rig.auraHalo.texture.width);
+    // Initial character height above structure base (refined dynamically per Form in updatePotRig)
+    const minCharY = -(rig.baseY - rig.charRenderedH * 0.88 - 6);
+    const idealCharY = -Math.min(this.height * 0.34, targetBox * 0.74);
+    rig.charWrap.position.set(0, Math.max(minCharY, idealCharY));
+
+    // Halo & rotating golden sunbeams scaled generously to match hero structures
+    const haloScale = (colW * 1.42) / Math.max(1, rig.auraHalo.texture.width);
     rig.auraHalo.scale.set(haloScale);
-    rig.auraHalo.position.set(0, -this.height * 0.42);
+    rig.auraHalo.position.set(0, -Math.min(this.height * 0.46, targetBox * 0.98));
 
-    const beamScale = (rig.nicheW * 1.48) / Math.max(1, rig.sunbeamFan.texture.width);
+    const beamScale = (colW * 1.65) / Math.max(1, rig.sunbeamFan.texture.width);
     rig.sunbeamFan.scale.set(beamScale);
-    rig.sunbeamFan.position.set(0, -this.height * 0.45);
+    rig.sunbeamFan.position.set(0, -Math.min(this.height * 0.5, targetBox * 1.05));
   }
 
   // ============================================================================
@@ -809,9 +839,16 @@ export class BeanstalkPotStage {
       ? 0
       : Math.sin(t * (breathSpeed * 0.65) + rig.phaseOffset) * (isForm3 ? 0.045 : 0.025);
 
-    // Lift character slightly higher as structure evolves so face stays 100% clear!
-    const formCharLift = rig.currentForm === 3 ? -this.height * 0.06 : rig.currentForm === 2 ? -this.height * 0.03 : 0;
-    const baseCharY = -this.height * 0.25 + formCharLift;
+    // Lift character smoothly as structure evolves so faces/eyes stay 100% clear without top clipping!
+    const formCharLift =
+      rig.currentForm === 3
+        ? -rig.structBoxH * 0.24
+        : rig.currentForm === 2
+          ? -rig.structBoxH * 0.12
+          : 0;
+    const minCharY = -(rig.baseY - rig.charRenderedH * 0.88 - 6);
+    const idealCharY = -Math.min(this.height * 0.34, rig.structBoxH * 0.74) + formCharLift;
+    const baseCharY = Math.max(minCharY, idealCharY);
 
     rig.charWrap.position.set(0, baseCharY + bobY + jumpY * 0.85);
     rig.charWrap.rotation = swayRot;
@@ -828,8 +865,8 @@ export class BeanstalkPotStage {
       !this.reducedMotion && (isForm3 || rig.burstGlowTimer > 0)
         ? Math.sin(t * 24 + rig.phaseOffset) * (rig.burstGlowTimer > 0 ? 2.4 : 1.05)
         : 0;
-    const structLift = rig.currentForm === 3 ? -4 : rig.currentForm === 2 ? -2 : 0;
-    rig.structWrap.position.set(tremorX, 4 + structLift + jumpY * 0.35);
+    const structLift = rig.currentForm === 3 ? -3 : rig.currentForm === 2 ? -1 : 0;
+    rig.structWrap.position.set(tremorX, 2 + structLift + jumpY * 0.35);
     const sScaleX = sScale * (2 - sSquash);
     const sScaleY = sScale * sSquash;
     rig.structWrap.scale.set(

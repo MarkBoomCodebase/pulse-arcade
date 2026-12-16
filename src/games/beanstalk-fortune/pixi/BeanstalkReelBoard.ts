@@ -390,16 +390,16 @@ export class BeanstalkReelBoard {
   }
 
   private computeLayoutMetrics(): void {
-    const basePadX = Math.max(7, Math.round(this.width * 0.022));
-    const basePadY = Math.max(7, Math.round(this.height * 0.028));
-    this.gapX = Math.max(4, Math.round(this.width * 0.014));
-    this.gapY = Math.max(4, Math.round(Math.min(this.width, this.height) * 0.016));
+    const basePadX = Math.max(5, Math.round(this.width * 0.016));
+    const basePadY = Math.max(4, Math.round(this.height * 0.015));
+    this.gapX = Math.max(4, Math.round(this.width * 0.013));
+    this.gapY = Math.max(4, Math.round(Math.min(this.width, this.height) * 0.014));
 
     const rawCellW = (this.width - basePadX * 2 - this.gapX * (COLS - 1)) / COLS;
     const rawCellH = (this.height - basePadY * 2 - this.gapY * (ROWS - 1)) / ROWS;
 
     // Aspect-lock 5x3 cells so extreme tall/foldable viewports (e.g. Honor Magic V3 980x1850)
-    // never stretch rows into huge empty gaps, and ultra-wide layouts remain balanced.
+    // never stretch rows into huge empty gaps, while filling skin-tight 5/3.38 frames edge-to-edge!
     let cellW = rawCellW;
     let cellH = Math.min(rawCellH, cellW * 1.16);
     if (cellW > cellH * 1.45) {
@@ -411,7 +411,7 @@ export class BeanstalkReelBoard {
     this.gridW = this.cellW * COLS + this.gapX * (COLS - 1);
     this.gridH = this.cellH * ROWS + this.gapY * (ROWS - 1);
     this.framePadX = basePadX;
-    this.framePadY = Math.min(basePadY, Math.max(7, Math.round(this.cellH * 0.1)));
+    this.framePadY = basePadY;
 
     // Center the aspect-locked 5x3 grid cleanly inside the canvas
     this.padX = Math.max(basePadX, Math.floor((this.width - this.gridW) * 0.5));
