@@ -325,6 +325,7 @@
   position: relative;
   height: 100%;
   min-height: 0;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   border-radius: 18px;
@@ -1608,13 +1609,16 @@ dialog.bs-dialog::backdrop {
 }
 
 /* ============================================================================
- * MOBILE 9:16 PORTRAIT CABINET (< 1024px · 390x844 clean 0px overflow)
+ * MOBILE 9:16 PORTRAIT & FOLDABLE / TALL WEBVIEW CABINET (< 1024px)
+ * Supports 390x844 iPhone, 412x915 cover, 780x860 unfolded foldable, and
+ * 980x1850 Telegram Android WebView with proportional cqw scaling!
  * ============================================================================ */
 
 @media (max-width: 1023px) {
   .bs-page {
     padding: 0;
-    align-items: stretch;
+    align-items: center;
+    justify-content: center;
   }
 
   .bs-desktop-rail,
@@ -1623,10 +1627,10 @@ dialog.bs-dialog::backdrop {
   }
 
   .bs-layout-shell {
-    width: 100%;
-    max-width: 520px;
-    max-height: none;
-    height: 100dvh;
+    width: min(100%, max(480px, calc(100dvh * 0.56)));
+    max-width: 100%;
+    height: min(100dvh, calc(100vw * 2.18));
+    max-height: 100dvh;
     grid-template-columns: 1fr;
     gap: 0;
     margin: 0 auto;
@@ -1634,46 +1638,167 @@ dialog.bs-dialog::backdrop {
 
   .bs-cabinet {
     border-radius: 0;
-    border-left: 0;
-    border-right: 0;
     border-top: 0;
+    border-bottom: 0;
+    border-left: 2px solid #d99c32;
+    border-right: 2px solid #d99c32;
+  }
+
+  .bs-topbar {
+    min-height: clamp(36px, 9.5cqw, 72px);
+    padding: clamp(4px, 1.3cqw, 10px) clamp(8px, 2.5cqw, 20px);
+    gap: clamp(6px, 1.6cqw, 14px);
+  }
+
+  .bs-topbar-side {
+    gap: clamp(5px, 1.3cqw, 12px);
+  }
+
+  .bs-brand-title {
+    font-size: clamp(0.76rem, 3.6cqw, 1.55rem);
+    letter-spacing: 0.02em;
   }
 
   .bs-mob-btn {
     display: inline-flex;
+    min-width: clamp(28px, 7.2cqw, 56px);
+    height: clamp(28px, 7.2cqw, 56px);
+    padding: 0 clamp(6px, 1.6cqw, 14px);
+    font-size: clamp(0.72rem, 2.6cqw, 1.15rem);
+  }
+
+  .bs-mob-btn svg {
+    width: clamp(14px, 3.8cqw, 28px);
+    height: clamp(14px, 3.8cqw, 28px);
   }
 
   .bs-mobile-jp-strip {
     display: grid;
+    padding: clamp(4px, 1.1cqw, 10px) clamp(6px, 1.6cqw, 14px);
+    gap: clamp(3px, 0.9cqw, 8px);
   }
 
-  .bs-brand-title {
-    font-size: 0.76rem;
-    letter-spacing: 0.02em;
+  .bs-mjp-cell {
+    padding: clamp(2px, 0.7cqw, 7px) clamp(2px, 0.6cqw, 6px);
+    border-radius: clamp(6px, 1.6cqw, 12px);
+  }
+
+  .bs-mjp-tier,
+  .bs-mjp-val {
+    font-size: clamp(0.72rem, 2.35cqw, 1.18rem);
   }
 
   .bs-pot-stage-wrap {
-    height: clamp(148px, 24dvh, 210px);
+    height: clamp(148px, 43cqw, 430px);
     min-height: 146px;
   }
 
   .bs-reel-stage-wrap {
+    flex: 1 1 auto;
     min-height: 204px;
   }
 
+  .bs-line-toast {
+    font-size: clamp(0.88rem, 3.2cqw, 1.45rem);
+    padding: clamp(5px, 1.4cqw, 11px) clamp(14px, 3.6cqw, 28px);
+  }
+
   .bs-deck {
-    padding: 6px 8px max(8px, env(safe-area-inset-bottom));
-    gap: 6px;
+    padding: clamp(6px, 1.6cqw, 16px) clamp(8px, 2.2cqw, 20px) max(8px, env(safe-area-inset-bottom));
+    gap: clamp(6px, 1.6cqw, 14px);
+  }
+
+  .bs-readouts {
+    gap: clamp(8px, 2cqw, 18px);
+    padding: 0 2px clamp(6px, 1.5cqw, 12px);
+  }
+
+  .bs-metric-label {
+    font-size: clamp(0.72rem, 2.2cqw, 1.05rem);
+  }
+
+  .bs-metric-val {
+    font-size: clamp(0.86rem, 3.4cqw, 1.65rem);
+  }
+
+  .bs-bet-stepper {
+    gap: clamp(7px, 1.8cqw, 16px);
+  }
+
+  .bs-step-btn {
+    width: clamp(26px, 6.4cqw, 48px);
+    height: clamp(26px, 6.4cqw, 48px);
+  }
+
+  .bs-step-btn svg {
+    width: clamp(13px, 3.4cqw, 26px);
+    height: clamp(13px, 3.4cqw, 26px);
+  }
+
+  .bs-hold-hud {
+    gap: clamp(5px, 1.3cqw, 11px);
+    padding-bottom: clamp(5px, 1.3cqw, 11px);
+  }
+
+  .bs-hold-stats-row {
+    gap: clamp(6px, 1.5cqw, 14px);
+  }
+
+  .bs-hold-pill {
+    padding: clamp(3px, 0.9cqw, 9px) clamp(6px, 1.5cqw, 14px);
+    border-radius: clamp(8px, 2cqw, 14px);
+  }
+
+  .bs-hold-pill-label {
+    font-size: clamp(0.72rem, 2.2cqw, 1.05rem);
+  }
+
+  .bs-hold-pill-val {
+    font-size: clamp(0.88rem, 3.2cqw, 1.55rem);
+  }
+
+  .bs-power-chip {
+    padding: clamp(2px, 0.7cqw, 6px) clamp(8px, 2cqw, 16px);
+    font-size: clamp(0.72rem, 2.2cqw, 1.05rem);
+  }
+
+  .bs-controls-row {
+    gap: clamp(6px, 1.5cqw, 14px);
   }
 
   .bs-spin-btn {
-    width: 68px;
-    height: 68px;
+    width: clamp(68px, 17.5cqw, 138px);
+    height: clamp(68px, 17.5cqw, 138px);
+  }
+
+  .bs-spin-inner svg {
+    width: clamp(24px, 6.6cqw, 52px);
+    height: clamp(24px, 6.6cqw, 52px);
+  }
+
+  .bs-spin-word {
+    font-size: clamp(0.72rem, 2.5cqw, 1.25rem);
+  }
+
+  .bs-spin-badge {
+    min-width: clamp(24px, 6cqw, 44px);
+    height: clamp(22px, 5.4cqw, 38px);
+    font-size: clamp(0.72rem, 2.2cqw, 1.1rem);
   }
 
   .bs-buy-btn,
   .bs-plank-btn {
-    height: 46px;
+    height: clamp(46px, 11.8cqw, 92px);
+  }
+
+  .bs-btn-inner {
+    font-size: clamp(0.72rem, 2.4cqw, 1.2rem);
+    gap: clamp(1px, 0.4cqw, 4px);
+  }
+
+  .bs-btn-inner svg {
+    width: clamp(16px, 4.2cqw, 34px);
+    height: clamp(16px, 4.2cqw, 34px);
   }
 
   .bs-buy-tiers,
@@ -1683,6 +1808,13 @@ dialog.bs-dialog::backdrop {
 
   .bs-jp-info-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .bs-cabinet {
+    border-left: 0;
+    border-right: 0;
   }
 }
 

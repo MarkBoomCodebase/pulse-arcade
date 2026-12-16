@@ -203,10 +203,14 @@ export class BeanstalkReelBoard {
   private height = 270;
   private padX = 10;
   private padY = 10;
+  private framePadX = 10;
+  private framePadY = 10;
   private gapX = 6;
   private gapY = 6;
   private cellW = 74;
   private cellH = 78;
+  private gridW = 394;
+  private gridH = 246;
   private clockSec = 0;
 
   private mode: 'base' | 'hold' = 'base';
@@ -386,12 +390,32 @@ export class BeanstalkReelBoard {
   }
 
   private computeLayoutMetrics(): void {
-    this.padX = Math.max(7, Math.round(this.width * 0.022));
-    this.padY = Math.max(7, Math.round(this.height * 0.028));
+    const basePadX = Math.max(7, Math.round(this.width * 0.022));
+    const basePadY = Math.max(7, Math.round(this.height * 0.028));
     this.gapX = Math.max(4, Math.round(this.width * 0.014));
-    this.gapY = Math.max(4, Math.round(this.height * 0.018));
-    this.cellW = (this.width - this.padX * 2 - this.gapX * (COLS - 1)) / COLS;
-    this.cellH = (this.height - this.padY * 2 - this.gapY * (ROWS - 1)) / ROWS;
+    this.gapY = Math.max(4, Math.round(Math.min(this.width, this.height) * 0.016));
+
+    const rawCellW = (this.width - basePadX * 2 - this.gapX * (COLS - 1)) / COLS;
+    const rawCellH = (this.height - basePadY * 2 - this.gapY * (ROWS - 1)) / ROWS;
+
+    // Aspect-lock 5x3 cells so extreme tall/foldable viewports (e.g. Honor Magic V3 980x1850)
+    // never stretch rows into huge empty gaps, and ultra-wide layouts remain balanced.
+    let cellW = rawCellW;
+    let cellH = Math.min(rawCellH, cellW * 1.16);
+    if (cellW > cellH * 1.45) {
+      cellW = cellH * 1.45;
+    }
+
+    this.cellW = Math.max(24, cellW);
+    this.cellH = Math.max(24, cellH);
+    this.gridW = this.cellW * COLS + this.gapX * (COLS - 1);
+    this.gridH = this.cellH * ROWS + this.gapY * (ROWS - 1);
+    this.framePadX = basePadX;
+    this.framePadY = Math.min(basePadY, Math.max(7, Math.round(this.cellH * 0.1)));
+
+    // Center the aspect-locked 5x3 grid cleanly inside the canvas
+    this.padX = Math.max(basePadX, Math.floor((this.width - this.gridW) * 0.5));
+    this.padY = Math.max(basePadY, Math.floor((this.height - this.gridH) * 0.5));
   }
 
   private getCellCenter(col: number, row: number): { x: number; y: number } {
@@ -405,16 +429,22 @@ export class BeanstalkReelBoard {
     const g = this.boardBg;
     g.clear();
 
-    if (this.mode === 'base') {
-      // Bright sunlit storybook parchment-cream reel canvas with warm oak dividers!
-      g.roundRect(0, 0, this.width, this.height, 12);
-      g.fill({ color: 0xfef5dc, alpha: 0.96 });
+    const frameX = Math.max(0, this.padX - this.framePadX);
+    const frameY = Math.max(0, this.padY - this.framePadY);
+    const frameW = Math.min(this.width - frameX * 2, this.gridW + this.framePadX * 2);
+    const frameH = Math.min(this.height - frameY * 2, this.gridH + this.framePadY * 2);
 
-      // Column parchment recesses
+    if (this.mode === 'base') {
+      // Bright sunlit storybook parchment-cream reel frame hugging the centered 5x3 grid!
+      g.roundRect(frameX, frameY, frameW, frameH, 12);
+      g.fill({ color: 0xfef5dc, alpha: 0.96 });
+      g.stroke({ color: 0xd9a441, width: 2, alpha: 0.78 });
+
+      // Column parchment recesses sized strictly to centered gridH
       for (let c = 0; c < COLS; c += 1) {
         const x = this.padX + c * (this.cellW + this.gapX);
         const colColor = c % 2 === 0 ? 0xfffbeb : 0xfaf0d2;
-        g.roundRect(x, this.padY, this.cellW, this.height - this.padY * 2, 8);
+        g.roundRect(x, this.padY, this.cellW, this.gridH, 8);
         g.fill({ color: colColor, alpha: 1 });
         g.stroke({ color: 0xd9a441, width: 1.5, alpha: 0.55 });
       }
@@ -423,14 +453,14 @@ export class BeanstalkReelBoard {
       for (let c = 0; c < COLS - 1; c += 1) {
         const divX = this.padX + (c + 1) * this.cellW + c * this.gapX + this.gapX * 0.5;
         g.moveTo(divX, this.padY + 6);
-        g.lineTo(divX, this.height - this.padY - 6);
+        g.lineTo(divX, this.padY + this.gridH - 6);
         g.stroke({ color: 0xb47720, width: 2, alpha: 0.48 });
       }
     } else {
       // Rich sunlit Emerald-Gold Fairytale Cloud Vault for 15-cell Hold & Win!
-      g.roundRect(0, 0, this.width, this.height, 12);
+      g.roundRect(frameX, frameY, frameW, frameH, 12);
       g.fill({ color: 0x0f3b26, alpha: 0.98 });
-      g.roundRect(2, 2, this.width - 4, this.height - 4, 10);
+      g.roundRect(frameX + 2, frameY + 2, Math.max(10, frameW - 4), Math.max(10, frameH - 4), 10);
       g.stroke({ color: 0xf5b82e, width: 2.5, alpha: 0.9 });
     }
   }
@@ -442,7 +472,7 @@ export class BeanstalkReelBoard {
     for (let c = 0; c < COLS; c += 1) {
       const colRoot = new Container();
       const colX = this.padX + c * (this.cellW + this.gapX);
-      const colH = this.height - this.padY * 2;
+      const colH = this.gridH;
 
       const mask = new Graphics();
       mask.roundRect(colX, this.padY, this.cellW, colH, 8);
@@ -555,7 +585,7 @@ export class BeanstalkReelBoard {
     const pitchY = this.cellH + this.gapY;
     for (const track of this.baseCols) {
       const colX = this.padX + track.col * (this.cellW + this.gapX);
-      const colH = this.height - this.padY * 2;
+      const colH = this.gridH;
       track.mask.clear();
       track.mask.roundRect(colX, this.padY, this.cellW, colH, 8);
       track.mask.fill({ color: 0xffffff });
@@ -816,12 +846,12 @@ export class BeanstalkReelBoard {
     cell.coinSprite.tint = st.tint;
 
     const minDim = Math.min(this.cellW, this.cellH);
-    const valFontSize = Math.max(12, Math.min(19, Math.round(minDim * 0.24)));
-    const badgeFontSize = Math.max(9, Math.min(11, Math.round(minDim * 0.145)));
+    const valFontSize = Math.max(12, Math.min(34, Math.round(minDim * 0.24)));
+    const badgeFontSize = Math.max(9, Math.min(18, Math.round(minDim * 0.14)));
 
     cell.badgePill.clear();
     if (st.label) {
-      const pw = Math.min(this.cellW * 0.84, 62);
+      const pw = Math.min(this.cellW * 0.84, Math.max(62, minDim * 0.82));
       const ph = Math.max(15, Math.round(minDim * 0.22));
       const py = st.showVal ? -this.cellH * 0.25 : this.cellH * 0.2;
       cell.badgePill.roundRect(-pw * 0.5, py - ph * 0.5, pw, ph, 6);
@@ -899,7 +929,7 @@ export class BeanstalkReelBoard {
   }
 
   public getCellNormX(col: number): number {
-    return (col + 0.5) / COLS;
+    return this.getCellCenter(col, 0).x / Math.max(1, this.width);
   }
 
   public setBaseGrid(grid: BeanGrid): void {
@@ -1609,8 +1639,8 @@ export class BeanstalkReelBoard {
     }
 
     // 70-particle golden coin, star & goose feather fountain!
-    const cx = this.width * 0.5;
-    const cy = this.height * 0.55;
+    const cx = this.padX + this.gridW * 0.5;
+    const cy = this.padY + this.gridH * 0.55;
     for (let i = 0; i < 70; i += 1) {
       const ang = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7;
       const spd = 140 + Math.random() * 260;
@@ -1618,8 +1648,8 @@ export class BeanstalkReelBoard {
       const tex =
         roll < 0.36 ? this.coinHoldTex : roll < 0.7 ? this.featherTex : this.starTex;
       this.spawnParticle({
-        x: cx + (Math.random() - 0.5) * this.width * 0.6,
-        y: cy + (Math.random() - 0.5) * this.height * 0.3,
+        x: cx + (Math.random() - 0.5) * this.gridW * 0.6,
+        y: cy + (Math.random() - 0.5) * this.gridH * 0.3,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - 60,
         gravity: 310,
