@@ -369,8 +369,46 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'ผจญภัยกลางทุ่งหญ้านิทานแสนสดใสใน BEANSTALK FORTUNE สล็อต 2.5D 5×3 นำโดยแจ็ค พิพ และกิลดา พร้อมกระถางต้นถั่ววิเศษเติบโต 3 ร่าง โบนัส Manual Hold & Win กดหมุนลุ้นเอง กงล้อแกรนด์สกาย และแจ็คพอต 5 ระดับสูงสุด 5,000× GRAND',
   },
   {
-    id: 'phantom-heist',
+    id: 'triple-rocket',
     code: 'PLS-011',
+    status: 'live',
+    category: 'festival',
+    isWebgl3d: true,
+    title: 'TRIPLE ROCKET FORTUNE',
+    subtitle: '3-Color Rising Rockets · TRIPLE POP! Manual Hold & Win',
+    subtitleTh: 'จรวดมหาโชค 3 สี · TRIPLE POP! กดหมุนลุ้น Hold & Win',
+    rtp: '96.0%',
+    volatility: 'High',
+    volatilityTh: 'สูง',
+    grid: '5×3',
+    paylines: '25 Lines',
+    maxMultiplier: '5,000× GRAND',
+    accentColor: '#FFD24C',
+    thumbnail: '/assets/thumbnails/triple-rocket.jpg',
+    bpm: 130,
+    routePath: '/play/triple-rocket',
+    features: [
+      '3 Sparkling Vertical Rockets (ULTRA SPINS · DOUBLE UP · EXTRA SPINS) with explosive 3-stage escalation',
+      'Stackable TRIPLE POP! Powers: Purple ×2/×3 Boosts, Red Collector + Grand Firework Wheel & Green 4-Respin Reset',
+      'Manual-Tap 15-Cell Pyro Hold & Win with slow-mo final-life suspense & 15/15 5,000× GRAND Jackpot',
+      'Interactive 10-Wedge Manual Grand Firework Wheel awarding MINI / MINOR / MAJOR / SUPER / GRAND or ×2 ALL COINS',
+      'Direct Bonus Buy Pass (80× Single Rocket / 200× TRIPLE POP!) & 130/140 BPM Imperial Taiko-Brass Audio',
+    ],
+    featuresTh: [
+      'จรวด 3 สีพ่นประกายไฟ (ULTRA SPINS · DOUBLE UP · EXTRA SPINS) เติบโต 3 ระดับสุดอลังการ',
+      'พลัง TRIPLE POP! ซ้อนทับได้: ม่วงบูสต์ ×2/×3 · แดงดูดเหรียญ + กงล้อดอกไม้ไฟ · เขียวรีเซ็ต 4 รีสปิน',
+      'โบนัส Manual Hold & Win 15 ช่อง กดหมุนลุ้นเองทุกตา พร้อมสโลว์ลุ้นระทึกและ 15/15 GRAND 5,000×',
+      'กงล้อ Grand Firework Wheel 10 ช่อง กดหมุนลุ้น MINI / MINOR / MAJOR / SUPER / GRAND หรือ ×2 ทุกเหรียญ',
+      'ซื้อโบนัสได้ทันที (80× จรวดเดี่ยว / 200× TRIPLE POP!) พร้อมเพลงเทศกาลกลองไทโกะ-แตรทอง 130/140 BPM',
+    ],
+    descriptionEn:
+      'Ignite the midnight imperial palace sky in TRIPLE ROCKET FORTUNE — a high-contrast 5×3 luxury Vegas 3-Rocket slot with nonstop sparkling fuses, stackable ULTRA SPINS / DOUBLE UP / EXTRA SPINS TRIPLE POP! Manual Hold & Win, an interactive Grand Firework Wheel, and 5 jackpots up to 5,000× GRAND.',
+    descriptionTh:
+      'จุดชนวนดอกไม้ไฟเหนือพระราชวังยามค่ำคืนใน TRIPLE ROCKET FORTUNE สล็อตจรวด 3 สีสุดอลังการ 5×3 มาพร้อมจรวดพ่นประกายไฟ โบนัส TRIPLE POP! รวมพลัง ULTRA SPINS + DOUBLE UP + EXTRA SPINS กดหมุนลุ้นเองทุกตา กงล้อดอกไม้ไฟแกรนด์ และแจ็คพอต 5 ระดับสูงสุด 5,000× GRAND',
+  },
+  {
+    id: 'phantom-heist',
+    code: 'PLS-012',
     status: 'coming_soon',
     category: 'cyber',
     title: 'PHANTOM TOKYO HEIST',
@@ -417,6 +455,8 @@ export const SOLARIS_RELIC_GAME: GameCatalogEntry = GAME_CATALOG[6];
 export const GOLDEN_TRINITY_GAME: GameCatalogEntry = GAME_CATALOG[8];
 
 export const BEANSTALK_FORTUNE_GAME: GameCatalogEntry = GAME_CATALOG[9];
+
+export const TRIPLE_ROCKET_GAME: GameCatalogEntry = GAME_CATALOG[10];
 
 export const LIVE_GAMES: readonly GameCatalogEntry[] = GAME_CATALOG.filter(
   (entry) => entry.status === 'live',

@@ -167,6 +167,31 @@ export const GAME_SPLASH_THEMES: Readonly<Record<string, GameSplashTheme>> = {
       '/assets/beanstalk-fortune/ui-btn-buy.png',
     ],
   },
+  'triple-rocket': {
+    id: 'triple-rocket',
+    bg: '/assets/triple-rocket/backdrop.jpg',
+    emblem: '/assets/triple-rocket/rocket-red-3.png',
+    accent: '#FFD24C',
+    secondary: '#FF2E4D',
+    themeClass: 'is-triple-rocket',
+    titleTh: 'จรวดมหาโชค 3 สี',
+    monogram: 'TR',
+    preloadUrls: [
+      '/assets/triple-rocket/backdrop.jpg',
+      '/assets/triple-rocket/stage-sky.jpg',
+      '/assets/triple-rocket/rocket-purple-1.png',
+      '/assets/triple-rocket/rocket-purple-3.png',
+      '/assets/triple-rocket/rocket-red-1.png',
+      '/assets/triple-rocket/rocket-red-3.png',
+      '/assets/triple-rocket/rocket-green-1.png',
+      '/assets/triple-rocket/rocket-green-3.png',
+      '/assets/triple-rocket/ui-spin-rocket.png',
+      '/assets/triple-rocket/ui-btn-buy.png',
+      '/assets/triple-rocket/ui-btn-metal.png',
+      '/assets/triple-rocket/ui-corner-gold.png',
+      '/assets/triple-rocket/coin-gold.png',
+    ],
+  },
 };
 
 export function getGameSplashTheme(gameId: string): GameSplashTheme {

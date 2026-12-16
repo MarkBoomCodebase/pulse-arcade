@@ -11,6 +11,7 @@ import {
   NEON_DRIFT_GAME,
   SANTA_COUNTDOWN_GAME,
   SANTA_COUNTDOWN_URL,
+  TRIPLE_ROCKET_GAME,
   UPCOMING_GAMES,
   WEBGL_GAMES,
   getCatalogEntry,
@@ -101,8 +102,8 @@ describe('LocalDemoWalletProvider', () => {
 });
 
 describe('GAME_CATALOG', () => {
-  it('lists 11 games (10 live playable + 1 coming soon) with categories and valid cover thumbnails', () => {
-    expect(GAME_CATALOG).toHaveLength(11);
+  it('lists 12 games (11 live playable + 1 coming soon) with categories and valid cover thumbnails', () => {
+    expect(GAME_CATALOG).toHaveLength(12);
     expect(GAME_CATALOG.map((g) => g.code)).toEqual([
       'PLS-001',
       'PLS-002',
@@ -115,6 +116,7 @@ describe('GAME_CATALOG', () => {
       'PLS-008',
       'PLS-010',
       'PLS-011',
+      'PLS-012',
     ]);
     expect(FLAGSHIP_GAME.id).toBe('aetherland');
     expect(FLAGSHIP_GAME.status).toBe('live');
@@ -156,6 +158,12 @@ describe('GAME_CATALOG', () => {
     expect(BEANSTALK_FORTUNE_GAME.category).toBe('fantasy');
     expect(BEANSTALK_FORTUNE_GAME.routePath).toBe('/play/beanstalk-fortune');
 
+    expect(TRIPLE_ROCKET_GAME.id).toBe('triple-rocket');
+    expect(TRIPLE_ROCKET_GAME.code).toBe('PLS-011');
+    expect(TRIPLE_ROCKET_GAME.status).toBe('live');
+    expect(TRIPLE_ROCKET_GAME.category).toBe('festival');
+    expect(TRIPLE_ROCKET_GAME.routePath).toBe('/play/triple-rocket');
+
     expect(LIVE_GAMES.map((g) => g.id)).toEqual([
       'aetherland',
       'santa-countdown',
@@ -167,6 +175,7 @@ describe('GAME_CATALOG', () => {
       'cosmic-vault',
       'golden-trinity',
       'beanstalk-fortune',
+      'triple-rocket',
     ]);
     expect(WEBGL_GAMES.map((g) => g.id)).toEqual([
       'aetherland',
@@ -179,8 +188,9 @@ describe('GAME_CATALOG', () => {
       'cosmic-vault',
       'golden-trinity',
       'beanstalk-fortune',
+      'triple-rocket',
     ]);
-    expect(HUB_SHELF_GAMES).toHaveLength(10);
+    expect(HUB_SHELF_GAMES).toHaveLength(11);
     expect(UPCOMING_GAMES).toHaveLength(1);
     expect(UPCOMING_GAMES.every((g) => g.status === 'coming_soon')).toBe(true);
     expect(getCatalogEntry('aetherland')?.title).toBe('AETHERLAND: MAIN STAGE');
@@ -191,6 +201,7 @@ describe('GAME_CATALOG', () => {
     expect(getCatalogEntry('cosmic-vault')?.title).toBe('COSMIC LASER VAULT');
     expect(getCatalogEntry('golden-trinity')?.title).toBe('GOLDEN TRINITY FORTUNE');
     expect(getCatalogEntry('beanstalk-fortune')?.title).toBe('BEANSTALK FORTUNE');
+    expect(getCatalogEntry('triple-rocket')?.title).toBe('TRIPLE ROCKET FORTUNE');
     expect(getCatalogEntry('phantom-heist')?.title).toBe('PHANTOM TOKYO HEIST');
     expect(GAME_CATALOG.map((g) => g.thumbnail)).toEqual([
       '/assets/thumbnails/aetherland.jpg',
@@ -203,6 +214,7 @@ describe('GAME_CATALOG', () => {
       '/assets/thumbnails/cosmic-vault.jpg',
       '/assets/thumbnails/golden-trinity.jpg',
       '/assets/thumbnails/beanstalk-fortune.jpg',
+      '/assets/thumbnails/triple-rocket.jpg',
       '/assets/thumbnails/phantom-heist.jpg',
     ]);
     expect(GAME_CATALOG.every((g) => /^\/assets\/thumbnails\/[a-z0-9-]+\.jpg$/.test(g.thumbnail))).toBe(
@@ -301,6 +313,7 @@ describe('router', () => {
     expect(isLiveGameId('cosmic-vault')).toBe(true);
     expect(isLiveGameId('golden-trinity')).toBe(true);
     expect(isLiveGameId('beanstalk-fortune')).toBe(true);
+    expect(isLiveGameId('triple-rocket')).toBe(true);
     expect(parseRoute('/play/golden-trinity')).toEqual({
       name: 'play',
       gameId: 'golden-trinity',
@@ -308,6 +321,10 @@ describe('router', () => {
     expect(parseRoute('/play/beanstalk-fortune')).toEqual({
       name: 'play',
       gameId: 'beanstalk-fortune',
+    });
+    expect(parseRoute('/play/triple-rocket')).toEqual({
+      name: 'play',
+      gameId: 'triple-rocket',
     });
     expect(getRouteHref({ name: 'hub' })).toBe('/');
     expect(getRouteHref({ name: 'play', gameId: 'aetherland' })).toBe('/play/aetherland');

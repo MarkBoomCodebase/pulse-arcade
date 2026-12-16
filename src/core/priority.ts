@@ -5,6 +5,7 @@ export type LobbySortMode = 'priority' | 'rtp' | 'default';
 export const PRIORITY_STORAGE_KEY = 'pulse_arcade_priority_v1';
 
 export const DEFAULT_PRIORITY_ORDER: readonly string[] = [
+  'triple-rocket',
   'cosmic-vault',
   'golden-trinity',
   'solaris-relic',
