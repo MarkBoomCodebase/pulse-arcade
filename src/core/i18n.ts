@@ -1,3 +1,4 @@
+import { LIVE_GAMES, UPCOMING_GAMES } from './catalog';
 import type { Locale } from './contracts';
 
 const en = {
@@ -43,7 +44,7 @@ const en = {
     catalogSectionTitle: 'PLATFORM GAME MODULES',
     catalogSectionSub:
       'Shared GameModule architecture hosting live playable modules and upcoming white-label releases.',
-    shelfCountLabel: '09 LIVE / 01 UPCOMING',
+    shelfCountLabel: `${LIVE_GAMES.length} LIVE / ${String(UPCOMING_GAMES.length).padStart(2, '0')} UPCOMING`,
     lobbyTitle: 'ARCADE GAME HALL',
     filterAll: 'ALL GAMES',
     filterLive: 'PLAYABLE NOW',
@@ -1036,7 +1037,7 @@ const th: TranslationDictionary = {
     catalogSectionTitle: 'คลังเกมบนแพลตฟอร์ม',
     catalogSectionSub:
       'โครงสร้าง GameModule มาตรฐานเดียว รองรับเกมที่เปิดเล่นจริงและเกมโมดูลใหม่บนแพลตฟอร์ม',
-    shelfCountLabel: 'พร้อมเล่น 9 / เร็วๆ นี้ 1',
+    shelfCountLabel: `พร้อมเล่น ${LIVE_GAMES.length} / เร็วๆ นี้ ${UPCOMING_GAMES.length}`,
     lobbyTitle: 'เลือกเกมบนแพลตฟอร์ม',
     filterAll: 'ทุกเกม',
     filterLive: 'เล่นได้ทันที',

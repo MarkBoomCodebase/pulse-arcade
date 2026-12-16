@@ -6,6 +6,7 @@ export const PRIORITY_STORAGE_KEY = 'pulse_arcade_priority_v1';
 
 export const DEFAULT_PRIORITY_ORDER: readonly string[] = [
   'triple-rocket',
+  'siam-bass',
   'cosmic-vault',
   'golden-trinity',
   'solaris-relic',

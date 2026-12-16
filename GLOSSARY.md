@@ -164,6 +164,20 @@ _Avoid_: Auto coin bonus, turbo respin loop
 An interactive storybook prize wheel triggered by the Crimson **Pot Burst** or a Wheel Coin inside **Manual Hold & Win**, spun manually by the **Player** to award Jackpot tiers or board-wide coin upgrades.
 _Avoid_: Bonus spinner, wheel popup
 
+### Thai EDM Festival (`SIAM BASS`)
+
+**SIAM BASS**:
+An original Thai EDM festival **Game Module** set in Bangkok after dark. Three stage performers each bring a distinct power to **Manual Hold & Win**, and their powers can combine in a single round.
+_Avoid_: Aetherland sequel, Triple Rocket EDM
+
+**Triple Drop**:
+The **SIAM BASS** event that combines the powers of Naga King, Fire Empress and Thunder Giant in one **Manual Hold & Win** round.
+_Avoid_: Triple Pop, Triple Trinity Bonus
+
+**Bass Wheel**:
+The interactive prize wheel in **SIAM BASS** that awards credits, jackpots or an upgrade to eligible locked coins.
+_Avoid_: Grand Firework Wheel, Grand Sky Wheel
+
 ### Visual Craft Standards
 
 **AAA+ Casino Visual Standard**:

@@ -74,6 +74,8 @@ const BeanstalkGame = lazy(() =>
   })),
 );
 
+const SiamBass = lazy(() => import('./games/siam-bass/SiamBass'));
+
 const TripleRocketGame = lazy(() =>
   import('./games/triple-rocket/ui/TripleRocketGame').then((m) => ({
     default: m.TripleRocketGame,
@@ -337,11 +339,12 @@ export default function App() {
     );
   }
 
-  if (route.name === 'play' && route.gameId === 'triple-rocket') {
+  if (route.name === 'play' && (route.gameId === 'triple-rocket' || route.gameId === 'siam-bass')) {
+    const Game = route.gameId === 'siam-bass' ? SiamBass : TripleRocketGame;
     return (
       <>
-        <Suspense fallback={<GameSplashFallback gameId="triple-rocket" locale={locale} />}>
-          <TripleRocketGame
+        <Suspense fallback={<GameSplashFallback gameId={route.gameId} locale={locale} />}>
+          <Game
             wallet={demoWallet}
             locale={locale}
             mode="standalone"
@@ -350,7 +353,7 @@ export default function App() {
             onOpenHistory={() => setStandaloneHistoryOpen(true)}
           />
         </Suspense>
-        <GameSplashLoader key="triple-rocket" gameId="triple-rocket" locale={locale} />
+        <GameSplashLoader key={route.gameId} gameId={route.gameId} locale={locale} />
         <SpinHistoryDrawer
           open={standaloneHistoryOpen}
           balance={walletSnap.balance}

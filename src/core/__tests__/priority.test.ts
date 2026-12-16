@@ -77,7 +77,7 @@ describe('normalizePriorityOrder', () => {
 
   it('defaults to hot live games ahead of coming-soon modules', () => {
     const normalized = normalizePriorityOrder([], GAME_CATALOG);
-    expect(normalized.slice(0, 3)).toEqual(['triple-rocket', 'cosmic-vault', 'golden-trinity']);
+    expect(normalized.slice(0, 4)).toEqual(['triple-rocket', 'siam-bass', 'cosmic-vault', 'golden-trinity']);
     expect(normalized[normalized.length - 1]).toBe('phantom-heist');
   });
 });
@@ -128,8 +128,9 @@ describe('sortCatalogByMode', () => {
     expect(ids[6]).toBe('cosmic-vault'); // 96.4%
     expect(ids[7]).toBe('golden-trinity'); // 96.3%
     expect(ids[8]).toBe('triple-rocket'); // 96.0%
-    expect(ids.slice(9, 11)).toEqual(['santa-countdown', 'bangkok-afterdark']); // live non-numeric
-    expect(ids[11]).toBe('phantom-heist'); // coming_soon last despite 96.6% (Target)
+    expect(ids[9]).toBe('siam-bass');
+    expect(ids.slice(10, 12)).toEqual(['santa-countdown', 'bangkok-afterdark']); // live non-numeric
+    expect(ids[12]).toBe('phantom-heist'); // coming_soon last despite 96.6% (Target)
   });
 
   it('preserves input order immutably in default mode', () => {

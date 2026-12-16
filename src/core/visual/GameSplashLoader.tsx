@@ -167,6 +167,23 @@ export const GAME_SPLASH_THEMES: Readonly<Record<string, GameSplashTheme>> = {
       '/assets/beanstalk-fortune/ui-btn-buy.png',
     ],
   },
+  'siam-bass': {
+    id: 'siam-bass',
+    bg: '/assets/siam-bass/backdrop.jpg',
+    emblem: '/assets/siam-bass/red-3.png',
+    accent: '#FFCC65',
+    secondary: '#FF3975',
+    themeClass: 'is-siam',
+    titleTh: 'สยามเบส',
+    monogram: 'SB',
+    preloadUrls: [
+      '/assets/siam-bass/backdrop.jpg',
+      ...['logo','spin','plaque','buy','corner','purple-1','red-1','green-1',
+        'purple','red','green','wild','drum','phones','elephant','speaker','A','Q','K','J','wheel','coin',
+        'big','mega','euphoria','grand','total','digits','triple'
+      ].map(name => '/assets/siam-bass/' + name + '.png'),
+    ],
+  },
   'triple-rocket': {
     id: 'triple-rocket',
     bg: '/assets/triple-rocket/backdrop.jpg',

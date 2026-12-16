@@ -102,8 +102,8 @@ describe('LocalDemoWalletProvider', () => {
 });
 
 describe('GAME_CATALOG', () => {
-  it('lists 12 games (11 live playable + 1 coming soon) with categories and valid cover thumbnails', () => {
-    expect(GAME_CATALOG).toHaveLength(12);
+  it('lists 13 games (12 live playable + 1 coming soon) with categories and valid cover thumbnails', () => {
+    expect(GAME_CATALOG).toHaveLength(13);
     expect(GAME_CATALOG.map((g) => g.code)).toEqual([
       'PLS-001',
       'PLS-002',
@@ -116,6 +116,7 @@ describe('GAME_CATALOG', () => {
       'PLS-008',
       'PLS-010',
       'PLS-011',
+      'PLS-013',
       'PLS-012',
     ]);
     expect(FLAGSHIP_GAME.id).toBe('aetherland');
@@ -176,6 +177,7 @@ describe('GAME_CATALOG', () => {
       'golden-trinity',
       'beanstalk-fortune',
       'triple-rocket',
+      'siam-bass',
     ]);
     expect(WEBGL_GAMES.map((g) => g.id)).toEqual([
       'aetherland',
@@ -189,8 +191,9 @@ describe('GAME_CATALOG', () => {
       'golden-trinity',
       'beanstalk-fortune',
       'triple-rocket',
+      'siam-bass',
     ]);
-    expect(HUB_SHELF_GAMES).toHaveLength(11);
+    expect(HUB_SHELF_GAMES).toHaveLength(12);
     expect(UPCOMING_GAMES).toHaveLength(1);
     expect(UPCOMING_GAMES.every((g) => g.status === 'coming_soon')).toBe(true);
     expect(getCatalogEntry('aetherland')?.title).toBe('AETHERLAND: MAIN STAGE');
@@ -215,6 +218,7 @@ describe('GAME_CATALOG', () => {
       '/assets/thumbnails/golden-trinity.jpg',
       '/assets/thumbnails/beanstalk-fortune.jpg',
       '/assets/thumbnails/triple-rocket.jpg',
+      '/assets/thumbnails/siam-bass.jpg',
       '/assets/thumbnails/phantom-heist.jpg',
     ]);
     expect(GAME_CATALOG.every((g) => /^\/assets\/thumbnails\/[a-z0-9-]+\.jpg$/.test(g.thumbnail))).toBe(
@@ -239,7 +243,7 @@ describe('i18n', () => {
     expect(th.santa.openNewTab.length).toBeGreaterThan(0);
     expect(en.hub.playNow).toBe('PLAY NOW');
     expect(th.hub.playNow.length).toBeGreaterThan(0);
-    expect(en.hub.shelfCountLabel).toBe('09 LIVE / 01 UPCOMING');
+    expect(en.hub.shelfCountLabel).toBe('12 LIVE / 01 UPCOMING');
     expect(en.hub.lobbyTitle).toBe('ARCADE GAME HALL');
     expect(en.hub.filterAll).toBe('ALL GAMES');
     expect(en.hub.lobbyBgmOn).toBe('LOBBY BGM');
@@ -314,6 +318,8 @@ describe('router', () => {
     expect(isLiveGameId('golden-trinity')).toBe(true);
     expect(isLiveGameId('beanstalk-fortune')).toBe(true);
     expect(isLiveGameId('triple-rocket')).toBe(true);
+    expect(isLiveGameId('siam-bass')).toBe(true);
+    expect(getCatalogEntry('siam-bass')?.routePath).toBe('/play/siam-bass');
     expect(parseRoute('/play/golden-trinity')).toEqual({
       name: 'play',
       gameId: 'golden-trinity',

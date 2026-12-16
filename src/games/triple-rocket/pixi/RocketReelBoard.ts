@@ -169,7 +169,16 @@ interface VacuumOrb {
   onArrive?: () => void;
 }
 
+export interface ReelArt {
+  symbols: Record<RocketSymbolId, string>;
+  coin: string;
+  columnColors: readonly [number, number];
+  divider: number;
+  onLoad: (ready: boolean) => void;
+}
+
 export interface RocketBaseSpinOptions {
+  anticipate?: boolean;
   turbo?: boolean;
   onColumnStop?: (col: number) => void;
 }
@@ -257,12 +266,15 @@ export class RocketReelBoard {
     postEffectsStarted: boolean;
   } | null = null;
 
-  constructor(hostEl: HTMLElement, initialGrid?: RocketGrid) {
+  private tease = 0;
+
+  constructor(hostEl: HTMLElement, initialGrid?: RocketGrid, private readonly art?: ReelArt) {
     this.hostEl = hostEl;
     if (initialGrid) {
       this.currentGrid = initialGrid.map((c) => [...c]);
     }
-    void this.init();
+    if (this.art) void this.init().catch(() => this.art?.onLoad(false));
+    else void this.init();
   }
 
   private async init(): Promise<void> {
@@ -283,6 +295,7 @@ export class RocketReelBoard {
         preference: 'webgl',
       });
     } catch {
+      this.art?.onLoad(false);
       return;
     }
 
@@ -300,6 +313,10 @@ export class RocketReelBoard {
     this.hostEl.appendChild(canvas);
 
     this.initProceduralTextures();
+    if (this.art) {
+      await this.loadSymbolTextures();
+      if (this.destroyed) return;
+    }
 
     this.holdLayer.visible = false;
     app.stage.addChild(
@@ -335,7 +352,11 @@ export class RocketReelBoard {
       this.resizeObserver.observe(this.hostEl);
     }
 
-    void this.loadSymbolTextures();
+    if (this.art) {
+      this.art.onLoad(this.symbolTextures.size === ROCKET_ALL_SYMBOLS.length && this.coinGoldTex !== Texture.WHITE);
+    } else {
+      void this.loadSymbolTextures();
+    }
   }
 
   private initProceduralTextures(): void {
@@ -346,6 +367,7 @@ export class RocketReelBoard {
     this.sparkTex = createElectricSparkTexture(64);
     this.starTex = createFireworkStarTexture(80);
     this.cometTex = createCometStreakTexture(96, 24);
+    if (this.art) return;
     this.coinGoldTex = createFallbackGoldMedallion('', '#FFE58A', '#C97B0C', 192);
 
     // Permanent luxury obsidian-and-24K-gold sculpted royals
@@ -372,13 +394,13 @@ export class RocketReelBoard {
 
   private async loadSymbolTextures(): Promise<void> {
     const loads: Array<Promise<void>> = [
-      loadTextureSafe(ROCKET_ASSETS.coinGold).then((tex) => {
+      loadTextureSafe(this.art?.coin ?? ROCKET_ASSETS.coinGold).then((tex) => {
         if (tex && !this.destroyed) {
           this.coinGoldTex = tex;
           this.refreshHoldCoinSprites();
         }
       }),
-      ...(Object.entries(SYMBOL_IMAGE_URL) as Array<[RocketSymbolId, string]>).map(
+      ...(Object.entries(this.art?.symbols ?? SYMBOL_IMAGE_URL) as Array<[RocketSymbolId, string]>).map(
         ([sym, url]) =>
           loadTextureSafe(url).then((tex) => {
             if (tex && !this.destroyed) {
@@ -443,8 +465,8 @@ export class RocketReelBoard {
 
       for (let c = 0; c < COLS; c += 1) {
         const x = this.padX + c * (this.cellW + this.gapX);
-        const colColor = c % 2 === 0 ? 0x120814 : 0x190b1a;
-        g.roundRect(x, this.padY, this.cellW, this.gridH, 8);
+        const colColor = this.art?.columnColors[c % 2] ?? (c % 2 === 0 ? 0x120814 : 0x190b1a);
+        g.roundRect(x, this.padY, this.cellW, this.gridH, this.art ? this.cellW * 0.32 : 8);
         g.fill({ color: colColor, alpha: 1 });
         g.stroke({ color: 0x6b471a, width: 1.2, alpha: 0.65 });
       }
@@ -454,7 +476,7 @@ export class RocketReelBoard {
         const divX = this.padX + (c + 1) * this.cellW + c * this.gapX + this.gapX * 0.5;
         g.moveTo(divX, this.padY + 6);
         g.lineTo(divX, this.padY + this.gridH - 6);
-        g.stroke({ color: ROCKET_GOLD, width: 2, alpha: 0.62 });
+        g.stroke({ color: this.art?.divider ?? ROCKET_GOLD, width: 2, alpha: 0.62 });
       }
     } else {
       // Blazing Imperial Obsidian-Crimson Pyro Hold & Win Vault!
@@ -982,6 +1004,7 @@ export class RocketReelBoard {
     return new Promise<void>((resolve) => {
       this.activeBaseResolve = resolve;
       const turbo = Boolean(opts.turbo || this.reducedMotion);
+      this.tease = opts.anticipate && !this.reducedMotion ? (turbo ? 0.42 : 1.15) : 0;
       const baseDur = turbo ? 0.22 : 0.46;
       const stagger = turbo ? 0.065 : 0.135;
       const speed = (this.cellH + this.gapY) * (turbo ? 22 : 16.5);
@@ -991,7 +1014,7 @@ export class RocketReelBoard {
         track.state = 'spinning';
         track.velocity = speed;
         track.scrollOffset = 0;
-        track.spinTimeLeft = baseDur + c * stagger;
+        track.spinTimeLeft = baseDur + c * stagger + (c === COLS - 1 ? this.tease : 0);
         track.stopElapsed = 0;
         track.stopDuration = turbo ? 0.14 : 0.25;
         track.stopNotified = false;
@@ -1260,11 +1283,15 @@ export class RocketReelBoard {
     const pitchY = this.cellH + this.gapY;
     let anyActive = false;
 
+    const final = this.baseCols[COLS - 1];
+    const teasing = this.tease > 0 && final.state === 'spinning' && final.spinTimeLeft < this.tease;
     for (const track of this.baseCols) {
+      if (this.tease) track.strip.alpha = teasing && track !== final ? 0.46 : 1;
       if (track.state === 'spinning') {
         anyActive = true;
         track.spinTimeLeft -= dt;
-        track.scrollOffset += track.velocity * dt;
+        const crawl = teasing && track === final ? 0.05 + 0.95 * (Math.max(0, track.spinTimeLeft) / this.tease) ** 3 : 1;
+        track.scrollOffset += track.velocity * dt * crawl;
 
         while (track.scrollOffset >= pitchY) {
           track.scrollOffset -= pitchY;

@@ -1266,7 +1266,7 @@
   padding: 10px 12px;
   border-radius: 14px 4px 14px 4px;
   background: linear-gradient(165deg, #142C48 0%, #0C1C32 100%);
-  border-left: 3px solid #FFCA52;
+  border: 1px solid #FFCA52;
   color: #E0F1FF;
   font-size: 0.82rem;
   line-height: 1.5;
